@@ -1,0 +1,52 @@
+{
+  "name": "래온 업무 자동화",
+  "short_name": "래온",
+  "description": "공동주택 관리사무소 실무 앱 5종 모음 (장기수선·위험성평가·입찰공고·관리규약·설비계통 3D)",
+  "id": "/raeon-hub",
+  "start_url": "./",
+  "scope": "/",
+  "display": "minimal-ui",
+  "background_color": "#f4f7fc",
+  "theme_color": "#1f5fbf",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "장기수선계획",
+      "url": "/raeon-ltrp/"
+    },
+    {
+      "name": "위험성평가",
+      "url": "/raeon-risk/"
+    },
+    {
+      "name": "입찰공고",
+      "url": "/raeon-bid/"
+    },
+    {
+      "name": "관리규약 개정",
+      "url": "/raeon-rules/"
+    },
+    {
+      "name": "설비계통 3D",
+      "url": "/APT-Systems-Diagram/"
+    }
+  ]
+}

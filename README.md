@@ -1,1 +1,8 @@
-# kthightech-rgb.github.io
+# 래온 업무 자동화 (허브)
+
+공동주택 관리사무소 실무 앱 5종을 한 곳에서 여는 허브입니다.
+
+- 바로 쓰기·설치: https://kthightech-rgb.github.io/
+- [PC에 설치] 버튼을 누르면 바탕화면에「래온」앱이 생깁니다 (크롬·웨일).
+- 5개 앱은 각 저장소(raeon-ltrp, raeon-risk, raeon-bid, raeon-rules, APT-Systems-Diagram)를 그대로 엽니다. 각 저장소를 고치면 설치한 앱에도 바로 반영됩니다.
+- sw.js는 설치 버튼용이며 아무것도 캐시하지 않습니다.
