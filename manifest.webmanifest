@@ -1,7 +1,7 @@
 {
   "name": "래온 업무 자동화",
   "short_name": "래온",
-  "description": "공동주택 관리사무소 실무 앱 5종 모음 (장기수선·위험성평가·입찰공고·관리규약·설비계통 3D)",
+  "description": "공동주택 관리사무소 실무 앱 6종 모음 (장기수선·위험성평가·입찰공고·관리규약·설비계통 3D·지출계정 판별)",
   "id": "/raeon-hub",
   "start_url": "./",
   "scope": "/",
@@ -47,6 +47,10 @@
     {
       "name": "설비계통 3D",
       "url": "/APT-Systems-Diagram/"
+    },
+    {
+      "name": "지출계정 판별",
+      "url": "/raeon-account/"
     }
   ]
 }
