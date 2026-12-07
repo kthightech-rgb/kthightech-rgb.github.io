@@ -323,7 +323,7 @@ footer p{color:#fff}
   <div class="upl-ic" aria-hidden="true">⬆</div>
   <div>
     <h3>우리 아파트 장기수선계획 올리기</h3>
-    <p class="hint" style="font-size:14px;margin:6px 0 0">장기수선계획서 파일 하나만 올리십시오. 단지명, 계획 기준(조정 시기), 총론의 소액지출·긴급공사 근거, 수선항목표를 자동으로 읽어 이 판별기에 적용합니다. PDF는 K-apt 장기수선계획 표준 출력물과 K-apt 화면 인쇄본(서울시 공동주택 통합정보마당 공개본 등)을 읽습니다. 올린 파일은 이 PC의 브라우저 안에서만 처리되며 어디에도 전송되지 않습니다.</p>
+    <p class="hint" style="font-size:14px;margin:6px 0 0">장기수선계획서 파일 하나만 올리십시오. 단지명, 계획 기준(조정 시기), 총론의 소액지출·긴급공사 근거, 수선항목표를 자동으로 읽어 이 판별기에 적용합니다. PDF는 K-apt 표준 출력물, K-apt 화면 인쇄본(서울시 공동주택 통합정보마당 공개본 등), 용역사가 만든 「장기수선계획 현황」표 서식을 읽습니다. 올린 파일은 이 PC의 브라우저 안에서만 처리되며 어디에도 전송되지 않습니다.</p>
   </div>
   <label class="drop big">PDF 또는 엑셀(.xlsx·.xls·.csv) 파일 선택<input type="file" id="upFile" accept=".pdf,.xlsx,.xls,.csv"></label>
   <div class="upmsg" id="upMsg" aria-live="polite"></div>
@@ -349,7 +349,7 @@ footer p{color:#fff}
   <p><b>판단기준으로 쓰입니다. 다만 법령보다 아래 단계입니다.</b> 가이드라인은 최소단위 이상·미만 질문에서 장기수선충당금과 수선유지비를 가르는 기준으로 씁니다. 그러나 LH가 만든 실무 권고 자료이고 법적 구속력은 없습니다. 그래서 판별기는 ① 법령 ② 단지 장기수선계획(총론)·관리규약 ③ LH 가이드라인 순서로 적용합니다. 단지 계획서에 범위가 따로 정해져 있으면 계획서를 따릅니다.</p>
 </div></details>
 <details class="acc"><summary>파일이 잘 읽히지 않을 때 (스캔본 PDF 등)</summary><div class="accbody">
-  <p>글자를 선택할 수 없는 스캔본 PDF나, K-apt 표준 출력물·K-apt 화면 인쇄본이 아닌 계획서(용역사 프로그램 출력물, 한글 문서를 변환한 PDF 등)는 자동으로 읽히지 않을 수 있습니다. 그때는 빈 양식을 받아 항목표를 채운 뒤 위에 올리십시오. 래온 「장기수선계획 조정」 앱의 엑셀 양식(수선항목 시트)도 그대로 올릴 수 있습니다.</p>
+  <p>글자를 선택할 수 없는 스캔본 PDF나, 위 세 가지 서식(K-apt 표준 출력물·K-apt 화면 인쇄본·용역사 「장기수선계획 현황」표) 어디에도 맞지 않는 계획서는 자동으로 읽히지 않을 수 있습니다. 그때는 빈 양식을 받아 항목표를 채운 뒤 위에 올리십시오. 래온 「장기수선계획 조정」 앱의 엑셀 양식(수선항목 시트)도 그대로 올릴 수 있습니다.</p>
   <div class="navrow" style="justify-content:flex-start;margin-top:8px"><button class="btn sec" type="button" id="tplBtn">빈 양식(CSV) 받기</button></div>
 </div></details>
 <div class="navrow" style="justify-content:flex-start"><button class="btn ghost" type="button" id="resetProf" hidden>올린 자료 지우기</button></div>
@@ -1330,6 +1330,85 @@ function parsePlanItems(lines, srcName) {
     if(adj.length){ const a=adj[adj.length-1]; meta.title=`${a[2]}년 ${a[3]}월 장기수선계획서(${a[4]})`; }
     return meta;
   }
+  // 용역사 서식 '장기수선계획 현황'표(No.·구분·수선항목·…·수량·단가) 읽기
+  const HYUN_H = [
+    { key:'no', re:/^No\.?$/ }, { key:'gubun', re:/^구분$/ }, { key:'item', re:/^수선항목$/ },
+    { key:'method', re:/^수선방법/ }, { key:'cycle', re:/^수선주기/ }, { key:'rate', re:/^수선율/ },
+    { key:'amount', re:/^수선계획금액/ }, { key:'last', re:/^최종수선년도/ }, { key:'next', re:/^수선예정년도/ },
+    { key:'qty', re:/^수량$/ }, { key:'price', re:/^단가$/ }];
+  const hyCols = line => { const cols=[]; for(const w of line.words){ const n=nospace(w.t); const hit=HYUN_H.find(c=>c.re.test(n)&&!cols.some(k=>k.key===c.key)); if(hit) cols.push({key:hit.key,cx:w.cx,x0:w.x0}); } return cols; };
+  const hyFull = c => c.length>=9 && ['no','gubun','item','method','qty','price'].every(k=>c.some(x=>x.key===k));
+  const hyNear = (cols,cx) => cols.reduce((b,c)=>Math.abs(c.cx-cx)<Math.abs(b.cx-cx)?c:b,cols[0]).key;
+  function isHyunPlan(lines){ return lines.some(l=>hyFull(hyCols(l))); }
+  function parseHyunPlan(lines, srcName){
+    const blocks=[]; let cur=null, cat='';
+    for(const l of lines){
+      const t=l.text.trim(); let m;
+      if((m=t.match(/^▷\s*▶\s*(.+)$/))){ cat=catKey(m[1]); cur=null; continue; }
+      if(/^\[\s*단\s*지\s*명\s*\]/.test(t)){ cur=null; continue; }
+      const c=hyCols(l);
+      if(hyFull(c)){ cur={cat,cols:c,lines:[]}; blocks.push(cur); continue; }
+      if(c.length>=6 && c.some(x=>x.key==='no')){ cur=null; continue; } // 수량·단가 없는 표(연도별 수선계획 등)
+      if(cur) cur.lines.push(l);
+    }
+    const items=[]; let no=0;
+    for(const b of blocks){
+      const cols=b.cols;
+      const isAnchor=l=>{ const f=l.words[0]; return f && /^\d+$/.test(f.t) && hyNear(cols,f.cx)==='no'; };
+      const anchors=b.lines.filter(isAnchor);
+      if(!anchors.length) continue;
+      const groups=anchors.map(a=>({a,ls:[a]}));
+      for(const l of b.lines){ if(isAnchor(l)) continue;
+        const g=groups.reduce((x,y)=>(y.a.page===l.page&&Math.abs(y.a.y-l.y)<Math.abs(x.a.y-l.y)?y:x),groups[0]);
+        if(g.a.page===l.page) g.ls.push(l); }
+      for(const g of groups){
+        g.ls.sort((p,q)=>q.y-p.y);
+        const it={ gubun:'', name:'', qtys:[], rows:[] }; let pend={}, nameParts=[];
+        const push=r=>{ for(const k of ['cycle','rate','amount','last','next']) if(r[k]==null&&pend[k]!=null) r[k]=pend[k]; pend={}; it.rows.push(r); };
+        for(const l of g.ls){
+          const r={}, ln={}; let q=null;
+          for(const w of l.words){ if(l===g.a && w===l.words[0]) continue;
+            const k=hyNear(cols,w.cx), t=w.t;
+            if(k==='gubun') it.gubun=(it.gubun?it.gubun+' ':'')+t;
+            else if(k==='item') ln.item=(ln.item?ln.item+' ':'')+t;
+            else if(k==='method'){ if(!/^[\d,]+$/.test(t)) r.method=(r.method?r.method+' ':'')+t; }
+            else if(k==='cycle'){ if(/\d/.test(t)) r.cycle=num(t); }
+            else if(k==='rate'){ if(/\d/.test(t)) r.rate=num(t); }
+            else if(k==='amount'){ if(/\d/.test(t)) r.amount=num(t); }
+            else if(k==='last'){ const m=t.match(/\d{4}/); if(m) r.last=+m[0]; }
+            else if(k==='next'){ const m=t.match(/\d{4}/); if(m) r.next=+m[0]; }
+            else if(k==='qty'){ q=q||{}; if(/\d/.test(t)&&q.qty==null) q.qty=num(t); else if(!/^[\d,.]+$/.test(t)) q.unit=(q.unit||'')+t; }
+            else if(k==='price'){ if(/\d/.test(t)){ q=q||{}; q.price=num(t); } } }
+          if(ln.item) nameParts.push(ln.item);
+          if(q && (q.qty!=null||q.price!=null)) it.qtys.push(q);
+          if(r.method) push(r);
+          else for(const k of ['cycle','rate','amount','last','next']) if(r[k]!=null) pend[k]=r[k];
+        }
+        if(Object.keys(pend).length && it.rows.length){ const last=it.rows[it.rows.length-1];
+          for(const k of ['cycle','rate','amount','last','next']) if(last[k]==null&&pend[k]!=null) last[k]=pend[k]; }
+        // 줄바꿈으로 끊긴 항목명은 붙이고, 한 줄 안의 낱말은 띄어 쓴다
+        it.name=nameParts.reduce((a,t)=>!a?t:(/[가-힣]$/.test(a)&&/^[가-힣]/.test(t)?a+t:a+' '+t),'').trim();
+        it.gubun=(it.gubun||'').trim();
+        if(!it.name || !it.rows.length) continue;
+        const parts=it.qtys.filter(q=>q.qty!=null).map(q=>({spec:it.name,qty:q.qty,unit:(q.unit||'').trim(),price:q.price??null,amt:(q.qty||0)*(q.price||0)}));
+        for(const r of it.rows) items.push({ cat:b.cat, gubun:it.gubun, name:it.name, no:++no, method:(r.method||'').trim(), rate:r.rate??null, cycle:r.cycle??null, last:r.last??null, next:r.next??null, amount:r.amount??null, note:'', parts, locs:[], sumQty:[], src:srcName });
+      }
+    }
+    return { items, summary:{} };
+  }
+  // 어느 서식이든 공통으로 쓰이는 표지·총론 값
+  function planMeta(lines){
+    const meta={}; const sp=s=>String(s||'').replace(/\s+/g,' ').trim();
+    for(const l of lines.slice(0,900)){
+      const t=sp(l.text); let m;
+      if(!meta.name && (m=t.match(/^\[\s*단\s*지\s*명\s*\]\s*(.+)$/))) meta.name=m[1].trim();
+      if(!meta.name && (m=t.match(/^단\s*지\s*명\s*[:：]\s*(.+)$/))) meta.name=m[1].trim();
+      if(!meta.name && (m=t.match(/^명칭\s+(.+?)\s+대지면적/))) meta.name=m[1].trim();
+      const h=nospace(t).match(/(최초수립|\d+차조정)[:：](\d{4})년(\d{1,2})월(?:\((기산점|정기검토|수시검토|정기조정|수시조정)\))?/);
+      if(h) meta.title=`${h[2]}년 ${h[3]}월 장기수선계획서${h[4]?'('+h[4]+')':''}`;
+    }
+    return meta;
+  }
   async function read(buf, onPage){
     await ensure();
     S={ basic:{ name:'', history:[], types:[], smallLimit:null, chongron:'' } };
@@ -1338,9 +1417,13 @@ function parsePlanItems(lines, srcName) {
     parsePlanBasic(lines);
     let { items } = parsePlanItems(lines, '');
     const B=S.basic;
-    if(!items.length){ items=parseCardItems(lines); const cm=cardMeta(lines); if(!B.name&&cm.name) B.name=cm.name; if(!B.planTitle&&cm.title) B.planTitle=cm.title; } const ch=B.chongron||lines.slice(0,400).map(l=>l.text).join('\n');
+    if(!items.length) items=parseCardItems(lines);
+    if(!items.length && isHyunPlan(lines)) items=parseHyunPlan(lines,'').items.map(it=>({cat:it.cat,gubun:it.gubun,name:it.name,method:it.method,rate:it.rate,cycle:it.cycle,last:it.last,next:it.next}));
+    { const cm=cardMeta(lines), pm=planMeta(lines);
+      if(!B.name) B.name=cm.name||pm.name||'';
+      if(!B.planTitle) B.planTitle=cm.title||pm.title||''; } const ch=B.chongron||lines.slice(0,400).map(l=>l.text).join('\n');
     let limit=B.smallLimit||0;
-    if(!limit){ const m=nospace(ch).match(/소액[^\d]{0,40}?([\d,]{5,})원/)||nospace(ch).match(/소액[^원]{0,80}?(\d{1,3}(?:,\d{3}){2,})원/); if(m) limit=num(m[1])||0; if(!limit){ const k=nospace(ch).match(/소액[^\d]{0,40}?(\d+)만원/); if(k) limit=Number(k[1])*10000; } }
+    if(!limit){ const m=nospace(ch).match(/소액[^\d]{0,40}?([\d,]{5,})원/)||nospace(ch).match(/소액[^원]{0,80}?(\d{1,3}(?:,\d{3}){2,})원/); if(m) limit=num(m[1])||0; if(!limit){ const k=nospace(ch).match(/소액[^\d]{0,40}?(\d+)만원/); if(k) limit=Number(k[1])*10000; } if(!limit&&/소액/.test(ch)){ const j=nospace(ch).match(/1회당([\d,]{5,})원/); if(j) limit=num(j[1])||0; } }
     return { textLen,
       meta:{ complex:B.name||'', label:B.planTitle||'', emg:/긴급/.test(ch), small:/소액/.test(ch)||limit>0, limit },
       rows: items.map(it=>({ big:CAT_LABEL[it.cat]||it.cat||'', mid:it.gubun||'', name:it.name||'', m:it.method||'', rate:it.rate!=null?it.rate+'%':'', cyc:it.cycle!=null?it.cycle+'년':'', last:it.last?it.last+'년':'', years:it.next?String(it.next):'' })).filter(r=>r.name) };
@@ -1363,7 +1446,7 @@ $('upFile').addEventListener('change',async e=>{
       const out=await PDFP.read(new Uint8Array(await f.arrayBuffer()), (i,n)=>say(`① PDF에서 글자를 읽는 중… ${i}/${n}쪽`));
       if(out.textLen<300) throw new Error('글자를 읽을 수 없는 PDF(스캔본)입니다');
       applyMeta(out.meta,f.name); REVIEW=out.rows;
-      if(!REVIEW.length) throw new Error('수선항목표를 찾지 못했습니다. K-apt 장기수선계획 표준 출력물이나 K-apt 화면 인쇄본(서울시 공동주택 통합정보마당 공개본 등)이 아닌 서식일 수 있습니다');
+      if(!REVIEW.length) throw new Error('수선항목표를 찾지 못했습니다. K-apt 표준 출력물, K-apt 화면 인쇄본, 용역사 서식(「장기수선계획 현황」표) 어디에도 맞지 않는 PDF입니다. 스캔본이거나 표 모양이 다른 서식일 수 있습니다');
     } else {
       say('① 엑셀 파일을 읽는 중…');
       let arr, wb=null;
