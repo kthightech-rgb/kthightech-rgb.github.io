@@ -277,6 +277,7 @@ footer p{color:#fff}
 
 .flash{outline:3px solid #ffb703;outline-offset:4px;border-radius:12px}
 .ocrow{display:flex;gap:8px;flex-wrap:wrap}.ocrow .in{flex:1 1 220px}
+#byTopics select{width:100%;max-width:520px;padding:10px 12px;border:1px solid #000;border-radius:12px;font:inherit;background:#fff}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -322,8 +323,8 @@ footer p{color:#fff}
 <div class="upl">
   <div class="upl-ic" aria-hidden="true">⬆</div>
   <div>
-    <h3>우리 아파트 장기수선계획 올리기</h3>
-    <p class="hint" style="font-size:14px;margin:6px 0 0">장기수선계획서 파일 하나만 올리십시오. 단지명, 계획 기준(조정 시기), 총론의 소액지출·긴급공사 근거, 수선항목표를 자동으로 읽어 이 판별기에 적용합니다. PDF는 K-apt 표준 출력물, K-apt 화면 인쇄본(서울시 공동주택 통합정보마당 공개본 등), 용역사가 만든 「장기수선계획 현황」표 서식을 읽습니다. 올린 파일은 이 PC의 브라우저 안에서만 처리되며 어디에도 전송되지 않습니다.</p>
+    <h3>① 우리 아파트 장기수선계획 올리기</h3>
+    <p class="hint" style="font-size:14px;margin:6px 0 0">장기수선계획서 파일 하나만 올리십시오. 단지명, 계획 기준(조정 시기), 총론의 소액지출·긴급공사 근거, 수선항목표를 자동으로 읽어 이 판별기에 적용합니다. PDF는 K-apt 장기수선계획 표준 출력물을 읽습니다. 올린 파일은 이 PC의 브라우저 안에서만 처리되며 어디에도 전송되지 않습니다.</p>
   </div>
   <label class="drop big">PDF 또는 엑셀(.xlsx·.xls·.csv) 파일 선택<input type="file" id="upFile" accept=".pdf,.xlsx,.xls,.csv"></label>
   <div class="upmsg" id="upMsg" aria-live="polite"></div>
@@ -344,12 +345,43 @@ footer p{color:#fff}
   <div class="hint" id="saveMsg" aria-live="polite"></div>
 </div>
 <div class="status" id="ctxStatus"></div>
+<div class="upl sec" id="byUpl">
+  <div class="upl-ic" aria-hidden="true">⬆</div>
+  <div>
+    <h3>② 우리 아파트 관리규약 올리기</h3>
+    <p class="hint" style="font-size:14px;margin:6px 0 0">관리비 집행, 장기수선충당금 집행·공개, 잡수입 사용 용도와 한도(예비비·검침수당·자치활동비 등), 전유·공용부분 범위 조문을 찾아 판별 근거로 씁니다. 판별 결과에 "관리규약 제○조제○항" 이 우리 규약 번호로 표시됩니다. 파일은 이 PC의 브라우저 안에서만 처리되며 어디에도 전송되지 않습니다.</p>
+  </div>
+  <label class="drop big">PDF · 한글(.hwp·.hwpx) · 워드(.docx) · 텍스트(.txt) 파일 선택<input type="file" id="byFile" accept=".pdf,.hwp,.hwpx,.docx,.txt"></label>
+  <div class="upmsg" id="byMsg" aria-live="polite"></div>
+</div>
+<div class="panel sec" id="byBox" hidden>
+  <h3>관리규약에서 찾은 조문 확인 <span class="hint" id="byCount"></span></h3>
+  <p class="hint">판별기가 쓰는 근거마다 우리 규약의 어느 조문인지 자동으로 골랐습니다. 규약 원문과 다르면 목록에서 바로 고치고, 우리 규약에 없는 것은 "(우리 규약에 없음)"으로 두십시오. 없는 근거는 판정 결과에 "확인 필요"로 표시됩니다.</p>
+  <p class="hint" id="byJun" hidden style="background:var(--pink);border-radius:8px;padding:8px 12px"><b>경기도 관리규약준칙 원문으로 보입니다.</b> 준칙은 금액 칸이 ○로 비어 있어 잡수입 한도를 판정할 수 없습니다. 가능하면 우리 단지 관리규약을 올리십시오.</p>
+  <div class="fields sec">
+    <div><label class="f" for="by_name">단지명</label><input class="in" id="by_name" placeholder="규약에서 찾지 못하면 직접 입력"></div>
+    <div><label class="f" for="by_rev">개정 차수·일자</label><input class="in" id="by_rev" placeholder="예: 10차 개정 2026.09.21"></div>
+  </div>
+  <div class="scroll sec"><table class="rv"><thead><tr><th>판별에 쓰는 근거</th><th>우리 관리규약 조문</th></tr></thead><tbody id="byTopics"></tbody></table></div>
+  <h3 class="sec">잡수입(관리외비용) 사용 용도와 한도</h3>
+  <p class="hint">잡수입 집행 조문 안에서 용도별 호와 한도를 찾았습니다. 못 찾았거나 한도가 "없음"인 용도는 판별 결과가 '판단유보'로 나옵니다.</p>
+  <div class="scroll sec"><table class="rv"><thead><tr><th>용도</th><th>우리 규약</th><th>한도</th><th>판별 처리</th></tr></thead><tbody id="byUseBody"></tbody></table></div>
+  <div class="navrow"><button class="btn sig" type="button" id="byOk">이 내용으로 확정</button></div>
+  <div class="hint" id="bySave" aria-live="polite"></div>
+</div>
+<div class="status" id="byStatus"></div>
+<details class="acc"><summary>관리규약 파일이 잘 읽히지 않을 때</summary><div class="accbody">
+  <p><b>가장 잘 읽히는 파일:</b> 한글 원본(.hwp·.hwpx), 워드(.docx), 한글·워드에서 "PDF로 저장"한 PDF.</p>
+  <p><b>읽을 수 없는 파일:</b> 종이를 스캔한 PDF·사진(글자를 마우스로 선택할 수 없는 파일), 배포용(복사 방지)·암호가 걸린 한글 문서, 한글 97 이하 옛 형식. 한글에서 원본을 열어 "다른 이름으로 저장 → HWPX" 또는 "PDF로 저장"한 뒤 올리십시오.</p>
+  <p><b>조문을 못 찾을 때:</b> 조문 제목이 「제1조(목적)」 또는 「제1조【목적】」 모양이어야 찾습니다. 일부만 못 찾았다면 위 표에서 직접 고르면 됩니다. 잡수입 용도를 못 찾으면 「단지 규칙」에 그 항목과 조문을 등록해 두십시오.</p>
+</div></details>
+<div class="navrow" style="justify-content:flex-start"><button class="btn ghost" type="button" id="byReset" hidden>올린 관리규약 지우기</button></div>
 <details class="acc"><summary>LH 장기수선계획 가이드라인 파일도 올려야 하나요?</summary><div class="accbody">
   <p><b>올리지 않아도 됩니다.</b> LH 「장기수선계획 실무 가이드라인(2025)」은 전국 공통 자료라 판별기에 이미 들어 있습니다. 올린 계획서의 항목명에 맞춰 항목별 전면수선 최소단위가 자동으로 붙고, 맞는 항목이 없으면 "확인 필요"로 표시됩니다.</p>
   <p><b>판단기준으로 쓰입니다. 다만 법령보다 아래 단계입니다.</b> 가이드라인은 최소단위 이상·미만 질문에서 장기수선충당금과 수선유지비를 가르는 기준으로 씁니다. 그러나 LH가 만든 실무 권고 자료이고 법적 구속력은 없습니다. 그래서 판별기는 ① 법령 ② 단지 장기수선계획(총론)·관리규약 ③ LH 가이드라인 순서로 적용합니다. 단지 계획서에 범위가 따로 정해져 있으면 계획서를 따릅니다.</p>
 </div></details>
 <details class="acc"><summary>파일이 잘 읽히지 않을 때 (스캔본 PDF 등)</summary><div class="accbody">
-  <p>글자를 선택할 수 없는 스캔본 PDF나, 위 세 가지 서식(K-apt 표준 출력물·K-apt 화면 인쇄본·용역사 「장기수선계획 현황」표) 어디에도 맞지 않는 계획서는 자동으로 읽히지 않을 수 있습니다. 그때는 빈 양식을 받아 항목표를 채운 뒤 위에 올리십시오. 래온 「장기수선계획 조정」 앱의 엑셀 양식(수선항목 시트)도 그대로 올릴 수 있습니다.</p>
+  <p>글자를 선택할 수 없는 스캔본 PDF나 K-apt 표준 출력물이 아닌 계획서는 자동으로 읽히지 않을 수 있습니다. 그때는 빈 양식을 받아 항목표를 채운 뒤 위에 올리십시오. 래온 「장기수선계획 조정」 앱의 엑셀 양식(수선항목 시트)도 그대로 올릴 수 있습니다.</p>
   <div class="navrow" style="justify-content:flex-start;margin-top:8px"><button class="btn sec" type="button" id="tplBtn">빈 양식(CSV) 받기</button></div>
 </div></details>
 <div class="navrow" style="justify-content:flex-start"><button class="btn ghost" type="button" id="resetProf" hidden>올린 자료 지우기</button></div>
@@ -522,7 +554,7 @@ const MISC = [
   {name:'입주자대표회의 운영경비', kw:['입대의 운영','회의수당','출석수당','입주자대표회의'], v:'OTH', acct:'사용료 › 입주자대표회의 운영비', why:'사용료 등 제8호', b:['ord23']},
   {name:'선거관리위원회 운영경비', kw:['선거관리위원회','선관위'], v:'OTH', acct:'사용료 › 선거관리위원회운영비', why:'사용료 등 제9호', b:['ord23']},
   // 관리외비용(잡수입 집행, 규약 제71조제5항)
-  {name:'예비비(긴급 소액)', kw:['예비비'], v:'NON', acct:'관리외비용 › 예비비', why:'규약 제71조제5항제8호: 예측할 수 없는 긴급상황 건당 100만원 미만 소액지출. 제7항: 지출비목·사유·금액을 작성하여 입대의 의결', b:['by71'], proc:['지출비목·사유·금액 작성 → 입주자대표회의 의결(규약 제71조제7항)','관리비 부과내역서에 예비비 사용금액 별도 기재(규약 [별표 4] 비고)']},
+  {name:'예비비(긴급 소액)', kw:['예비비'], v:'NON', acct:'관리외비용 › 예비비', why:'규약 제71조제5항제8호: 예측할 수 없는 긴급상황 건당 100만원 미만 소액지출. 규약 제71조제7항: 지출비목·사유·금액을 작성하여 입대의 의결', b:['by71'], proc:['지출비목·사유·금액 작성 → 입주자대표회의 의결(규약 제71조제7항)','관리비 부과내역서에 예비비 사용금액 별도 기재(규약 [별표 4] 비고)']},
   {name:'검침수당(노무인력지원)', kw:['검침수당','검침비'], v:'NON', acct:'관리외비용 › 검침비용', why:'규약 제71조제5항제5호: 전기검침·분리수거 노무인력지원 비용(연간 800만원 한도)', b:['by71'], note:'직영 직원에게 주는 경우 근로소득에 포함해 원천징수해야 합니다(같은 호 단서).'},
   {name:'분리수거 노무인력지원', kw:['분리수거 수당','재활용 수당','분리수거'], v:'NON', acct:'관리외비용 › 기타의관리외비용(노무인력지원)', why:'규약 제71조제5항제5호(검침과 합산해 연간 800만원 한도)', b:['by71'], note:'단지 시산표에 따로 정해진 세목이 없으므로 처리 세목을 회계프로그램에서 확인하십시오.'},
   {name:'주민자치 활동비(경로당 운영·경로잔치·자율방범대)', kw:['노인정','경로당','경로잔치','자율방범','자치활동'], v:'NON', acct:'관리외비용 › 자치활동비', why:'규약 제71조제5항제2호(연간 200만원 한도)', b:['by71']},
@@ -533,7 +565,7 @@ const MISC = [
   {name:'체납 법적조치 비용', kw:['지급명령','소액심판','압류','가압류'], v:'NON', acct:'관리외비용 › 기타의관리외비용', why:'규약 제71조제5항제12호', b:['by71']},
   // 재원 선택 필요
   {name:'하자진단·감정·분쟁조정 비용', kw:['하자진단','하자 감정','하자조사','하자분쟁','분쟁조정'], v:'CHO', acct:'① 장기수선충당금(입주자 과반수 서면동의) 또는 ② 관리외비용(입주자기여 잡수입, 입주자 과반수 동의)', why:'법 제30조제2항 단서 제1~3호는 입주자 과반수 서면동의를 받으면 장충금으로 사용할 수 있게 하고, 규약 제71조제3항제3호는 입주자기여 잡수입으로 쓸 수 있게 함', b:['law30','by71'], proc:['재원을 입대의에서 결정','입주자 과반수 (서면)동의 확보 — 어느 재원이든 필요','사용 내역 공개']},
-  {name:'소송비용', kw:['소송','변호사','법률자문'], v:'CHO', acct:'관리외비용(입주자기여 잡수입 제71조제3항제4호 또는 공동기여 잡수입 제71조제5항제6호)', why:'두 경우 모두 사전 공지 후 입주자(등) 과반수 동의가 필요함. 하자소송이면 장충금 사용(법 제30조제2항) 가능 여부도 함께 검토', b:['by71','law30'], proc:['소송 대상자·목적·소요비용·손익계산 사전 공지','입주자(등) 과반수 동의','입대의 의결']},
+  {name:'소송비용', kw:['소송','변호사','법률자문'], v:'CHO', acct:'관리외비용(입주자기여 잡수입 — 규약 제71조제3항제4호, 또는 공동기여 잡수입 — 규약 제71조제5항제6호)', why:'두 경우 모두 사전 공지 후 입주자(등) 과반수 동의가 필요함. 하자소송이면 장충금 사용(법 제30조제2항) 가능 여부도 함께 검토', b:['by71','law30'], proc:['소송 대상자·목적·소요비용·손익계산 사전 공지','입주자(등) 과반수 동의','입대의 의결']},
   {name:'하자보수보증금·하자보수비용으로 하는 보수공사', kw:['하자보수보증금','하자보수비','하자보증금','보증금으로 보수'], v:'DEF', acct:'하자보수보증금(예치금) 또는 사업주체 지급 하자보수비용 — 관리비·장충금 아님', why:'영 제25조제1항제2호: 하자보수보증금이나 사업주체로부터 받은 하자보수비용으로 하는 보수공사는 입주자대표회의가 사업자를 선정하고 집행', b:['ord25']},
   {name:'내력구조부 안전진단 실시비용(하자 원인이 입주자등에게 있는 경우)', kw:['안전진단','내력구조부'], v:'OTH', acct:'안전진단 실시비용 — 관리비와 구분하여 징수', why:'영 제23조제2항제2호: 영 제40조제2항 단서(내력구조부 안전진단 비용을 하자 원인 제공자가 부담하는 경우)에 따른 안전진단 실시비용은 관리비와 구분하여 징수', b:['ord23_2'], note:'시장·군수·구청장이 의뢰하는 내력구조부 안전진단(법 제37조제4항, 영 제40조) 비용은 원칙적으로 사업주체 부담이며, 하자 원인이 사업주체 외의 자(입주자등)에게 있을 때만 이 항목입니다. 정기·정밀안전점검 및 「시설물안전법」상 정밀안전진단 용역비는 수선유지비(시설유지비) 등 단지 예산 편성에 따르므로 구분하십시오.'},
   {name:'주민공동시설·인양기 등 이용료', kw:['이용료','인양기','헬스장','독서실','주민공동시설 이용'], v:'INC', acct:'이용자 부과 수입 — 지출 계정 판별 대상 아님', why:'영 제23조제4항: 공용시설물의 이용료는 해당 시설 이용자에게 따로 부과', b:['ord23_4']},
@@ -572,13 +604,13 @@ const PROC = {
        '월간 실제 소요비용을 주택공급면적에 따라 배분해 부과 (규약 [별표 4] 제9호)', STD_PUBLISH],
   OTH:['승인된 예산 범위 안에서 집행 (영 제26조제1항, 규약 제68조제1항)', STD_PUBLISH],
   NON:['잡수입 연간 수입·지출계획의 승인 범위 안에서 집행 (규약 제71조제8항)','규약 제71조제5항 각 호의 연간 한도 확인','잡수입 발생·지출 내역은 다음 달 말일까지 공개 (규약 제71조제8항, 영 제23조제8항)'],
-  HOLD:['단지 예산서·회계방침, 위탁관리회사 회계담당, 성남시 공동주택 담당부서 또는 국토교통부 질의로 확인'],
+  HOLD:['단지 예산서·회계방침, 위탁관리회사 회계담당, 관할 시·군·구 공동주택 담당부서 또는 국토교통부 질의로 확인'],
   DEF:['사업자 선정·집행: 입주자대표회의 (영 제25조제1항제2호)','하자보수보증금은 법령이 정한 용도로만 사용하고, 사용 후 30일 이내에 사용내역을 관할 시장·군수·구청장에게 신고 (법 제38조제2항)','관리비·장기수선충당금 계정으로 처리하지 않음 — 하자보수보증금(예치금) 별도 관리'],
   INC:['이용자에게 따로 부과하는 수입으로 처리 (영 제23조제4항) — 지출 계정 판별 대상 아님','주민공동시설 위탁 시 이용료는 위탁수수료·관리비용 범위에서 정함 (영 제23조제4항 후단)','복리시설 이용료 등 잡수입도 다음 달 말일까지 관리비등과 같은 방법으로 공개 (영 제23조제8항 후단)'],
   OUT:['해당 입주자등에게 안내 — 관리주체가 대신 시공하는 경우에는 비용 부담 주체를 사전에 문서로 합의'],
 };
 
-function judge(c, inp){
+function judgeCore(c, inp){
   // inp: {scope:'full'|'part'|'', amount:number|null, emergency:bool, year:number, loc:'common'|'private'|'shared2', nature:''}
   const R={verdict:'',acct:'',steps:[],warn:[],proc:[],refs:[],item:c?c.obj.name:'(일치 항목 없음)',kind:c?c.kind:'none'};
   const ref=(...ks)=>ks.forEach(k=>{ if(L[k] && !R.refs.find(r=>r.key===k)) R.refs.push(lawRef(k)); });
@@ -701,7 +733,7 @@ function judgeGeneric(inp,R,ref){
     R.steps.push({q:'지출 성격',a:'공용부분 신규 설치·증설·개량',why:'수선유지비는 "수선·보수" 비용이고, 장충금은 장기수선계획에 따라 사용하므로 둘 다 바로 적용할 수 없음',src:'annex2'});
     R.warn.push('공용부분 증축·개축·대수선·철거 등은 시장·군수·구청장의 허가나 신고 대상인지 확인하십시오(법 제35조).');
     R.warn.push('주요시설을 신설해 장기수선계획에 넣으려면, 정기(3년) 검토 시점이 아닌 한 전체 입주자 과반수 서면동의를 받아 수시조정해야 합니다(법 제29조제3항).');
-    ref('annex2','law29','law30','law35'); R.proc=['장기수선계획 반영(수시조정: 전체 입주자 과반수 서면동의 → 입대의 의결, 법 제29조제3항) 또는 관리비 예산 편성(입대의 승인, 영 제26조제1항) 중 결정','행위허가·신고 대상 여부 확인(관할 행정청: 성남시·분당구청)']; return R;
+    ref('annex2','law29','law30','law35'); R.proc=['장기수선계획 반영(수시조정: 전체 입주자 과반수 서면동의 → 입대의 의결, 법 제29조제3항) 또는 관리비 예산 편성(입대의 승인, 영 제26조제1항) 중 결정','행위허가·신고 대상 여부 확인(관할 시장·군수·구청장)']; return R;
   }
   R.verdict=V.HOLD; R.acct='—';
   R.steps.push({q:'지출 성격',a:n?'기타':'선택하지 않음',why:'법령상 비목을 특정할 수 있는 정보가 부족함',src:null,srcText:''});
@@ -1072,12 +1104,13 @@ $('cf').addEventListener('reset',()=>{ editId=null; });
 // 전체 백업(단지 자료 + 단지 규칙) 받기·불러오기
 $('cexp').addEventListener('click',()=>{ let prof=null; try{ prof=JSON.parse(localStorage.getItem(PKEY)||'null'); }catch{}
   const t=new Date(); const stamp=`${t.getFullYear()}${String(t.getMonth()+1).padStart(2,'0')}${String(t.getDate()).padStart(2,'0')}`;
-  giveFile(`지출계정판별기_백업_${stamp}.json`, JSON.stringify({app:'raeon-account', ver:1, saved:t.toISOString(), profile:prof, rules:CUSTOM},null,1), 'application/json', 'cmsg'); });
+  giveFile(`지출계정판별기_백업_${stamp}.json`, JSON.stringify({app:'raeon-account', ver:1, saved:t.toISOString(), profile:prof, bylaw:(typeof BYLAW!=='undefined'?BYLAW:null), rules:CUSTOM},null,1), 'application/json', 'cmsg'); });
 $('cimp').addEventListener('change',async e=>{ const f=e.target.files[0]; if(!f) return;
   try{ const o=JSON.parse(await f.text()); if(!o||o.app!=='raeon-account') throw new Error('이 판별기의 백업 파일이 아닙니다');
     if(Array.isArray(o.rules)){ CUSTOM=o.rules.filter(r=>r&&r.name).map(normRule); saveRules(); drawCustom(); }
     if(o.profile&&Array.isArray(o.profile.plan)&&o.profile.plan.length){ try{ localStorage.setItem(PKEY, JSON.stringify(o.profile)); }catch{} applyProfile(o.profile); }
-    refreshCands(); $('cmsg').textContent=`불러왔습니다: 단지 규칙 ${CUSTOM.length}건${o.profile?' · 단지 자료 '+esc(o.profile.name||''):''}`;
+    if(o.bylaw&&o.bylaw.B){ try{ localStorage.setItem(BKEY, JSON.stringify(o.bylaw)); }catch{} setBylaw(o.bylaw); }
+    refreshCands(); $('cmsg').textContent=`불러왔습니다: 단지 규칙 ${CUSTOM.length}건${o.profile?' · 단지 자료 '+esc(o.profile.name||''):''}${o.bylaw&&o.bylaw.B?' · 관리규약':''}`;
   }catch(err){ $('cmsg').textContent='불러오지 못했습니다: '+(err.message||err); }
   e.target.value=''; });
 // ===== 단지 자료 (프로필) =====
@@ -1133,13 +1166,13 @@ const PDFP = (()=>{
 // 인쇄 미리보기 안내창(크게 찍힌 글자·버튼) 제거
 const JUNK = /설정방법|인쇄\/PDF|PDF\s*다운로드|^(크롬|엣지|IE|닫기|다운로드|인쇄)$|[①②]/;
 const isJunk = i => JUNK.test(i.str.trim()) || Math.abs(i.transform[3]) >= 17.5;
-async function pdfLines(buf, onPage) {
+async function pdfLines(buf, onPage, keepAll) {
   const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
   const lines = [];
   for (let p = 1; p <= pdf.numPages; p++) {
     const page = await pdf.getPage(p); onPage && onPage(p, pdf.numPages);
     const tc = await page.getTextContent();
-    const its = tc.items.filter(i => i.str && i.str.trim() && !isJunk(i))
+    const its = tc.items.filter(i => i.str && i.str.trim() && (keepAll || !isJunk(i)))
       .map(i => ({ s: i.str, x: i.transform[4], y: i.transform[5], w: i.width }));
     its.sort((a, b) => b.y - a.y || a.x - b.x);
     const ls = [];
@@ -1363,13 +1396,13 @@ function parsePlanItems(lines, srcName) {
         if(g.a.page===l.page) g.ls.push(l); }
       for(const g of groups){
         g.ls.sort((p,q)=>q.y-p.y);
-        const it={ gubun:'', name:'', qtys:[], rows:[] }; let pend={}, nameParts=[];
+        const it={ gubun:'', name:'', qtys:[], rows:[] }; let pend={}, nameParts=[], gubunParts=[];
         const push=r=>{ for(const k of ['cycle','rate','amount','last','next']) if(r[k]==null&&pend[k]!=null) r[k]=pend[k]; pend={}; it.rows.push(r); };
         for(const l of g.ls){
           const r={}, ln={}; let q=null;
           for(const w of l.words){ if(l===g.a && w===l.words[0]) continue;
             const k=hyNear(cols,w.cx), t=w.t;
-            if(k==='gubun') it.gubun=(it.gubun?it.gubun+' ':'')+t;
+            if(k==='gubun') ln.gubun=(ln.gubun?ln.gubun+' ':'')+t;
             else if(k==='item') ln.item=(ln.item?ln.item+' ':'')+t;
             else if(k==='method'){ if(!/^[\d,]+$/.test(t)) r.method=(r.method?r.method+' ':'')+t; }
             else if(k==='cycle'){ if(/\d/.test(t)) r.cycle=num(t); }
@@ -1380,6 +1413,7 @@ function parsePlanItems(lines, srcName) {
             else if(k==='qty'){ q=q||{}; if(/\d/.test(t)&&q.qty==null) q.qty=num(t); else if(!/^[\d,.]+$/.test(t)) q.unit=(q.unit||'')+t; }
             else if(k==='price'){ if(/\d/.test(t)){ q=q||{}; q.price=num(t); } } }
           if(ln.item) nameParts.push(ln.item);
+          if(ln.gubun) gubunParts.push(ln.gubun);
           if(q && (q.qty!=null||q.price!=null)) it.qtys.push(q);
           if(r.method) push(r);
           else for(const k of ['cycle','rate','amount','last','next']) if(r[k]!=null) pend[k]=r[k];
@@ -1387,8 +1421,8 @@ function parsePlanItems(lines, srcName) {
         if(Object.keys(pend).length && it.rows.length){ const last=it.rows[it.rows.length-1];
           for(const k of ['cycle','rate','amount','last','next']) if(last[k]==null&&pend[k]!=null) last[k]=pend[k]; }
         // 줄바꿈으로 끊긴 항목명은 붙이고, 한 줄 안의 낱말은 띄어 쓴다
-        it.name=nameParts.reduce((a,t)=>!a?t:(/[가-힣]$/.test(a)&&/^[가-힣]/.test(t)?a+t:a+' '+t),'').trim();
-        it.gubun=(it.gubun||'').trim();
+        const join=ps=>ps.reduce((a,t)=>!a?t:(/[가-힣(]$/.test(a)&&/^[가-힣)]/.test(t)?a+t:a+' '+t),'').trim();
+        it.name=join(nameParts); it.gubun=join(gubunParts);
         if(!it.name || !it.rows.length) continue;
         const parts=it.qtys.filter(q=>q.qty!=null).map(q=>({spec:it.name,qty:q.qty,unit:(q.unit||'').trim(),price:q.price??null,amt:(q.qty||0)*(q.price||0)}));
         for(const r of it.rows) items.push({ cat:b.cat, gubun:it.gubun, name:it.name, no:++no, method:(r.method||'').trim(), rate:r.rate??null, cycle:r.cycle??null, last:r.last??null, next:r.next??null, amount:r.amount??null, note:'', parts, locs:[], sumQty:[], src:srcName });
@@ -1428,7 +1462,8 @@ function parsePlanItems(lines, srcName) {
       meta:{ complex:B.name||'', label:B.planTitle||'', emg:/긴급/.test(ch), small:/소액/.test(ch)||limit>0, limit },
       rows: items.map(it=>({ big:CAT_LABEL[it.cat]||it.cat||'', mid:it.gubun||'', name:it.name||'', m:it.method||'', rate:it.rate!=null?it.rate+'%':'', cyc:it.cycle!=null?it.cycle+'년':'', last:it.last?it.last+'년':'', years:it.next?String(it.next):'' })).filter(r=>r.name) };
   }
-  return { read };
+  async function text(buf, onPage){ await ensure(); const { lines } = await pdfLines(buf, onPage, true); let pg=0, out=[]; for(const l of lines){ if(l.page!=null&&l.page!==pg){ pg=l.page; out.push(''); } out.push(l.text); } return out.join('\n'); }
+  return { read, text };
 })();
 function applyMeta(m, fname){
   if(m.complex) $('p_name').value=String(m.complex).trim();
@@ -1477,6 +1512,339 @@ $('rvBody').addEventListener('input',e=>{ const t=e.target; if(t.dataset.r!=null
 $('rvBody').addEventListener('click',e=>{ const b=e.target.closest('[data-rm]'); if(b){ REVIEW.splice(+b.dataset.rm,1); drawReview(); } });
 $('addRow').addEventListener('click',()=>{ REVIEW.push({big:'',mid:'',name:'',m:'전면교체',rate:'100%',cyc:'',last:'',years:''}); drawReview(); });
 
+// ===== 관리규약 읽기·조문 대응 (순수 함수: 브라우저·node 공용) =====
+const BYL = (()=>{
+  const CIRC='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
+  const sp = s => String(s||'').replace(/[ \t 　]+/g,' ').trim();
+  const ns = s => String(s||'').replace(/\s+/g,'');
+  // 판별기가 쓰는 규약 근거(경기도 관리규약준칙 제23차 조문번호 기준)와 찾는 방법
+  const TOPICS = [
+    {k:'meter', def:'54', label:'계량기 검침 및 유지관리', re:[/계량기/]},
+    {k:'ins',   def:'62', label:'보험료 등', re:[/보험/]},
+    {k:'exec',  def:'68', label:'관리비 및 사용료 등의 집행', re:[/관리비.*집행/, /사용료.*집행/]},
+    {k:'ltr',   def:'69', label:'장기수선충당금의 집행 및 공개', re:[/장기수선충당금.*(집행|사용)/, /장기수선충당금/]},
+    {k:'debt',  def:'70', label:'채무부담발생 공사·용역 금지 등', re:[/채무/, /예산.*(외|초과).*(공사|발주|집행)/]},
+    {k:'misc',  def:'71', label:'잡수입의 집행 및 회계처리', re:[/잡수입.*(집행|사용|처리)/, /잡수입/]},
+    {k:'share', def:'72', label:'관리비의 세대별 부담액 산정방법', re:[/세대별\s*부담/]},
+    {k:'priv',  def:'85', label:'전유부분의 관리책임', re:[/전유부분.*(관리|책임)/]},
+    {k:'pub',   def:'86', label:'공용부분의 관리책임', re:[/공용부분.*(관리|책임)/]},
+  ];
+  const ANNEX = [
+    {k:'A2', def:'2', label:'전유부분의 범위', re:/전유부분/},
+    {k:'A3', def:'3', label:'공용부분의 범위', re:/공용부분/},
+    {k:'A4', def:'4', label:'관리비의 세대별 부담액 산정방법', re:/세대별\s*부담/},
+    {k:'A7', def:'7', label:'기타 이용료 등의 산정방법', re:/이용료/},
+  ];
+  const FORMS = [
+    {k:'F20', def:'20', label:'장기수선충당금 적립 및 사용현황', re:/장기수선충당금.*(적립|현황)/},
+    {k:'F21', def:'21', label:'장기수선충당금 사용계획서', re:/장기수선충당금.*사용\s*계획/},
+  ];
+  const ART_OF = Object.fromEntries(TOPICS.map(t=>[t.def,t.k]));
+  const ANX_OF = Object.fromEntries(ANNEX.map(t=>[t.def,t.k]));
+  const FRM_OF = Object.fromEntries(FORMS.map(t=>[t.def,t.k]));
+  // 항 찾기 (기본 '조-항' → 우리 규약 항을 찾는 단서)
+  const PARA = {
+    '54-4': {re:/(재검정|교체|수리)[^.]{0,40}비용/},
+    '68-1': {re:/예산|승인/},
+    '69-1': {re:/공개|현황/},
+    '69-2': {re:/사용\s*계획서|의결/},
+    '70-1': {re:/예산|승인/},
+    '71-3': {after:/입주자가\s*적립에\s*기여/, re:/제\s*2\s*항\s*각\s*호/},
+    '71-5': {after:/입주자와\s*사용자가\s*함께/, re:/제\s*4\s*항\s*각\s*호/},
+    '71-7': {re:/예비비를?\s*(집행|사용)/},
+    '71-8': {re:/수입\s*및\s*지출\s*계획|지출\s*계획/},
+  };
+  // 호 찾기 (기본 '조-항-호' → 단서)
+  const HO = {
+    '71-3-3': /하자/, '71-3-4': /^소송|소송비용/,
+    '71-5-2': /주민자치|자율방범|경로/, '71-5-4': /층간소음|자치조직/, '71-5-5': /검침|분리수거|재활용품/,
+    '71-5-6': /^소송|소송비용/, '71-5-8': /예비비/, '71-5-9': /자기부담금/, '71-5-10': /법인세|세금/,
+    '71-5-11': /평가위원/, '71-5-12': /체납|지급명령|압류/,
+  };
+  // 잡수입(관리외비용) 사용 용도 — 판별기 규칙 이름과 연결
+  const MISC_USES = [
+    {rule:'예비비(긴급 소액)', label:'관리비 예비비', key:'71-5-8'},
+    {rule:'검침수당(노무인력지원)', label:'전기검침 노무인력지원', key:'71-5-5'},
+    {rule:'분리수거 노무인력지원', label:'분리수거 노무인력지원', key:'71-5-5'},
+    {rule:'주민자치 활동비(경로당 운영·경로잔치·자율방범대)', label:'주민자치 활동비', key:'71-5-2'},
+    {rule:'층간소음관리위원회·자치조직 운영비', label:'층간소음관리위원회·자치조직 운영비', key:'71-5-4'},
+    {rule:'보험금 자기부담금', label:'보험금 자기부담금', key:'71-5-9'},
+    {rule:'법인세 등 세금', label:'수익사업 법인세 등 세금', key:'71-5-10'},
+    {rule:'평가위원(입주자등) 수당', label:'평가위원(입주자등) 수당', key:'71-5-11'},
+    {rule:'체납 법적조치 비용', label:'체납 세대 지급명령·압류 비용', key:'71-5-12'},
+  ];
+
+  const isToc = rest => /^[\s]*[·．.…ㆍ‥]{3,}|^\s*\d{1,3}\s*$/.test(rest.slice(0,12));
+  function clean(text){
+    return String(text||'').replace(/\r/g,'').split('\n').filter(l=>!/^\s*-\s*\d{1,3}\s*-\s*$/.test(l)).join('\n');
+  }
+  function parse(raw){
+    const text=clean(raw);
+    // ---- 조문 머리 ----
+    const H=/제\s*(\d{1,3})\s*조(?:\s*의\s*(\d{1,2}))?\s*(?:【\s*([^】]{1,40}?)\s*】|〔\s*([^〕]{1,40}?)\s*〕|[\(（\[]\s*([^\)）\]\n]{1,40}?)\s*[\)）\]])/g;
+    const heads=[]; let m;
+    while((m=H.exec(text))){
+      const rest=text.slice(H.lastIndex, H.lastIndex+40);
+      if(isToc(rest)) continue;
+      const before=text.slice(Math.max(0,m.index-6), m.index);
+      if(/(^|[\s(])(영|법)\s*$|규칙\s*$|시행령\s*$|[」』]\s*$/.test(before)) continue; // "영 제23조(…)" 같은 인용
+      const ttl=(m[3]||m[4]||m[5]||'').replace(/\s*\n\s*/g,''); if(/[.。]$|다$/.test(ttl)) continue;
+      heads.push({no:m[1]+(m[2]?'의'+m[2]:''), n:+m[1], s:m[2]?+m[2]:0, title:sp(ttl), at:m.index, bodyAt:H.lastIndex});
+    }
+    // 번호가 다시 1부터 시작하면 다른 묶음(목차·부칙·별지 계약서) → 본문이 가장 긴 묶음을 고름
+    const runs=[]; let cur=[];
+    for(const h of heads){ const p=cur[cur.length-1]; if(p && ((h.n<=2 && p.n>5) || h.n<p.n-5)){ runs.push(cur); cur=[]; } cur.push(h); }
+    if(cur.length) runs.push(cur);
+    const span=r=>r.length? ( (r[r.length-1].bodyAt+4000) - r[0].at ) * r.length : 0;
+    const main=runs.reduce((a,b)=>span(b)>span(a)?b:a,[]);
+    const arts=main.map((h,i)=>{ const end=i+1<main.length?main[i+1].at:Math.min(text.length,h.bodyAt+8000);
+      let body=text.slice(h.bodyAt,end); const cut=body.search(/\n\s*(\[\s*별표|\[?\s*별지\s*제?\s*\d+\s*호|부\s*칙\b|제\s*\d+\s*장\s)/); if(cut>0) body=body.slice(0,cut);
+      return {no:h.no, n:h.n, title:h.title, body:body.trim()}; });
+    // ---- 별표·별지 ----
+    const annexes=[], forms=[];
+    const A=/(^|\n)\s*[「\[]?\s*\[\s*별표\s*(\d{1,2})\s*\]\s*([^\n]{2,60})/g;
+    while((m=A.exec(text))){ const t=sp(m[3]); if(/^(에|와|과|의|를|을|에서|참조|및|○)/.test(t)||isToc(m[3])) continue;
+      const title=t.replace(/\s*[\(（].*$/,'').replace(/[·.…]{3,}.*$/,'').trim(); if(title.length<2) continue;
+      const body=text.slice(A.lastIndex, A.lastIndex+6000).split(/\n\s*\[\s*별표\s*\d+\s*\]|\n\s*\[?\s*별지\s*제?\s*\d+\s*호/)[0];
+      const prev=annexes.find(a=>a.no===m[2]); if(prev){ if(body.length>prev.body.length){ prev.title=title; prev.body=body; } } else annexes.push({no:m[2], title, body}); }
+    const F=/(^|\n)\s*\[?\s*별지\s*(?:제\s*)?(\d{1,2})\s*호\s*(?:서식)?\s*\]?\s*([^\n]{2,60})/g;
+    while((m=F.exec(text))){ const t=sp(m[3]).replace(/\s*[\(（].*$/,'').replace(/[·.…]{3,}.*$/,'').trim(); if(!t||/^(에|와|과|의|를|을|에서|참조)/.test(t)) continue;
+      if(!forms.find(f=>f.no===m[2])) forms.push({no:m[2], title:t}); }
+    // ---- 표지 정보 ----
+    const head=text.slice(0,4000); const lines=head.split('\n').map(sp).filter(Boolean);
+    let name=''; for(const l0 of lines.slice(0,40)){ const l=l0.replace(/\s*(\d+)\s*(?=[가-힣])/g,'$1'); const k=l.match(/^(.{2,30}?(아파트|단지|맨션|빌라|타운|파크|힐스|캐슬|자이|래미안|푸르지오|e편한세상|아이파크|롯데캐슬|힐스테이트|더샵))(\s*관리규약)?$/); if(k&&!/관리규약준칙|목\s*차/.test(l)){ name=k[1].trim(); break; } }
+    if(!name){ const k=head.match(/([가-힣A-Za-z0-9]{2,20}(아파트|단지))\s*(공동주택\s*)?관리규약/); if(k) name=k[1]; }
+    let rev=''; const r1=text.slice(0,20000).match(/(\d{1,2})\s*차\s*개정/g); if(r1) rev=r1.map(x=>+x.replace(/\D/g,'')).reduce((a,b)=>Math.max(a,b),0)+'차 개정';
+    let date=''; const d1=head.match(/(20\d{2})\s*[.\-년]\s*(\d{1,2})\s*[.\-월]\s*(\d{1,2})/); if(d1) date=`${d1[1]}.${d1[2].padStart(2,'0')}.${d1[3].padStart(2,'0')}`;
+    const isJunchik=/관리규약\s*준칙/.test(head.slice(0,600));
+    return {arts, annexes, forms, name, rev, date, isJunchik, textLen:text.replace(/\s/g,'').length};
+  }
+  function paras(body){
+    const out=[]; const re=new RegExp('['+CIRC+']','g'); let m, last=null;
+    while((m=re.exec(body))){ if(last) out[out.length-1].text=body.slice(last.i,m.index); out.push({no:CIRC.indexOf(m[0])+1,text:''}); last={i:m.index}; }
+    if(last) out[out.length-1].text=body.slice(last.i);
+    if(!out.length) out.push({no:0,text:body});
+    return out;
+  }
+  function hos(text){
+    const out=[]; const re=/(^|[\s\n])(\d{1,2})\.\s*(?=[가-힣「『(“"‘A-Za-z])/g; let m; const idx=[];
+    while((m=re.exec(text))) idx.push({no:+m[2], i:m.index+m[1].length, b:re.lastIndex});
+    // 순서가 1,2,3…으로 이어지는 것만 호로 봄(같은 번호 반복 허용)
+    let exp=1; const keep=[];
+    for(const x of idx){ if(x.no===exp || x.no===exp-1){ keep.push(x); exp=x.no+1; } }
+    keep.forEach((x,i)=>{ const end=i+1<keep.length?keep[i+1].i:text.length; out.push({no:x.no, text:sp(text.slice(x.b,end))}); });
+    return out;
+  }
+  // 사용자가 확인·수정한 조문 번호로 근거 사전을 만든다
+  // pick 값 = 목록(P.arts·P.annexes·P.forms)에서의 순번(문자열). 빈 값 = 우리 규약에 없음
+  function build(P, pick){
+    const at=(list,i)=> i===''||i==null ? null : list[+i]||null;
+    const art={}, anx={}, frm={};
+    for(const t of TOPICS){ const a=at(P.arts,pick[t.k]); art[t.k]= a? {no:a.no, title:a.title, body:a.body.slice(0,9000)} : null; }
+    for(const t of ANNEX){ const a=at(P.annexes,pick[t.k]); anx[t.k]= a? {no:a.no, title:a.title, body:(a.body||'').slice(0,5000)} : null; }
+    for(const t of FORMS){ const a=at(P.forms,pick[t.k]); frm[t.k]= a? {no:a.no, title:a.title} : null; }
+    return {art, anx, frm};
+  }
+  function guess(P){
+    const pick={}; const idx=(list,f)=>{ const i=list.findIndex(f); return i>=0?String(i):''; };
+    for(const t of TOPICS){ let i=''; for(const re of t.re){ i=idx(P.arts,a=>re.test(a.title)); if(i!=='') break; } pick[t.k]=i; }
+    for(const t of ANNEX){ pick[t.k]=idx(P.annexes,a=>t.re.test(a.title)); }
+    if(pick.A7===''){ pick.A7=idx(P.annexes,a=>/2\s*세대\s*이상/.test(a.body||'')); }
+    for(const t of FORMS){ pick[t.k]=idx(P.forms,a=>t.re.test(a.title)); }
+    return pick;
+  }
+  // 우리 규약의 항 번호 찾기
+  function findPara(B, key){
+    const [an,pn]=key.split('-'); const t=ART_OF[an]; const a=t&&B.art[t]; if(!a) return null;
+    const ps=paras(a.body); const spec=PARA[key];
+    if(!spec) return ps.find(p=>p.no===+pn)||null;
+    if(spec.after){ const i=ps.findIndex(p=>spec.after.test(p.text)); if(i>=0&&ps[i+1]) return ps[i+1]; }
+    return ps.find(p=>spec.re.test(p.text))||null;
+  }
+  function findHo(B, key){
+    const [an,pn]=key.split('-'); const p=findPara(B, an+'-'+pn); if(!p) return null;
+    const re=HO[key]; const h=hos(p.text).find(x=>re.test(x.text)); return h?{para:p.no, ...h}:null;
+  }
+  function limitOf(t){
+    const s=sp(t); const c=s.lastIndexOf(':')>=0?s.lastIndexOf(':'):s.lastIndexOf('：');
+    const fix=v=>v.replace(/\s+/g,' ').replace(/(\d)\s+(십|백|천|만|원)/g,'$1$2').trim();
+    if(c>=0){ const v=fix(s.slice(c+1)); if(v) return {text:v, none:/^없음\.?$/.test(v), blank:/○/.test(v)}; }
+    const m=fix(s).match(/(연간|건당|월|1회|1인당)\s*[\d,]+\s*(십만|백만|천만|만)?\s*원(\s*(미만|이하|이내|한도))?/); if(m) return {text:m[0].trim(), none:false};
+    return {text:'', none:false};
+  }
+  // 기본 인용('제71조제5항제8호', '[별표 4] 제9호', '별지 제21호') → 우리 규약 인용
+  function resolve(B, def){
+    let m;
+    if((m=def.match(/^제(\d+)조(?:제(\d+)항)?(?:제(\d+)호)?$/))){
+      const t=ART_OF[m[1]]; const a=t&&B.art[t];
+      if(!a) return {ok:false, text:'(우리 규약에서 해당 조문을 찾지 못함)'};
+      let s='제'+a.no.replace('의','조의')+(a.no.includes('의')?'':'조');
+      if(m[2]){ const p=findPara(B, m[1]+'-'+m[2]); if(!p||!p.no) return {ok:true, partial:true, text:s+'(해당 항 확인 필요)'}; s+='제'+p.no+'항';
+        if(m[3]){ const h=HO[m[1]+'-'+m[2]+'-'+m[3]]?findHo(B, m[1]+'-'+m[2]+'-'+m[3]):null; if(!h) return {ok:true, partial:true, text:s+'(해당 호 확인 필요)'}; s+='제'+h.no+'호'; } }
+      return {ok:true, text:s};
+    }
+    if((m=def.match(/^\[별표 (\d+)\](.*)$/))){ const t=ANX_OF[m[1]]; const a=t&&B.anx[t]; if(!a) return {ok:false, text:'(우리 규약에서 해당 별표를 찾지 못함)'};
+      let tail=m[2]||''; if(tail.trim()){ if(m[1]==='4'&&/제9호/.test(tail)){ const h=hos(a.body).find(x=>/수선유지비/.test(x.text)); tail=h?' 제'+h.no+'호':'(수선유지비 산정 호 확인 필요)'; } else if(m[1]==='3'){ const h=hos(a.body).filter(x=>/계량기|감지기|경보기/.test(x.text)).map(x=>x.no); tail=h.length?' 제'+[...new Set(h)].join('·')+'호':'(해당 호 확인 필요)'; } else if(/비고/.test(tail)){ tail=/비\s*고/.test(a.body)?' 비고':'(비고 확인 필요)'; } else tail='(해당 호 확인 필요)'; }
+      return {ok:true, text:'[별표 '+a.no+']'+tail}; }
+    if((m=def.match(/^별지 제(\d+)호( 서식)?$/))){ const t=FRM_OF[m[1]]; const a=t&&B.frm[t]; if(!a) return {ok:false, text:'(우리 규약에서 해당 별지 서식을 찾지 못함)'}; return {ok:true, text:'별지 제'+a.no+'호'+(m[2]||'')}; }
+    return {ok:true, text:def};
+  }
+  // 문장 안의 '규약 …' 인용을 모두 바꿈
+  const REF_RE=/((?:관리)?규약\s*)(제\d+조(?:제\d+항)?(?:제\d+호)?|\[별표\s*\d+\](?:\s*제[\d·]+호|\s*비고)?|별지\s*제\d+호(?:\s*서식)?)/g;
+  function rewrite(B, s){
+    if(!B||typeof s!=='string') return s;
+    return s.replace(REF_RE,(all,pre,ref)=>{ const def=ref.replace(/\s+/g,' ').replace(/\[별표\s*(\d+)\]\s*/,'[별표 $1]').replace(/^별지\s*제/,'별지 제').trim();
+      return pre+resolve(B, def).text; });
+  }
+  return {TOPICS, ANNEX, FORMS, MISC_USES, parse, guess, build, paras, hos, findPara, findHo, limitOf, resolve, rewrite, REF_RE};
+})();
+
+
+// ===== 우리 아파트 관리규약 (이 PC 브라우저에서만 처리·저장) =====
+const BKEY='raeon_account_bylaw';
+let BYLAW=null, BYP=null, BYFILE='';
+const byMsg=(t,k)=>{ const m=$('byMsg'); m.textContent=t; m.dataset.k=k||''; };
+const DEF_CITE={'71-5-2':'제71조제5항제2호','71-5-4':'제71조제5항제4호','71-5-5':'제71조제5항제5호','71-5-8':'제71조제5항제8호','71-5-9':'제71조제5항 「보험금 자기부담금」 호','71-5-10':'제71조제5항제10호','71-5-11':'제71조제5항제11호','71-5-12':'제71조제5항제12호'};
+const LMAP={by54:{r:['제54조제4항'],d:'계량기 재검정·교체·수리 비용'},by62:{r:['제62조'],d:'보험료 등'},by68:{r:['제68조'],d:'관리비 및 사용료 등의 집행'},by69:{r:['제69조','별지 제21호 서식'],d:'장기수선충당금 집행·공개, 사용계획서'},by70:{r:['제70조'],d:'승인 예산 범위 내 발주, 채무부담 금지'},by71:{r:['제71조'],d:'잡수입의 집행 및 회계처리'},by85:{r:['제85조','[별표 2]'],d:'전유부분 관리책임'},byA23:{r:['[별표 2]','[별표 3]'],d:'전유부분·공용부분의 범위'},by86:{r:['제86조'],d:'공용부분 관리책임·비용부담'},byA7:{r:['[별표 7]'],d:'2세대 이상 공동사용 시설보수비'}};
+const bylawName=()=> BYLAW ? `${BYLAW.name||'우리 단지'} 관리규약${BYLAW.rev||BYLAW.date?' ('+[BYLAW.rev,BYLAW.date].filter(Boolean).join(' ')+')':''}` : '';
+function bylawL(){
+  for(const [k,v] of Object.entries(LMAP)){ if(!L[k]) continue;
+    if(!BYLAW){ L[k].t=`관리규약 ${v.r.join(' · ')} (${v.d}) — 경기도 관리규약준칙 제23차 조문번호, 우리 단지 규약 미등록`; continue; }
+    const rs=v.r.map(d=>BYL.resolve(BYLAW.B,d));
+    L[k].t = rs.every(x=>!x.ok) ? `관리규약 — ${v.d}: 우리 규약에서 해당 조문을 찾지 못함(원문 확인 필요)` : `관리규약 ${rs.map(x=>x.text).join(' · ')} (${v.d}) — ${bylawName()}`;
+  }
+}
+// ---- 판정 결과에 우리 규약 반영 ----
+function judge(c, inp){ return bylawPost(judgeCore(c, inp), c, inp); }
+function bylawPost(R, c, inp){
+  const B=BYLAW&&BYLAW.B;
+  const all=()=>[R.acct,...(R.proc||[]),...R.warn,...R.steps.flatMap(s=>[s.q,s.a,s.why,s.srcText])].join('\n');
+  const usesBy = R.refs.some(r=>/^by/.test(r.key)) || R.steps.some(s=>/^by/.test(s.src||'')) || /규약/.test(all());
+  R.warn=R.warn.filter(w=>!/판별기 기본 규칙|제작자 단지 규약/.test(w));
+  if(B){ const fx=s=>typeof s==='string'?BYL.rewrite(B,s):s;
+    R.acct=fx(R.acct); R.proc=(R.proc||[]).map(fx); R.warn=R.warn.map(fx); R.steps=R.steps.map(s=>({...s,q:fx(s.q),a:fx(s.a),why:fx(s.why),srcText:fx(s.srcText)})); }
+  R.refs=R.refs.map(r=>L[r.key]?{...r,t:L[r.key].t}:r);
+  // 규약으로만 정해지는 판정: 잡수입(관리외비용) 사용 용도·한도
+  const use = c&&c.kind==='misc' ? BYL.MISC_USES.find(u=>u.rule===c.obj.name) : null;
+  if(use){ const o=c.obj; const base={q:'지출 성격',a:'잡수입 집행(관리외비용)',why:'관리 등으로 발생한 수입(잡수입)의 용도와 사용절차는 법령이 직접 정하지 않고 관리규약으로 정하게 되어 있음',src:null,srcText:'공동주택관리법 시행령 제19조제1항제18호 (관리규약준칙 포함사항, 2026.7.1 시행본)'};
+    const hold=(a,why,more)=>{ R.verdict=V.HOLD; R.acct='후보: '+o.acct+' — 우리 단지 관리규약 확인 후 확정'; R.steps=[base,{q:'우리 단지 관리규약의 잡수입 사용 용도',a,why,src:null,srcText:B?bylawName():'관리규약 미등록'}]; if(more) R.warn.unshift(more);
+      R.proc=['우리 단지 관리규약의 잡수입 집행 조문에서 이 용도가 있는지와 연간 한도를 확인','규약에 근거가 없으면 관리비 예산 등 다른 재원으로 집행할 수 있는지 위탁관리회사 회계담당·관할 시·군·구에 확인','규약에 넣어야 하면 관리규약 개정 절차(입주자등 과반수 찬성) 검토']; };
+    if(!B) hold('미등록 — 판단유보','관리규약을 올리지 않아 이 용도의 사용 가능 여부와 한도를 확인할 수 없습니다.',`관리규약을 올리면 이 용도가 규약 몇 조 몇 항 몇 호에 있는지와 한도를 찾아 판정합니다. 참고: 경기도 관리규약준칙(제23차)에서는 ${DEF_CITE[use.key]||'제71조제5항'}에 해당합니다.`);
+    else { const u=(BYLAW.uses||[]).find(x=>x.rule===o.name);
+      if(!u||!u.found) hold('찾지 못함 — 판단유보','올린 관리규약의 잡수입 사용 용도 목록에서 이 용도를 찾지 못했습니다.','관리규약 원문의 잡수입 집행 조문을 직접 확인하십시오. 용도가 있는데 못 찾은 것이면 「단지 규칙」에 이 항목과 조문을 등록해 두면 다음부터 그 기준으로 판정합니다.');
+      else if(u.none||u.blank) hold(`관리규약 ${u.cite} — 한도 「${u.limit}」`,`「${u.text}」`, u.blank?'규약의 한도 칸이 비어 있습니다(○ 표시). 준칙 원문을 올렸거나 단지가 금액을 정하지 않은 것으로 보입니다. 우리 단지 규약 원문을 확인하십시오.':`우리 단지 관리규약은 이 용도의 한도를 「${u.limit}」으로 정하고 있습니다. 잡수입으로 집행할 수 없는 것으로 보이므로 다른 재원 여부를 확인하십시오.`);
+      else { R.steps[0]={q:'우리 단지 관리규약의 잡수입 사용 용도',a:`해당 — 관리규약 ${u.cite}`,why:`「${u.text}」${u.limit?' — 한도: '+u.limit:''}`,src:'by71'}; } }
+  }
+  if(usesBy){
+    if(!B) R.warn.push('관리규약 조문번호는 경기도 관리규약준칙(제23차) 기준입니다. 「우리 아파트 자료 올리기」에서 관리규약을 올리면 우리 규약의 조문번호로 바뀝니다.');
+    else { if(/찾지 못함|확인 필요\)/.test(all())) R.warn.push('일부 관리규약 근거를 올린 규약에서 찾지 못해 "확인 필요"로 표시했습니다. 그 부분은 규약 원문으로 확인하십시오.');
+      R.warn.push(`관리규약 조문은 ${bylawName()}에서 자동으로 찾은 것입니다. 감사·민원 대응 전에는 원문과 대조하십시오.`); }
+  }
+  return R;
+}
+// ---- 파일 → 글자 ----
+async function needXLSX(){ if(!window.XLSX) await loadScript('https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js').catch(()=>{ throw new Error('파일 읽기 도구를 불러오지 못했습니다(인터넷 연결 확인)'); }); }
+async function inflateRaw(u8){
+  if(typeof DecompressionStream==='undefined') throw new Error('이 브라우저는 한글(.hwp) 압축을 풀 수 없습니다. 크롬·엣지·웨일 최신 버전을 쓰거나 한글에서 PDF로 저장해 올리십시오');
+  // 한글 본문 끝에 덧붙은 바이트가 있으면 브라우저가 오류를 내므로, 풀린 데이터까지만 모은다
+  const ds=new DecompressionStream('deflate-raw'); const w=ds.writable.getWriter(); w.write(u8).catch(()=>{}); w.close().catch(()=>{});
+  const r=ds.readable.getReader(); const parts=[]; let n=0;
+  try{ for(;;){ const {value,done}=await r.read(); if(done) break; parts.push(value); n+=value.length; } }catch(e){ if(!n) throw new Error('한글 문서 압축을 풀지 못했습니다'); }
+  const out=new Uint8Array(n); let o=0; for(const p of parts){ out.set(p,o); o+=p.length; } return out;
+}
+async function hwpText(buf){
+  await needXLSX(); let cfb; try{ cfb=XLSX.CFB.read(buf,{type:'array'}); }catch{ throw new Error('한글(.hwp) 파일 구조를 읽지 못했습니다. 파일이 손상되었을 수 있습니다'); }
+  const fh=XLSX.CFB.find(cfb,'FileHeader'); if(!fh) throw new Error('한글 2002 이후(HWP 5.0) 형식이 아닙니다. 한글에서 HWPX나 PDF로 다시 저장해 올리십시오');
+  const fc=Uint8Array.from(fh.content); const flags=fc[36]|(fc[37]<<8)|(fc[38]<<16)|(fc[39]<<24);
+  if(flags&2) throw new Error('암호가 걸린 한글 파일입니다. 암호를 푼 뒤 저장하거나 PDF로 저장해 올리십시오');
+  if(flags&4) throw new Error('배포용(복사 방지) 한글 문서라 글자를 꺼낼 수 없습니다. 한글에서 "PDF로 저장"하거나 원본(편집용) 파일을 올리십시오');
+  const secs=cfb.FullPaths.map((p,i)=>({p,f:cfb.FileIndex[i]})).filter(x=>/BodyText\/Section\d+$/.test(x.p)).sort((a,b)=>+a.p.match(/(\d+)$/)[1]-+b.p.match(/(\d+)$/)[1]);
+  if(!secs.length) throw new Error('한글 문서 본문을 찾지 못했습니다');
+  const out=[];
+  for(const s of secs){ let d=Uint8Array.from(s.f.content); if(flags&1) d=await inflateRaw(d);
+    const dv=new DataView(d.buffer,d.byteOffset,d.byteLength); let i=0;
+    while(i+4<=d.length){ const h=dv.getUint32(i,true); i+=4; const tag=h&0x3ff; let size=h>>>20; if(size===0xfff){ size=dv.getUint32(i,true); i+=4; }
+      if(tag===67){ let t=''; for(let k=i;k+1<i+size;k+=2){ const ch=dv.getUint16(k,true);
+          if(ch<32){ if([0,10,13,24,25,26,27,28,29,30,31].includes(ch)){ if(ch===10) t+='\n'; } else { if(ch===9) t+='\t'; k+=14; } } else t+=String.fromCharCode(ch); }
+        out.push(t); }
+      i+=size; } }
+  return out.join('\n');
+}
+const xmlText=(x,p)=>x.replace(new RegExp('</'+p+':p>','g'),'\n').replace(new RegExp('<'+p+':(tab)[^>]*/>','g'),'\t').replace(new RegExp('<'+p+':(lineBreak|br|cr)[^>]*/>','g'),'\n').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(\d+);/g,(_,n)=>String.fromCharCode(+n)).replace(/&amp;/g,'&');
+async function zipText(buf, ext){
+  await needXLSX(); let z; try{ z=XLSX.CFB.read(buf,{type:'array'}); }catch{ throw new Error('압축 문서 구조를 읽지 못했습니다'); }
+  const get=re=>z.FullPaths.map((p,i)=>({p,f:z.FileIndex[i]})).filter(x=>re.test(x.p)&&x.f&&x.f.content&&x.f.content.length);
+  const dec=u=>new TextDecoder('utf-8').decode(Uint8Array.from(u));
+  const sec=get(/Contents\/section\d+\.xml$/i).sort((a,b)=>+a.p.match(/(\d+)\.xml$/i)[1]-+b.p.match(/(\d+)\.xml$/i)[1]);
+  if(sec.length) return sec.map(s=>xmlText(dec(s.f.content),'hp')).join('\n');
+  const doc=get(/word\/document\.xml$/i); if(doc.length) return xmlText(dec(doc[0].f.content),'w');
+  if(get(/xl\/workbook\.xml$/i).length) throw new Error('엑셀 파일입니다. 관리규약은 PDF·한글·워드 파일로 올리십시오');
+  throw new Error('한글(HWPX)이나 워드(DOCX) 문서가 아닙니다');
+}
+async function bylawText(f, prog){
+  const ext=((f.name.match(/\.([^.]+)$/)||[])[1]||'').toLowerCase();
+  const buf=new Uint8Array(await f.arrayBuffer());
+  const head=String.fromCharCode(...buf.slice(0,32));
+  if(head.startsWith('%PDF')) return {kind:'PDF', text:await PDFP.text(buf, prog)};
+  if(head.startsWith('HWP Document File')) throw new Error('한글 97 이하의 옛 형식(.hwp)입니다. 한글에서 열어 "다른 이름으로 저장 → HWPX 또는 PDF"로 저장해 올리십시오');
+  if(buf[0]===0xD0&&buf[1]===0xCF&&buf[2]===0x11&&buf[3]===0xE0){ if(ext==='doc') throw new Error('옛 워드(.doc) 형식입니다. 워드에서 .docx나 PDF로 저장해 올리십시오'); return {kind:'한글(HWP)', text:await hwpText(buf)}; }
+  if(buf[0]===0x50&&buf[1]===0x4B) return {kind:ext==='docx'?'워드(DOCX)':'한글(HWPX)', text:await zipText(buf, ext)};
+  if(/^(png|jpe?g|gif|bmp|tiff?|heic|webp)$/.test(ext)) throw new Error('사진(이미지) 파일은 글자를 읽을 수 없습니다. 규약 원본 파일(PDF·한글)을 올리십시오');
+  if(ext==='txt'||ext==='md'||!ext){ let t=new TextDecoder('utf-8').decode(buf); if((t.match(/�/g)||[]).length>20){ try{ t=new TextDecoder('euc-kr').decode(buf); }catch{} } return {kind:'텍스트', text:t}; }
+  throw new Error(`.${ext} 파일은 읽을 수 없습니다. PDF·한글(.hwp·.hwpx)·워드(.docx)·텍스트(.txt) 파일로 올리십시오`);
+}
+// ---- 업로드·확인 화면 ----
+function byOpts(list, sel, kind){ return `<option value="">(우리 규약에 없음)</option>`+list.map((a,i)=>`<option value="${i}"${String(i)===String(sel)?' selected':''}>${kind==='art'?'제'+esc(a.no.replace('의','조의'))+(a.no.includes('의')?'':'조'):kind==='anx'?'[별표 '+esc(a.no)+']':'별지 제'+esc(a.no)+'호'} ${esc(a.title)}</option>`).join(''); }
+function byPick(){ const p={}; document.querySelectorAll('#byTopics select').forEach(s=>p[s.dataset.k]=s.value); return p; }
+function byUses(B){ return BYL.MISC_USES.map(u=>{ const h=BYL.findHo(B,u.key); if(!h) return {rule:u.rule,label:u.label,found:false};
+  const a=B.art.misc; const lim=BYL.limitOf(h.text); return {rule:u.rule,label:u.label,found:true,cite:`제${a.no.replace('의','조의')}${a.no.includes('의')?'':'조'}제${h.para}항제${h.no}호`,text:h.text.length>160?h.text.slice(0,160)+'…':h.text,limit:lim.text,none:lim.none,blank:!!lim.blank}; }); }
+function byDrawUses(){ const B=BYL.build(BYP,byPick()); const us=byUses(B);
+  $('byUseBody').innerHTML=us.map(u=>`<tr><td>${esc(u.label)}</td><td>${u.found?esc(u.cite):'—'}</td><td>${u.found?esc(u.limit||'표기 없음'):'—'}</td><td>${!u.found?'<b>판단유보</b> (못 찾음)':u.none?'<b>판단유보</b> (한도 없음)':u.blank?'<b>판단유보</b> (한도 빈칸)':'판별에 사용'}</td></tr>`).join('');
+  const n=Object.values(byPick()).filter(Boolean).length; $('byCount').textContent=`· 근거 ${n}/15개 찾음`; }
+function byDraw(){
+  const pick=BYL.guess(BYP); const T=BYL.TOPICS.map(t=>({...t,list:BYP.arts,kind:'art',what:'조'})).concat(BYL.ANNEX.map(t=>({...t,list:BYP.annexes,kind:'anx'})),BYL.FORMS.map(t=>({...t,list:BYP.forms,kind:'frm'})));
+  $('byTopics').innerHTML=T.map(t=>`<tr><td>${esc(t.label)}<div class="hint">경기도 준칙 ${t.kind==='art'?'제'+t.def+'조':t.kind==='anx'?'[별표 '+t.def+']':'별지 제'+t.def+'호'}</div></td><td><select class="in" data-k="${t.k}" aria-label="${esc(t.label)}">${byOpts(t.list,pick[t.k],t.kind)}</select></td></tr>`).join('');
+  $('byTopics').querySelectorAll('select').forEach(s=>s.addEventListener('change',byDrawUses));
+  $('by_name').value=BYP.name||''; $('by_rev').value=[BYP.rev,BYP.date].filter(Boolean).join(' ');
+  $('byJun').hidden=!BYP.isJunchik; $('byBox').hidden=false; byDrawUses();
+}
+$('byFile').addEventListener('change',async e=>{
+  const f=e.target.files[0]; if(!f) return; $('bySave').textContent=''; $('byBox').hidden=true;
+  try{ byMsg('① 파일에서 글자를 읽는 중…');
+    const {kind,text}=await bylawText(f,(i,n)=>byMsg(`① PDF에서 글자를 읽는 중… ${i}/${n}쪽`));
+    const P=BYL.parse(text);
+    if(P.textLen<500) throw new Error(kind==='PDF'?'글자를 읽을 수 없는 PDF(스캔본)입니다. 한글 원본 파일을 올리거나, 한글·워드에서 PDF로 다시 저장해 올리십시오':'글자가 거의 없는 파일입니다');
+    if(P.arts.length<10) throw new Error(`조문(제○조)을 ${P.arts.length}개밖에 찾지 못했습니다. 관리규약 본문 파일이 맞는지 확인하십시오. 조문 제목이 「제1조(목적)」·「제1조【목적】」 모양이 아니면 읽지 못할 수 있습니다`);
+    BYP=P; BYFILE=f.name; byDraw();
+    const miss=Object.entries(BYL.guess(P)).filter(([k,v])=>!v).length;
+    byMsg(`✓ ${kind} 파일에서 조문 ${P.arts.length}개, 별표 ${P.annexes.length}개, 별지 ${P.forms.length}개를 읽었습니다.${miss?` 판별 근거 ${miss}개는 찾지 못했으니 아래에서 직접 고르십시오.`:''} 아래 표를 규약 원문과 대조한 뒤 확정하십시오.`,'ok');
+  }catch(err){ byMsg('읽지 못했습니다: '+(err.message||err)+'. 아래 "관리규약 파일이 잘 읽히지 않을 때"를 참고하십시오.','err'); }
+  e.target.value='';
+});
+$('byOk').addEventListener('click',()=>{
+  if(!BYP){ $('bySave').textContent='먼저 관리규약 파일을 올리십시오.'; return; }
+  const pick=byPick(); const B=BYL.build(BYP,pick); const t=new Date();
+  const o={name:$('by_name').value.trim(), rev:$('by_rev').value.trim(), date:'', file:BYFILE, isJunchik:BYP.isJunchik, pick, B, uses:byUses(B), updated:`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
+  setBylaw(o);
+  try{ localStorage.setItem(BKEY, JSON.stringify(o)); $('bySave').textContent='확정했습니다. 이 PC에 저장되었고, 판별 결과의 관리규약 근거가 이 규약 조문으로 바뀌었습니다.'; }
+  catch{ $('bySave').textContent='이번 화면에서만 적용됩니다(브라우저 저장공간에 저장하지 못함).'; }
+});
+$('byReset').addEventListener('click',()=>{
+  const b=$('byReset'); if(b.dataset.c!=='1'){ b.dataset.c='1'; b.textContent='한 번 더 누르면 지웁니다'; return; }
+  b.dataset.c=''; b.textContent='올린 관리규약 지우기'; try{ localStorage.removeItem(BKEY); }catch{}
+  setBylaw(null); $('byBox').hidden=true; byMsg('올린 관리규약을 이 PC에서 지웠습니다.');
+});
+function setBylaw(o){
+  BYLAW=o&&o.B?o:null; bylawL();
+  const n=BYLAW?BYLAW.uses.filter(u=>u.found&&!u.none&&!u.blank).length:0;
+  $('byStatus').innerHTML = BYLAW ? `<b>관리규약 적용 중:</b> ${esc(bylawName())} · 판별 근거 ${Object.values(BYLAW.pick).filter(Boolean).length}/15개 · 잡수입 사용 용도 ${n}/${BYLAW.uses.length}개 확인${BYLAW.updated?' · 확정일 '+esc(BYLAW.updated):''}${BYLAW.isJunchik?' · <b>주의: 경기도 준칙 원문</b>':''}`
+    : `<b>관리규약을 아직 올리지 않았습니다.</b> 법령으로 정해지는 계정은 그대로 판정하지만, 잡수입 사용 용도·한도(예비비·검침수당 등)처럼 규약으로만 정해지는 판정은 '판단유보'로 나옵니다. 조문번호는 경기도 관리규약준칙(제23차) 기준으로 안내합니다.`;
+  $('byReset').hidden=!BYLAW;
+  if(typeof basisRows==='function' && $('basisTbl')) $('basisTbl').innerHTML=basisRows();
+  if(typeof draw==='function' && typeof S!=='undefined' && S.cur) try{ draw(); }catch{}
+}
+/*__BYLAW_INIT__*/
+
 let PROFILE=null;
 function peerUI(){ const none=!PROFILE; $('peerBar').hidden=!none;
   if(none){ try{ if(!localStorage.getItem('raeon_account_help')){ localStorage.setItem('raeon_account_help','1'); setTimeout(()=>{ try{ const h=$('helpDlg'); h&&!h.open&&h.showModal(); }catch{} },400); } }catch{} } }
@@ -1496,7 +1864,7 @@ function basisRows(){
   const p=PROFILE;
   return [
     ['장기수선계획서', p ? `${esc(p.label||'기준 미입력')} · 소액지출 ${p.small&&p.limit?esc(Number(p.limit).toLocaleString('ko-KR'))+'원(VAT 별도)':'근거 없음'} · 긴급공사 ${p.emg?'근거 있음':'근거 없음'}` : '<b>미등록</b> — 「우리 아파트 자료 올리기」에서 올려 주십시오'],
-    ['관리규약', '판별기 기본 규칙의 규약 조문 번호·한도는 경기도 관리규약준칙을 따른 제작자 단지 규약 기준입니다. 본인 단지 규약과 다르면 「단지 규칙」에 등록하십시오.'],
+    ['관리규약', (typeof BYLAW!=='undefined'&&BYLAW) ? `${esc(bylawName())} — 올린 규약에서 찾은 조문으로 판정 근거를 표시합니다.` : '<b>미등록</b> — 조문번호는 경기도 관리규약준칙(제23차) 기준으로 안내하고, 잡수입 사용 용도·한도처럼 규약으로만 정해지는 판정은 판단유보로 나옵니다.'],
     ['입대의 정족수', p&&p.members&&p.quorum ? `현원 ${esc(p.members)}명, 의결정족수 ${esc(p.quorum)}명` : '미입력 — 자료 확정 때 입력하면 처리 절차에 표시됩니다'],
     ['사업자 선정', '시행령 제25조제1항 · 주택관리업자 및 사업자 선정지침(국토교통부 고시)'],
     ['계정과목', '시행령 [별표 2] 비목 기준. 단지 합계잔액시산표의 실제 계정명과 대조하십시오.'],
@@ -1535,12 +1903,14 @@ $('resetProf').addEventListener('click',()=>{
 let saved=null; try{ saved=JSON.parse(localStorage.getItem(PKEY)||'null'); }catch{}
 applyProfile(saved&&Array.isArray(saved.plan)&&saved.plan.length?saved:null);
 if(saved&&saved.members) $('p_members').value=saved.members; if(saved&&saved.quorum) $('p_quorum').value=saved.quorum;
+
+{ let sb=null; try{ sb=JSON.parse(localStorage.getItem(BKEY)||'null'); }catch{} setBylaw(sb); }
 }
 </script>
 <dialog id="helpDlg" aria-label="처음 사용 안내"><div class="dlghead"><div><span class="eyebrow">처음 사용 안내</span><h2 style="margin:6px 0 0;font-size:26px;line-height:1.25">설치하고 우리 단지 자료를 올리면 바로 씁니다</h2></div><button class="mini" id="helpClose" type="button">닫기</button></div>
 <ol class="hsteps">
 <li id="instHow"><div><span class="ht">PC에 설치 (처음 한 번)</span>크롬(또는 네이버 웨일·엣지)으로 이 주소를 열고 위쪽 <b>PC에 설치</b>를 누릅니다. 버튼이 반응하지 않으면 주소창 오른쪽 끝의 <b>설치 아이콘(모니터 모양)</b>을 누르거나, 오른쪽 위 ⋮ →「전송, 저장, 공유」→「페이지를 앱으로 설치」를 누릅니다. 윈도우는 바탕화면·시작 메뉴, 맥은 Launchpad·응용 프로그램에 <b>지출계정 판별기</b> 아이콘이 생깁니다. 카카오톡 안의 화면에서는 설치되지 않으니 크롬으로 여십시오.</div></li>
-<li><div><span class="ht">우리 아파트 장기수선계획 올리기</span>단지 설정·근거 → 우리 아파트 자료 올리기에서 K-apt 장기수선계획서 PDF(또는 엑셀 양식)를 올립니다. 단지명·소액지출 한도·긴급공사 근거·수선항목을 자동으로 읽어 표로 보여 줍니다.</div></li>
+<li><div><span class="ht">우리 아파트 장기수선계획·관리규약 올리기</span>단지 설정·근거 → 우리 아파트 자료 올리기에서 ① 장기수선계획서 PDF(또는 엑셀 양식)와 ② 관리규약(PDF·한글·워드)을 올립니다. 계획서에서는 단지명·소액지출 한도·긴급공사 근거·수선항목을, 규약에서는 관리비·장충금 집행, 잡수입 사용 용도·한도 조문을 자동으로 찾아 표로 보여 줍니다.</div></li>
 <li><div><span class="ht">내용 확인 후 확정</span>읽은 값이 계획서와 맞는지 확인하고, 입주자대표회의 현원과 의결정족수를 입력한 뒤 <b>확정</b>을 누릅니다. 자료는 이 PC 브라우저에만 저장되며 어디에도 전송되지 않습니다.</div></li>
 <li><div><span class="ht">판별하기</span>집행할 항목을 입력하고 질문에 답하면 장기수선충당금·수선유지비 등 계정과 근거 조문, 처리 절차가 나옵니다. 애매하면 '판단유보'로 알려 주니 그때는 관리규약·행정기관에 확인하십시오.</div></li>
 <li><div><span class="ht">(선택) 법령 OC·단지 규칙·백업</span>근거·현행화 탭에 국가법령정보 OC를 넣으면 조문 원문과 개정 여부를 앱 안에서 조회합니다. 우리 단지만의 기준은 '단지 규칙'에 저장하고, PC를 바꿀 때는 '전체 백업 받기' 파일로 옮기십시오.</div></li>
