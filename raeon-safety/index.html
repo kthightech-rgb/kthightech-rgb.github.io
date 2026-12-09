@@ -42,6 +42,8 @@ details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:
 ul.chk{list-style:none;padding:0}ul.chk li{padding:4px 0}#fileList{padding-left:18px}
 #pv{border:1px solid var(--line);border-radius:12px;padding:24px;margin-top:14px;max-height:70vh;overflow:auto;background:#fff}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 20px;border-radius:999px;z-index:9}
+.aptList{max-height:240px;overflow:auto}.aptRow{padding:6px 8px;border-bottom:1px solid var(--line);cursor:pointer}.aptRow:hover{background:var(--sky)}
+#printArea{display:none}@media print{body>*:not(#printArea){display:none!important}#printArea{display:block}.dpb{page-break-after:always;border:0;margin:0}@page{size:A4;margin:18mm 16mm}}
 .big{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
 footer{color:var(--sub);font-size:12.5px;margin-top:24px}
 </style>
@@ -53,6 +55,11 @@ footer{color:var(--sub);font-size:12.5px;margin-top:24px}
 
 <section class="pane" id="p1" data-step="1">
  <h2>1. 단지정보</h2><p class="lead">계획서 표지와 시설현황에 들어갑니다. 2단계에서 소방계획서를 올리면 빈칸이 자동으로 채워집니다.</p>
+ <fieldset class="fac" id="kBox"><legend>K-apt에서 가져오기</legend>
+  <p class="hint">장기수선·위험성평가 래온 앱에 넣어 둔 인증키·단지코드를 그대로 씁니다. 인증키는 공공데이터포털(data.go.kr) 「국토교통부_공동주택 기본 정보제공 서비스」의 일반 인증키(Decoding)입니다. 이 PC에만 저장됩니다.</p>
+  <div class="grid3"><label>K-apt 인증키<input id="kKey" placeholder="data.go.kr 인증키"></label><label>단지코드<input id="kCode" placeholder="예: A12345678"></label><label>&nbsp;<span style="display:flex;gap:6px"><button class="sec" id="kFind" type="button">단지 찾기</button><button class="pri" id="kGo" type="button">가져오기</button></span></label></div>
+  <div id="kFindBox" hidden><input id="kQ" placeholder="단지명·동 이름 (예: 동신3 이매)"><div id="kRes" class="aptList"></div></div>
+  <div id="kState" class="hint"></div></fieldset>
  <div class="grid2">
   <label>단지명<input data-k="name" placeholder="예: ○○아파트"></label><label>소재지<input data-k="addr"></label>
   <label>세대수<input data-k="units" inputmode="numeric"></label><label>동수<input data-k="dongs" inputmode="numeric"></label>
@@ -69,7 +76,9 @@ footer{color:var(--sub);font-size:12.5px;margin-top:24px}
  <h2>2. 자료 올리기</h2><p class="lead">파일은 이 PC 안에서만 읽고 어디로도 보내지 않습니다. PDF·한글(.hwp·.hwpx)·워드(.docx)를 올릴 수 있습니다.</p>
  <div class="drop"><b>① 기존 안전관리계획서</b><span class="hint">빠진 시설을 찾고 조정이력을 가져옵니다. 스캔본 PDF는 전체 쪽을 글자 인식합니다(100쪽 기준 PC에서 10~30분).</span><input type="file" id="planIn" accept=".pdf,.hwp,.hwpx,.docx,.txt" multiple></div>
  <div class="drop"><b>② 소방계획서 (소방청 표준서식)</b><span class="hint">소방시설·피난·방화시설, 소방안전관리자, 동별현황, 수전·발전 용량을 가져옵니다.</span><input type="file" id="fireIn" accept=".pdf,.hwp,.hwpx,.docx" multiple></div>
- <div class="drop"><b>③ 기타 참고자료</b><span class="hint">협회 예시 등. 해당 시설 판별에만 씁니다.</span><input type="file" id="etcIn" accept=".pdf,.hwp,.hwpx,.docx,.txt" multiple></div>
+ <div class="drop"><b>③ 장기수선계획서 (권장)</b><span class="hint">공종 목록(승강기·수변전·소방·급수·어린이놀이터 등)으로 우리 단지에 있는 시설을 판별합니다. K-apt 장기수선계획 인쇄본, 엑셀은 PDF로 저장해 올리십시오.</span><input type="file" id="ltrpIn" accept=".pdf,.hwp,.hwpx,.docx,.txt" multiple></div>
+ <div class="drop"><b>④ 관리규약 (선택)</b><span class="hint">안전관리·안전점검·비용 지출 의결·게시 관련 조문을 찾아 계획서 9장에 적습니다.</span><input type="file" id="rulesIn" accept=".pdf,.hwp,.hwpx,.docx,.txt" multiple></div>
+ <div class="drop"><b>⑤ 기타 참고자료</b><span class="hint">협회 예시 등. 해당 시설 판별에만 씁니다.</span><input type="file" id="etcIn" accept=".pdf,.hwp,.hwpx,.docx,.txt" multiple></div>
  <p id="upMsg" class="hint"></p><button class="sec" id="ocrStop" hidden>글자 인식 멈추기(여기까지 반영)</button>
  <ul id="fileList"></ul><div id="fireOut"></div>
  <div class="nav"><button class="sec" data-prev="1">이전</button><button class="pri" data-next="1">다음</button></div>
@@ -105,7 +114,8 @@ footer{color:var(--sub);font-size:12.5px;margin-top:24px}
 
 <section class="pane" id="p6" data-step="6" hidden>
  <h2>6. 출력</h2><div id="outCheck"></div>
- <div class="big"><button class="pri" id="mkHwpx">안전관리계획서 저장(HWPX)</button><button class="sec" id="mkNotice">조정 현황 게시문(HWPX)</button><button class="sec" id="preview">미리보기</button></div>
+ <div class="grid3"><label>저장 형식<select id="fmtSel"><option value="hwpx">한글(HWPX) — 결재·게시용 기본</option><option value="docx">워드(DOCX) — 한글 없는 PC용</option><option value="pdf">PDF — 인쇄 창에서 「PDF로 저장」</option></select></label></div>
+ <div class="big"><button class="pri" id="mkHwpx">안전관리계획서 저장</button><button class="sec" id="mkNotice">조정 현황 게시문 저장</button><button class="sec" id="preview">미리보기</button></div>
  <p class="hint">게시문은 동별 게시판과 관리사무소 게시판에 붙이십시오(시행령 제28조제2항제3호). 출력물은 반드시 소장님이 검토한 뒤 결재·시행하십시오.</p>
  <div id="pv" hidden></div>
  <div class="nav"><button class="sec" data-prev="1">이전</button><button class="sec" id="resetAll">처음부터 다시</button></div>
@@ -113,6 +123,7 @@ footer{color:var(--sub);font-size:12.5px;margin-top:24px}
 <footer>입력 내용은 이 PC의 브라우저에만 저장됩니다. 법령 내장본 확인일 2026.12.9 · 출처 국가법령정보센터 · 참고: 대한주택관리사협회 2026 하반기 안전관리계획서 예시 · 래온</footer>
 </div>
 <div id="toast" hidden></div>
+<div id="printArea"></div>
 <script>const HWPX_TPL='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';</script>
 <script>
 /* ===== 법령 내장본 (2026.12.9 국가법령정보센터 확인) ===== */
@@ -247,8 +258,11 @@ let S = load();
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) return Object.assign(blank(), s); } catch { } return blank(); }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } }
 FAC.forEach(f => { if (!S.fac[f.id]) S.fac[f.id] = { on: null, status: '', chief: '', mgr: '', note: '' }; });
-const cfg = () => { try { return JSON.parse(localStorage.getItem('raeon_law_cfg') || '{}'); } catch { return {}; } };
-const setCfg = o => { try { localStorage.setItem('raeon_law_cfg', JSON.stringify({ ...cfg(), ...o })); } catch { } };
+// 래온 공통 연결설정(장기수선·위험성평가 앱과 같은 저장소: OC·K-apt 인증키·단지코드). 같은 주소라 한 번만 넣으면 됩니다.
+const CFG_KEY = 'raeon_ltrp_cfg';
+const cfg = () => { let c = {}; try { c = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch { }
+  if (!c.oc) { try { const a = JSON.parse(localStorage.getItem('raeon_account_cfg') || '{}'); if (a.oc) c.oc = a.oc; } catch { } } return c; };
+const setCfg = o => { try { localStorage.setItem(CFG_KEY, JSON.stringify({ ...cfg(), ...o })); } catch { } };
 function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3500); }
 
@@ -457,6 +471,7 @@ function buildDoc() {
   B.push(H('9. 안전관리계획의 조정 및 공개'), LI('1) 조정 : 관리사무소장은 3년마다 안전관리계획을 조정한다. 관리여건상 필요한 경우 입주자대표회의 구성원 과반수의 서면동의를 받아 3년이 지나기 전에 조정할 수 있다(시행규칙 제30조제1항제3호).'),
     LI(`2) 이번 조정 : ${S.adj.kind} 조정, ${d}${S.adj.kind === '수시' && S.adj.consentDate ? ` (입주자대표회의 구성원 ${S.apt.members || '○'}명 중 ${S.adj.consentN || '○'}명 서면동의, ${S.adj.consentDate})` : ''}`),
     LI(`3) 조정 사유 : ${S.adj.reason || autoReason()}`),
+    ...(() => { const A = S.files.filter(f => f.role === 'rules').flatMap(f => f.arts || []); return A.length ? [LI('※ 관리규약 관련 조문 : ' + A.map(x => `${x.no}(${x.t})`).join(', '))] : []; })(),
     LI('4) 공개 : 안전관리계획의 현황을 단지 인터넷 홈페이지 및 동별 게시판에 공개하거나 입주자등에게 개별 통지한다(시행령 제28조제2항제3호). 홈페이지가 없는 경우 관리사무소 게시판과 동별 게시판에 게시한다.'));
   // 10
   B.push({ k: 'pb' }, H('10. 시설물 안전점검표'));
@@ -546,15 +561,55 @@ async function makeHwpx(Bk, title) {
   }
   return z.generateAsync({ type: 'blob', mimeType: 'application/hwp+zip' });
 }
-async function download(kind) {
+async function download(kind, fmt = 'hwpx') {
   try {
     const nm = (S.apt.name || '아파트').replace(/[\\/:*?"<>|]/g, ''), y = (S.adj.date || '').slice(0, 4);
-    const [Bk, fn] = kind === 'notice' ? [buildNotice(), `${nm}_안전관리계획_조정현황_게시문.hwpx`] : [buildDoc(), `${y}년도_${nm}_안전관리계획서(${S.adj.kind}조정).hwpx`];
-    const blob = await makeHwpx(Bk, fn.replace(/\.hwpx$/, ''));
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fn; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    const [Bk, base] = kind === 'notice' ? [buildNotice(), `${nm}_안전관리계획_조정현황_게시문`] : [buildDoc(), `${y}년도_${nm}_안전관리계획서(${S.adj.kind}조정)`];
+    if (fmt === 'pdf') { $('printArea').innerHTML = docHTML(Bk); document.title = base; setTimeout(() => { window.print(); document.title = '안전관리계획서 조정 도우미 — 래온'; }, 200); toast('인쇄 창에서 대상(프린터)을 「PDF로 저장」으로 고르십시오'); return; }
+    const blob = fmt === 'docx' ? await makeDocx(Bk) : await makeHwpx(Bk, base); const fn = base + '.' + fmt;
+    const el = document.createElement('a'); el.href = URL.createObjectURL(blob); el.download = fn; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(el.href), 4000);
     toast(fn + ' 저장');
   } catch (e) { toast('저장하지 못했습니다 — ' + e.message); }
 }
+/* DOCX (워드) — 같은 블록 모델을 WordprocessingML로 */
+async function makeDocx(Bk) {
+  if (!window.JSZip) await loadScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+  const F = '맑은 고딕';
+  const r = (t, o = {}) => `<w:r><w:rPr><w:rFonts w:ascii="${F}" w:eastAsia="${F}" w:hAnsi="${F}"/>${o.b ? '<w:b/>' : ''}<w:sz w:val="${o.sz || 21}"/></w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`;
+  const p = (t, o = {}) => `<w:p><w:pPr>${o.pb ? '<w:pageBreakBefore/>' : ''}<w:spacing w:after="${o.after ?? 60}" w:line="300" w:lineRule="auto"/>${o.ind ? `<w:ind w:left="${o.ind}" w:hanging="300"/>` : ''}${o.jc ? `<w:jc w:val="${o.jc}"/>` : ''}${o.shd ? '' : ''}</w:pPr>${String(t ?? '').split('\n').map((l, i) => (i ? '<w:r><w:br/></w:r>' : '') + r(l, o)).join('')}</w:p>`;
+  const TW = 9638; let pb = false; const out = [];
+  for (const b of Bk) {
+    if (b.k === 'pb') { pb = true; continue; } const o = { pb }; let x = '';
+    if (b.k === 'title') x = p(b.t, { ...o, b: 1, sz: 40, jc: 'center', after: 240 });
+    else if (b.k === 'center') x = p(b.t, { ...o, jc: 'center', b: b.b, sz: b.b ? 28 : 22 });
+    else if (b.k === 'small') x = p(b.t, { ...o, sz: 18 });
+    else if (b.k === 'blank') x = p('', o);
+    else if (b.k === 'h') x = p(b.t, { ...o, b: 1, sz: 26, after: 120 });
+    else if (b.k === 'li') x = p(b.t, { ...o, ind: b.lv === 2 ? 700 : 300, sz: b.lv === 2 ? 19 : 21 });
+    else if (b.k === 'p') x = p(b.t, { ...o, jc: 'both' });
+    else if (b.k === 'tbl') {
+      const g = tblGrid(b.cols, b.rows), cw = b.cols.map(w => Math.round(TW * w / 100));
+      let rows = ''; for (let ri = 0; ri < g.nR; ri++) {
+        let cells = ''; for (let ci = 0; ci < g.nC; ci++) {
+          const c = g.cells.find(c => c.r === ri && c.c === ci); const cover = g.cells.find(c => c.r < ri && c.c === ci && c.r + c.rs > ri);
+          if (!c && cover) { cells += `<w:tc><w:tcPr><w:tcW w:w="${cw.slice(ci, ci + cover.cs).reduce((s, v) => s + v, 0)}" w:type="dxa"/>${cover.cs > 1 ? `<w:gridSpan w:val="${cover.cs}"/>` : ''}<w:vMerge/></w:tcPr><w:p/></w:tc>`; ci += cover.cs - 1; continue; }
+          if (!c) continue;
+          cells += `<w:tc><w:tcPr><w:tcW w:w="${cw.slice(ci, ci + c.cs).reduce((s, v) => s + v, 0)}" w:type="dxa"/>${c.cs > 1 ? `<w:gridSpan w:val="${c.cs}"/>` : ''}${c.rs > 1 ? '<w:vMerge w:val="restart"/>' : ''}${c.hd ? '<w:shd w:val="clear" w:color="auto" w:fill="E3ECF8"/>' : ''}<w:vAlign w:val="center"/></w:tcPr>${p(c.t, { b: c.hd, sz: 19, after: 0, jc: c.al === 'C' ? 'center' : undefined })}</w:tc>`;
+          ci += c.cs - 1;
+        } rows += `<w:tr>${c0hdr(ri, g)}${cells}</w:tr>`;
+      }
+      x = (pb ? p('', o) : '') + `<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/><w:tblBorders>${['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(s => `<w:${s} w:val="single" w:sz="4" w:color="000000"/>`).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${cw.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows}</w:tbl>` + p('', { after: 0 });
+    }
+    if (x) { out.push(x); pb = false; }
+  }
+  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${out.join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const z = new JSZip();
+  z.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+  z.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  z.file('word/document.xml', doc);
+  return z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+function c0hdr(ri, g) { return ''; }
 
 /* ===== 기존 계획서 판독: 조정이력·참고 줄 ===== */
 function parsePlan(text) {
@@ -568,6 +623,14 @@ function parsePlan(text) {
 }
 function refLines(text, kw, n = 3) { const out = []; for (const l of text.split('\n')) { const s = l.trim(); if (s.length > 3 && kw.some(k => nz(s).includes(nz(k)))) { out.push(s.slice(0, 90)); if (out.length >= n) break; } } return out; }
 
+const ROLE = { plan: '기존 안전관리계획서', fire: '소방계획서', ltrp: '장기수선계획서', rules: '관리규약', etc: '참고자료' };
+function ruleArts(text) { const out = []; const re = /제\s*(\d+)\s*조(?:의\s*(\d+))?\s*[\(（]([^)）\n]{2,30})[\)）]/g; let m;
+  while ((m = re.exec(text))) { const t = m[3].replace(/\s+/g, ' ').trim(); if (/안전|점검|재난|소방|시설물|게시|공개/.test(t)) { const no = `제${m[1]}조${m[2] ? '의' + m[2] : ''}`; if (!out.find(x => x.no === no)) out.push({ no, t }); } }
+  return out.slice(0, 15); }
+function evid(id) { const o = []; const K = kaptEvidence(); if (K[id]) o.push('K-apt: ' + K[id]);
+  if (S.files.some(f => f.role === 'ltrp' && f.hits && f.hits[id])) o.push('장기수선계획');
+  if (S.fire && ((id === 'fire' && S.fire.fire.length) || (id === 'evac' && S.fire.evac.length) || (id === 'elec' && S.fire.power))) o.push('소방계획서');
+  return o.join(' · '); }
 /* ===== 화면 ===== */
 const STEPS = ['단지정보', '자료 올리기', '법령·누락 확인', '시설·담당자', '조정 구분', '출력'];
 function go(n) { S.step = n; save(); draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -578,10 +641,10 @@ function draw() {
 }
 function bindInputs(root, obj) { root.querySelectorAll('[data-k]').forEach(el => { el.value = obj[el.dataset.k] ?? ''; el.oninput = () => { obj[el.dataset.k] = el.value; save(); }; }); }
 
-function draw1() { bindInputs($('p1'), S.apt); $('signIn').value = S.sign; $('signIn').oninput = e => { S.sign = e.target.value; save(); }; }
+function draw1() { bindInputs($('p1'), S.apt); drawKapt(); $('signIn').value = S.sign; $('signIn').oninput = e => { S.sign = e.target.value; save(); }; }
 
 function draw2() {
-  $('fileList').innerHTML = S.files.length ? S.files.map((f, i) => `<li><b>${esc(f.name)}</b> <span class="tag">${f.role === 'fire' ? '소방계획서' : f.role === 'plan' ? '기존 안전관리계획서' : '참고자료'}</span> <span class="hint">${esc(f.kind)} · ${f.chars.toLocaleString()}자</span> <button class="mini" data-del="${i}">빼기</button></li>`).join('') : '<li class="hint">아직 올린 파일이 없습니다. 파일 없이도 다음 단계로 진행할 수 있습니다.</li>';
+  $('fileList').innerHTML = S.files.length ? S.files.map((f, i) => `<li><b>${esc(f.name)}</b> <span class="tag">${ROLE[f.role] || '참고자료'}</span> <span class="hint">${esc(f.kind)} · ${f.chars.toLocaleString()}자</span> <button class="mini" data-del="${i}">빼기</button></li>`).join('') : '<li class="hint">아직 올린 파일이 없습니다. 파일 없이도 다음 단계로 진행할 수 있습니다.</li>';
   const fr = S.fire; $('fireOut').innerHTML = fr ? `<div class="ok">소방계획서에서 가져온 내용: 소방시설 ${fr.fire.length}종, 피난·방화시설 ${fr.evac.length}종, 동별현황 ${fr.dongs.length}개동${fr.fsm ? ', 소방안전관리자 ' + esc(fr.fsm) : ''}</div>` : '';
 }
 async function addFiles(files, role) {
@@ -590,6 +653,8 @@ async function addFiles(files, role) {
     try {
       say('읽는 중…'); const r = await fileText(f, say); const rec = { name: f.name, role, kind: r.kind, chars: r.text.length, hits: scan(r.text) };
       if (role === 'fire' || (/소방계획/.test(f.name) && role !== 'plan')) { rec.role = 'fire'; S.fire = parseFire(r.text); applyFire(); }
+      if (rec.role === 'rules') rec.arts = ruleArts(r.text);
+      if (rec.role === 'ltrp') FAC.forEach(x => { if (rec.hits[x.id] && S.fac[x.id].on === null) S.fac[x.id].on = true; });
       if (rec.role === 'plan') { const p = parsePlan(r.text); if (p.hist.length && !S.history.length) S.history = p.hist; if (p.est) S.adj.est = S.adj.est || p.est; rec.refs = {}; FAC.forEach(x => rec.refs[x.id] = refLines(r.text, x.kw)); }
       S.files = S.files.filter(x => x.name !== f.name); S.files.push(rec); save();
       say(`완료 (${r.kind}, ${r.text.length.toLocaleString()}자)`);
@@ -614,9 +679,9 @@ function drawLaws() {
 function draw3() {
   $('ocIn').value = cfg().oc || ''; drawLaws();
   const H = planHits(); if (H) FAC.forEach(f => { if (S.fac[f.id].on === null && H[f.id]) S.fac[f.id].on = true; }); save(); const t0 = H ? '' : '<p class="hint">기존 계획서를 올리지 않아 「기존 계획서」 열은 비어 있습니다. 2단계에서 올리면 자동 비교합니다.</p>';
-  $('gapTbl').innerHTML = t0 + '<table class="tb"><tr><th>법적 근거</th><th>수립대상 시설·포함사항</th><th>기존 계획서(글자 검색)</th><th>우리 단지 해당</th></tr>' +
-    FAC.map(f => { const on = S.fac[f.id].on; const h = H ? H[f.id] : null; return `<tr class="${H && !h && on !== false ? 'miss' : ''}"><td>${esc(f.g)}</td><td>${esc(f.n)}${f.new ? `<div class="new">${esc(f.new)}</div>` : ''}</td><td>${h === null ? '—' : h ? '언급 있음' : '<b>찾지 못함 → 보완 필요</b>'}</td><td><select data-fac="${f.id}"><option value="">선택</option><option value="1"${on === true ? ' selected' : ''}>해당</option><option value="0"${on === false ? ' selected' : ''}>해당 없음</option></select></td></tr>`; }).join('') +
-    MUST.map(m => { const h = H ? H[m.id] : null; return `<tr class="${H && !h ? 'miss' : ''}"><td>${esc(m.g)}</td><td>${esc(m.n)}</td><td>${h === null ? '—' : h ? '언급 있음' : '<b>찾지 못함 → 보완 필요</b>'}</td><td>앱이 자동 작성</td></tr>`; }).join('') + '</table>';
+  $('gapTbl').innerHTML = t0 + '<table class="tb"><tr><th>법적 근거</th><th>수립대상 시설·포함사항</th><th>기존 계획서(글자 검색)</th><th>다른 자료 근거</th><th>우리 단지 해당</th></tr>' +
+    FAC.map(f => { const on = S.fac[f.id].on; const h = H ? H[f.id] : null; return `<tr class="${H && !h && on !== false ? 'miss' : ''}"><td>${esc(f.g)}</td><td>${esc(f.n)}${f.new ? `<div class="new">${esc(f.new)}</div>` : ''}</td><td>${h === null ? '—' : h ? '언급 있음' : '<b>찾지 못함 → 보완 필요</b>'}</td><td class="hint">${esc(evid(f.id))}</td><td><select data-fac="${f.id}"><option value="">선택</option><option value="1"${on === true ? ' selected' : ''}>해당</option><option value="0"${on === false ? ' selected' : ''}>해당 없음</option></select></td></tr>`; }).join('') +
+    MUST.map(m => { const h = H ? H[m.id] : null; return `<tr class="${H && !h ? 'miss' : ''}"><td>${esc(m.g)}</td><td>${esc(m.n)}</td><td>${h === null ? '—' : h ? '언급 있음' : '<b>찾지 못함 → 보완 필요</b>'}</td><td></td><td>앱이 자동 작성</td></tr>`; }).join('') + '</table>';
   document.querySelectorAll('[data-fac]').forEach(s => s.onchange = () => { S.fac[s.dataset.fac].on = s.value === '' ? null : s.value === '1'; save(); draw3(); });
 }
 function draw4() {
@@ -661,13 +726,81 @@ document.addEventListener('click', e => {
   if (t.id === 'ocSave') { setCfg({ oc: $('ocIn').value.trim() }); toast('OC를 이 PC에 저장했습니다'); }
   if (t.id === 'lawGo') refreshLaws($('lawMsg'));
   if (t.id === 'ocrStop') { OCR_STOP = true; t.hidden = true; }
-  if (t.id === 'mkHwpx') download('hwpx');
-  if (t.id === 'mkNotice') download('notice');
+  if (t.id === 'mkHwpx') download('plan', $('fmtSel').value);
+  if (t.id === 'mkNotice') download('notice', $('fmtSel').value);
   if (t.id === 'preview') { const w = $('pv'); w.hidden = !w.hidden; if (!w.hidden) w.innerHTML = docHTML(buildDoc()); }
   if (t.id === 'resetAll') { if (t.dataset.c !== '1') { t.dataset.c = '1'; t.textContent = '한 번 더 누르면 모두 지웁니다'; return; } localStorage.removeItem(KEY); S = blank(); FAC.forEach(f => S.fac[f.id] = { on: null, status: '', chief: '', mgr: '', note: '' }); t.dataset.c = ''; t.textContent = '처음부터 다시'; go(1); }
 });
-['planIn', 'fireIn', 'etcIn'].forEach(id => $(id).addEventListener('change', e => { addFiles([...e.target.files], { planIn: 'plan', fireIn: 'fire', etcIn: 'etc' }[id]); e.target.value = ''; }));
+['planIn', 'fireIn', 'ltrpIn', 'rulesIn', 'etcIn'].forEach(id => $(id).addEventListener('change', e => { addFiles([...e.target.files], { planIn: 'plan', fireIn: 'fire', ltrpIn: 'ltrp', rulesIn: 'rules', etcIn: 'etc' }[id]); e.target.value = ''; }));
 $('kindSel').addEventListener('change', () => setTimeout(draw5));
+
+/* ===== K-apt (국토교통부 공동주택 기본·상세 정보, data.go.kr) ===== */
+let APT = null;
+async function loadAptList() { if (APT) return APT; for (const u of ['/raeon-ltrp/apt-list.json', 'https://kthightech-rgb.github.io/raeon-ltrp/apt-list.json']) { try { const r = await fetch(u); if (r.ok) return APT = await r.json(); } catch { } } throw new Error('전국 단지 목록을 불러오지 못했습니다(인터넷 연결 확인)'); }
+function aptSearch(q) {
+  const toks = String(q).trim().split(/\s+/).map(t => t.replace(/아파트$/, '').toLowerCase()).filter(Boolean); if (!toks.length) return [];
+  const hay = r => { const g = APT.regions[r[2]]; return (r[1] + g[0] + g[1] + r[3]).replace(/\s+/g, '').toLowerCase(); };
+  return APT.rows.filter(r => { const h = hay(r); return toks.every(t => h.includes(t)); }).slice(0, 40);
+}
+async function kaptFetch(c) {
+  const base = 'https://apis.data.go.kr/1613000/AptBasisInfoServiceV5/', out = {};
+  for (const [k, op] of [['bass', 'getAphusBassInfoV5'], ['dtl', 'getAphusDtlInfoV5']]) {
+    let it = null, t = '', j = null, st = 0;
+    for (let n = 0; n < 3 && !it; n++) {
+      if (n) await new Promise(ok => setTimeout(ok, 1200));
+      try { const r = await fetch(base + op + '?serviceKey=' + encodeURIComponent(c.key) + '&kaptCode=' + encodeURIComponent(c.kapt) + '&_type=json'); st = r.status; t = await r.text(); } catch { t = ''; }
+      try { j = JSON.parse(t); } catch { j = null; } it = j?.response?.body?.item || null;
+      const code = j?.OpenAPI_ServiceResponse?.cmmMsgHeader?.returnReasonCode || ''; if (code && code !== '04' && code !== '23') break;
+    }
+    if (!it) throw new Error((/SERVICE_KEY/.test(t) ? '인증키 오류' : '응답 오류 ' + (st || '연결 실패')) + ' — 인증키(Decoding)·단지코드·「공동주택 기본 정보제공 서비스」 활용신청을 확인하십시오');
+    out[k] = it;
+  }
+  out.at = new Date().toLocaleString('ko-KR'); return out;
+}
+const num = x => { const v = parseFloat(String(x ?? '').replace(/,/g, '')); return isNaN(v) ? 0 : v; };
+function kaptEvidence() { // 시설별 근거 문구
+  const K = S.kapt; if (!K) return {}; const b = K.bass || {}, d = K.dtl || {}, E = {};
+  const wf = String(d.welfareFacility || '') + ' ' + String(b.welfareFacility || '');
+  if (num(d.kaptdEcnt)) E.elev = `승강기 ${num(d.kaptdEcnt)}대`;
+  if (num(d.kaptdEcapa)) E.elec = `수전용량 ${num(d.kaptdEcapa).toLocaleString()}kW`;
+  const p1 = num(d.kaptdPcnt), p2 = num(d.kaptdPcntu), c1 = num(d.groundElChargerCnt), c2 = num(d.undergroundElChargerCnt);
+  if (p1 || p2) E.park = `주차 지상 ${p1}대·지하 ${p2}대` + (c1 || c2 ? `, 전기차 충전기 지상 ${c1}·지하 ${c2}기` : '');
+  if (/중앙/.test(b.codeHeatNm || '')) E.heat = `난방방식: ${b.codeHeatNm}`;
+  if (d.codeFalarm) E.fire = `화재수신반: ${d.codeFalarm}`;
+  if (d.codeWsupply && !/직결/.test(d.codeWsupply)) E.well = `급수방식: ${d.codeWsupply}`;
+  if (/놀이|경로당|노인정/.test(wf)) E.play = (wf.match(/[^,]*(놀이|경로당|노인정)[^,]*/g) || []).join(', ').trim();
+  if (/운동|헬스|체력/.test(wf)) E.sport = '부대복리시설에 운동시설';
+  if (/휴게|정자|파고라|쉼터/.test(wf)) E.rest = '부대복리시설에 휴게시설';
+  if (num(d.kaptdCccnt)) E.homenet = `CCTV ${num(d.kaptdCccnt)}대(참고)`;
+  return E;
+}
+function applyKapt() {
+  const b = S.kapt.bass || {}, a = S.apt, d = S.kapt.dtl || {};
+  a.name = b.kaptName || a.name; a.addr = b.doroJuso || b.kaptAddr || a.addr;
+  if (num(b.kaptdaCnt)) a.units = String(Math.round(num(b.kaptdaCnt))); if (b.kaptDongCnt) a.dongs = String(b.kaptDongCnt);
+  if (b.kaptUsedate) a.approval = String(b.kaptUsedate).replace(/^(\d{4})(\d{2})(\d{2})$/, '$1.$2.$3');
+  if (num(b.kaptTarea)) a.area = num(b.kaptTarea).toLocaleString() + '㎡';
+  if (b.codeMgrNm) a.mgmt = /자치/.test(b.codeMgrNm) ? '자치관리' : '위탁관리';
+  if (d.kaptCcompany && /위탁/.test(a.mgmt)) a.company = d.kaptCcompany; if (b.kaptTel && !a.tel) a.tel = b.kaptTel;
+  const E = kaptEvidence(); Object.entries(E).forEach(([id, t]) => { const f = S.fac[id]; if (!f) return; if (f.on === null && id !== 'homenet') f.on = true; if (!f.status) f.status = t; });
+}
+function drawKapt() {
+  const c = cfg(); $('kKey').value = c.key || ''; $('kCode').value = c.kapt || '';
+  $('kState').innerHTML = S.kapt ? `<span class="ok">K-apt 조회됨 (${esc(S.kapt.at)}) — ${esc(S.kapt.bass?.kaptName || '')}</span>` : c.kaptName ? `선택된 단지: <b>${esc(c.kaptName)}</b> ${esc(c.kaptAddr || '')}` : '';
+}
+async function kaptGo() {
+  setCfg({ key: $('kKey').value.trim(), kapt: $('kCode').value.trim() }); const c = cfg();
+  if (!c.key || !c.kapt) { $('kState').innerHTML = '<span class="warn">인증키와 단지코드를 넣으십시오. 단지코드는 「단지 찾기」로 고르면 자동으로 들어갑니다.</span>'; return; }
+  $('kState').textContent = 'K-apt 조회 중…';
+  try { S.kapt = await kaptFetch(c); applyKapt(); save(); draw1(); toast('K-apt 정보를 채웠습니다'); } catch (e) { $('kState').innerHTML = '<span class="warn">' + esc(e.message) + '</span>'; }
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button,.aptRow'); if (!t) return;
+  if (t.id === 'kGo') kaptGo();
+  if (t.id === 'kFind') { const b = $('kFindBox'); b.hidden = !b.hidden; if (!b.hidden) { $('kQ').focus(); if (!APT) { $('kRes').textContent = '전국 단지 목록을 불러오는 중…'; try { await loadAptList(); $('kRes').textContent = `전국 ${APT.rows.length.toLocaleString()}개 단지 (${APT.date} 기준). 단지명과 동 이름으로 검색하십시오.`; } catch (er) { $('kRes').textContent = er.message; } } } }
+  if (t.classList.contains('aptRow')) { $('kCode').value = t.dataset.c; setCfg({ key: $('kKey').value.trim(), kapt: t.dataset.c, kaptName: t.dataset.n, kaptAddr: t.dataset.a }); $('kFindBox').hidden = true; drawKapt(); if (cfg().key) kaptGo(); else { S.apt.name = S.apt.name || t.dataset.n; save(); draw1(); } }
+});
+$('kQ').addEventListener('input', () => { clearTimeout($('kQ').t); $('kQ').t = setTimeout(() => { if (!APT) return; const r = aptSearch($('kQ').value); $('kRes').innerHTML = r.length ? r.map(x => { const g = APT.regions[x[2]]; return `<div class="aptRow" data-c="${x[0]}" data-n="${esc(x[1])}" data-a="${esc(g[0] + ' ' + g[1] + ' ' + x[3])}"><b>${esc(x[1])}</b> <span class="hint">${esc(g[0] + ' ' + g[1] + ' ' + x[3])} · ${x[0]}</span></div>`; }).join('') : '<p class="hint">찾는 단지가 없습니다.</p>'; }, 200); });
 
 draw();
 let deferred; addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('installBtn').hidden = false; });
