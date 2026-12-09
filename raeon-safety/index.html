@@ -115,8 +115,8 @@ footer{color:var(--sub);font-size:12.5px;margin-top:24px}
 <section class="pane" id="p6" data-step="6" hidden>
  <h2>6. 출력</h2><div id="outCheck"></div>
  <div class="grid3"><label>저장 형식<select id="fmtSel"><option value="hwpx">한글(HWPX) — 결재·게시용 기본</option><option value="docx">워드(DOCX) — 한글 없는 PC용</option><option value="pdf">PDF — 인쇄 창에서 「PDF로 저장」</option></select></label></div>
- <div class="big"><button class="pri" id="mkHwpx">안전관리계획서 저장</button><button class="sec" id="mkNotice">조정 현황 게시문 저장</button><button class="sec" id="preview">미리보기</button></div>
- <p class="hint">게시문은 동별 게시판과 관리사무소 게시판에 붙이십시오(시행령 제28조제2항제3호). 출력물은 반드시 소장님이 검토한 뒤 결재·시행하십시오.</p>
+ <div class="big"><button class="pri" id="mkHwpx">안전관리계획서 저장</button><button class="sec" id="preview">미리보기</button></div>
+ <p class="hint">안전관리계획 현황은 동별 게시판 등에 공개해야 합니다(시행령 제28조제2항제3호). 출력물은 반드시 소장님이 검토한 뒤 결재·시행하십시오.</p>
  <div id="pv" hidden></div>
  <div class="nav"><button class="sec" data-prev="1">이전</button><button class="sec" id="resetAll">처음부터 다시</button></div>
 </section>
@@ -301,42 +301,62 @@ async function zipText(buf) {
   throw new Error('한글(HWPX)이나 워드(DOCX) 문서가 아닙니다');
 }
 let pdfjsLib = null;
-async function pdfText(buf, prog) {
+async function pdfText(buf, prog, opt = {}) {
   if (!pdfjsLib) { pdfjsLib = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs'); pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs'; }
   const pdf = await pdfjsLib.getDocument({ data: buf }).promise; const pages = [];
-  for (let p = 1; p <= pdf.numPages; p++) { prog && prog(`PDF 글자 읽는 중 ${p}/${pdf.numPages}쪽`); const tc = await (await pdf.getPage(p)).getTextContent(); pages.push(tc.items.map(i => i.str).join(' ')); }
-  const text = pages.join('\n'); const chars = text.replace(/\s/g, '').length;
-  if (chars < pdf.numPages * 30) { // 스캔본 → 전체 쪽 글자 인식(소장님 결정 2026.12.9)
-    prog && prog(`스캔본입니다. 전체 ${pdf.numPages}쪽을 글자 인식합니다…`);
-    return { text: await ocrPages(pdf, prog), scan: true, pages: pdf.numPages };
+  for (let p = 1; p <= Math.min(pdf.numPages, 5); p++) { const tc = await (await pdf.getPage(p)).getTextContent(); pages.push(tc.items.map(i => i.str).join(' ')); }
+  // 앞 5쪽에 글자가 거의 없으면 스캔본으로 보고 바로 글자 인식으로 넘어간다
+  if (pages.join('').replace(/\s/g, '').length < Math.min(pdf.numPages, 5) * 30) {
+    const n = Math.min(pdf.numPages, opt.maxPages || pdf.numPages);
+    prog && prog(`스캔본입니다. ${n < pdf.numPages ? '앞 ' + n : '전체 ' + n}쪽을 글자 인식합니다. 앞쪽이 끝나는 대로 먼저 반영합니다…`, true);
+    return { text: await ocrPages(pdf, n, prog, opt.onPartial), scan: true, pages: pdf.numPages, ocrN: n };
   }
-  return { text, scan: false, pages: pdf.numPages };
+  for (let p = pages.length + 1; p <= pdf.numPages; p++) { prog && prog(`PDF 글자 읽는 중 ${p}/${pdf.numPages}쪽`); const tc = await (await pdf.getPage(p)).getTextContent(); pages.push(tc.items.map(i => i.str).join(' ')); }
+  return { text: pages.join('\n'), scan: false, pages: pdf.numPages };
 }
-let OCR_STOP = false;
-async function ocrPages(pdf, prog) {
+let OCR_STOP = false, POOL = null, POOL_T = null;
+async function ocrPool() {
+  clearTimeout(POOL_T); if (POOL) return POOL;
   if (!window.Tesseract) await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
   const nW = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) - 1));
-  const workers = await Promise.all(Array.from({ length: nW }, () => Tesseract.createWorker('kor')));
-  const n = pdf.numPages, out = new Array(n).fill(''); let next = 1, done = 0; const t0 = Date.now(); OCR_STOP = false;
+  return POOL = await Promise.all(Array.from({ length: nW }, () => Tesseract.createWorker('kor', 1)));
+}
+function poolLater() { clearTimeout(POOL_T); POOL_T = setTimeout(async () => { const p = POOL; POOL = null; if (p) await Promise.all(p.map(w => w.terminate())); }, 90000); }
+async function ocrPages(pdf, n, prog, onPartial) {
+  const workers = await ocrPool(); const out = new Array(n).fill(null); let next = 1, done = 0, sent = 0; const t0 = Date.now(); OCR_STOP = false;
+  const prefix = () => { let k = 0; while (k < n && out[k] !== null) k++; return k; };
   async function lane(w) {
     while (next <= n && !OCR_STOP) {
-      const p = next++; const page = await pdf.getPage(p); const vp = page.getViewport({ scale: 2 });
+      const p = next++; const page = await pdf.getPage(p); const vp = page.getViewport({ scale: 1.5 });
       const cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
       await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
-      const { data } = await w.recognize(cv); out[p - 1] = data.text; done++;
-      const left = Math.round((Date.now() - t0) / done * (n - done) / 60000);
-      prog && prog(`스캔본 글자 인식 중 ${done}/${n}쪽 · 남은 시간 약 ${left}분 (창을 닫지 마십시오)`, true);
+      const { data } = await w.recognize(cv); out[p - 1] = data.text; done++; cv.width = cv.height = 0;
+      const left = Math.max(1, Math.round((Date.now() - t0) / done * (n - done) / 60000));
+      prog && prog(`스캔본 글자 인식 중 ${done}/${n}쪽 · 남은 시간 약 ${left}분 · 다음 단계로 넘어가 작업하셔도 됩니다`, true);
+      const k = prefix(); if (onPartial && k >= sent + 10 && k < n) { sent = k; onPartial(out.slice(0, k).join('\n'), k, n); }
     }
   }
-  try { await Promise.all(workers.map(lane)); } finally { await Promise.all(workers.map(w => w.terminate())); }
+  try { await Promise.all(workers.map(lane)); } finally { poolLater(); }
   if (OCR_STOP) prog && prog(`인식을 멈췄습니다(${done}/${n}쪽까지 반영).`);
-  return out.join('\n');
+  return out.map(x => x || '').join('\n');
 }
-async function fileText(f, prog) {
+/* 한 번 읽은 파일은 이 PC에 보관해 다시 올리면 바로 씀 (IndexedDB) */
+const CACHE = {
+  db: null,
+  async open() { if (this.db) return this.db; return this.db = await new Promise((ok, no) => { const r = indexedDB.open('raeon_safety_files', 1); r.onupgradeneeded = () => r.result.createObjectStore('t'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); },
+  async get(k) { try { const db = await this.open(); return await new Promise(ok => { const q = db.transaction('t').objectStore('t').get(k); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }); } catch { return null; } },
+  async put(k, v) { try { const db = await this.open(); db.transaction('t', 'readwrite').objectStore('t').put(v, k); } catch { } },
+};
+async function fileText(f, prog, opt = {}) {
+  const ck = [f.name, f.size, f.lastModified, opt.maxPages || 0].join('|'); const hit = await CACHE.get(ck);
+  if (hit) { prog && prog('이전에 읽은 파일 — 저장해 둔 결과를 씁니다'); return hit; }
+  const r = await fileText0(f, prog, opt); if (!OCR_STOP) CACHE.put(ck, r); return r;
+}
+async function fileText0(f, prog, opt) {
   const ext = ((f.name.match(/\.([^.]+)$/) || [])[1] || '').toLowerCase();
   const buf = new Uint8Array(await f.arrayBuffer());
   const head = String.fromCharCode(...buf.slice(0, 8));
-  if (head.startsWith('%PDF')) { const r = await pdfText(buf, prog); return { kind: r.scan ? `PDF 스캔본(${r.pages}쪽 글자 인식)` : `PDF(${r.pages}쪽)`, text: r.text, scan: r.scan }; }
+  if (head.startsWith('%PDF')) { const r = await pdfText(buf, prog, opt); return { kind: r.scan ? `PDF 스캔본(${r.ocrN < r.pages ? r.pages + '쪽 중 앞 ' + r.ocrN : r.pages}쪽 글자 인식)` : `PDF(${r.pages}쪽)`, text: r.text, scan: r.scan }; }
   if (buf[0] === 0xD0 && buf[1] === 0xCF) return { kind: '한글(HWP)', text: await hwpText(buf) };
   if (buf[0] === 0x50 && buf[1] === 0x4B) return { kind: ext === 'docx' ? '워드(DOCX)' : '한글(HWPX)', text: await zipText(buf) };
   if (ext === 'txt') return { kind: '텍스트', text: new TextDecoder('utf-8').decode(buf) };
@@ -551,13 +571,13 @@ function sectionXML(Bk, tplSec) {
 async function makeHwpx(Bk, title) {
   if (!window.JSZip) await loadScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
   const tz = await JSZip.loadAsync(Uint8Array.from(atob(HWPX_TPL), c => c.charCodeAt(0)));
-  const z = new JSZip(); z.file('mimetype', 'application/hwp+zip', { compression: 'STORE' });
+  const z = new JSZip(); z.file('mimetype', 'application/hwp+zip', { compression: 'STORE', createFolders: false });
   for (const n of Object.keys(tz.files)) {
     if (n === 'mimetype' || tz.files[n].dir) continue; let s = await tz.file(n).async('string');
     if (n === 'Contents/section0.xml') s = sectionXML(Bk, s);
     if (n === 'Contents/content.hpf') s = s.replace(/synthetic-fixture-author/g, '안전관리계획서 도우미 래온').replace('<opf:title/>', `<opf:title>${X(title)}</opf:title>`);
     if (n === 'Preview/PrvText.txt') s = Bk.filter(b => b.t).slice(0, 30).map(b => b.t).join('\r\n');
-    z.file(n, s, { compression: 'DEFLATE' });
+    z.file(n, s, { compression: 'DEFLATE', createFolders: false });
   }
   return z.generateAsync({ type: 'blob', mimeType: 'application/hwp+zip' });
 }
@@ -603,10 +623,10 @@ async function makeDocx(Bk) {
     if (x) { out.push(x); pb = false; }
   }
   const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${out.join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
-  const z = new JSZip();
-  z.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
-  z.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
-  z.file('word/document.xml', doc);
+  const z = new JSZip(); const o = { createFolders: false };
+  z.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>', o);
+  z.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>', o);
+  z.file('word/document.xml', doc, o);
   return z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
 }
 function c0hdr(ri, g) { return ''; }
@@ -647,20 +667,27 @@ function draw2() {
   $('fileList').innerHTML = S.files.length ? S.files.map((f, i) => `<li><b>${esc(f.name)}</b> <span class="tag">${ROLE[f.role] || '참고자료'}</span> <span class="hint">${esc(f.kind)} · ${f.chars.toLocaleString()}자</span> <button class="mini" data-del="${i}">빼기</button></li>`).join('') : '<li class="hint">아직 올린 파일이 없습니다. 파일 없이도 다음 단계로 진행할 수 있습니다.</li>';
   const fr = S.fire; $('fireOut').innerHTML = fr ? `<div class="ok">소방계획서에서 가져온 내용: 소방시설 ${fr.fire.length}종, 피난·방화시설 ${fr.evac.length}종, 동별현황 ${fr.dongs.length}개동${fr.fsm ? ', 소방안전관리자 ' + esc(fr.fsm) : ''}</div>` : '';
 }
+function useText(f, role, kind, text, final) {
+  const rec = { name: f.name, role, kind: kind + (final ? '' : ' · 읽는 중'), chars: text.length, hits: scan(text) };
+  if (role === 'fire' || (/소방계획/.test(f.name) && role !== 'plan')) { rec.role = 'fire'; S.fire = parseFire(text); applyFire(); }
+  if (rec.role === 'rules') rec.arts = ruleArts(text);
+  if (rec.role === 'ltrp') FAC.forEach(x => { if (rec.hits[x.id] && S.fac[x.id].on === null) S.fac[x.id].on = true; });
+  if (rec.role === 'plan') { const p = parsePlan(text); if (p.hist.length && (!S.history.length || !final)) S.history = p.hist; if (p.est) S.adj.est = S.adj.est || p.est; rec.refs = {}; FAC.forEach(x => rec.refs[x.id] = refLines(text, x.kw)); }
+  S.files = S.files.filter(x => x.name !== f.name); S.files.push(rec); save();
+  if (S.step === 2) draw2(); else draw();
+}
 async function addFiles(files, role) {
-  for (const f of files) {
-    const say = (m, keep) => { $('upMsg').textContent = `${f.name} — ${m}`; $('ocrStop').hidden = !keep; };
+  await Promise.all(files.map(async f => {
+    const say = (m, keep) => { $('upMsg').textContent = `${f.name} — ${m}`; if (keep !== undefined) $('ocrStop').hidden = !keep; };
     try {
-      say('읽는 중…'); const r = await fileText(f, say); const rec = { name: f.name, role, kind: r.kind, chars: r.text.length, hits: scan(r.text) };
-      if (role === 'fire' || (/소방계획/.test(f.name) && role !== 'plan')) { rec.role = 'fire'; S.fire = parseFire(r.text); applyFire(); }
-      if (rec.role === 'rules') rec.arts = ruleArts(r.text);
-      if (rec.role === 'ltrp') FAC.forEach(x => { if (rec.hits[x.id] && S.fac[x.id].on === null) S.fac[x.id].on = true; });
-      if (rec.role === 'plan') { const p = parsePlan(r.text); if (p.hist.length && !S.history.length) S.history = p.hist; if (p.est) S.adj.est = S.adj.est || p.est; rec.refs = {}; FAC.forEach(x => rec.refs[x.id] = refLines(r.text, x.kw)); }
-      S.files = S.files.filter(x => x.name !== f.name); S.files.push(rec); save();
-      say(`완료 (${r.kind}, ${r.text.length.toLocaleString()}자)`);
-    } catch (e) { say('읽지 못함 — ' + e.message); }
-  }
-  $('ocrStop').hidden = true; draw2();
+      say('읽는 중…');
+      // 기타 참고자료는 시설 판별에만 쓰므로 스캔본이면 앞 12쪽만 인식
+      const opt = { maxPages: role === 'etc' ? 12 : 0, onPartial: (t, k, n) => useText(f, role, `PDF 스캔본(${k}/${n}쪽까지)`, t, false) };
+      const r = await fileText(f, say, opt); useText(f, role, r.kind, r.text, true);
+      say(`완료 (${r.kind}, ${r.text.length.toLocaleString()}자)`, false);
+    } catch (e) { say('읽지 못함 — ' + e.message, false); }
+  }));
+  draw2();
 }
 function applyFire() {
   const fr = S.fire, a = S.apt; if (!fr) return;
@@ -727,7 +754,6 @@ document.addEventListener('click', e => {
   if (t.id === 'lawGo') refreshLaws($('lawMsg'));
   if (t.id === 'ocrStop') { OCR_STOP = true; t.hidden = true; }
   if (t.id === 'mkHwpx') download('plan', $('fmtSel').value);
-  if (t.id === 'mkNotice') download('notice', $('fmtSel').value);
   if (t.id === 'preview') { const w = $('pv'); w.hidden = !w.hidden; if (!w.hidden) w.innerHTML = docHTML(buildDoc()); }
   if (t.id === 'resetAll') { if (t.dataset.c !== '1') { t.dataset.c = '1'; t.textContent = '한 번 더 누르면 모두 지웁니다'; return; } localStorage.removeItem(KEY); S = blank(); FAC.forEach(f => S.fac[f.id] = { on: null, status: '', chief: '', mgr: '', note: '' }); t.dataset.c = ''; t.textContent = '처음부터 다시'; go(1); }
 });
