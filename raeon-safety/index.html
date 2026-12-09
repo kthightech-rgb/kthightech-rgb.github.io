@@ -43,7 +43,7 @@ ul.chk{list-style:none;padding:0}ul.chk li{padding:4px 0}#fileList{padding-left:
 #pv{border:1px solid var(--line);border-radius:12px;padding:24px;margin-top:14px;max-height:70vh;overflow:auto;background:#fff}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 20px;border-radius:999px;z-index:9}
 .aptList{max-height:240px;overflow:auto}.aptRow{padding:6px 8px;border-bottom:1px solid var(--line);cursor:pointer}.aptRow:hover{background:var(--sky)}
-#printArea{display:none}@media print{body>*:not(#printArea){display:none!important}#printArea{display:block}.dpb{page-break-after:always;border:0;margin:0}@page{size:A4;margin:18mm 16mm}}
+#pickGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:430px;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:10px;margin:8px 0}button.thumb{position:relative;border:2px solid var(--line);border-radius:6px;background:#f6f8fb;padding:2px;min-height:120px;cursor:pointer}button.thumb img{width:100%;display:block}button.thumb span{position:absolute;left:2px;bottom:2px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:0 4px;border-radius:3px}button.thumb.on{border-color:#1e4fa3;box-shadow:0 0 0 3px #b9cdf0}button.thumb.on::after{content:"✓";position:absolute;right:4px;top:2px;background:#1e4fa3;color:#fff;border-radius:50%;width:20px;height:20px;line-height:20px;font-size:12px}button.thumb.busy{opacity:.5}#figList{list-style:none;padding:0;margin:6px 0}#figList li{display:flex;gap:10px;align-items:center;margin:4px 0}#figList img{width:54px;border:1px solid var(--line)}#figList label{flex:1}#figList input{width:100%}label.filebtn{display:inline-flex;align-items:center;font:700 15px var(--font);border-radius:10px;padding:10px 22px;cursor:pointer;border:1.5px solid var(--blue);background:#fff;color:var(--blue)}label.filebtn input{display:none!important}.dimg{text-align:center;margin:8px 0}.dimg img{max-width:100%;max-height:900px;border:1px solid #ccc}#printArea{display:none}@media print{body>*:not(#printArea){display:none!important}#printArea{display:block}.dpb{page-break-after:always;border:0;margin:0}.dimg img{max-height:225mm;border:0}@page{size:A4;margin:18mm 16mm}}
 .big{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
 footer{color:var(--sub);font-size:12.5px;margin-top:24px}
 </style>
@@ -115,8 +115,12 @@ footer{color:var(--sub);font-size:12.5px;margin-top:24px}
 <section class="pane" id="p6" data-step="6" hidden>
  <h2>6. 출력</h2><div id="outCheck"></div>
  <div class="grid3"><label>저장 형식<select id="fmtSel"><option value="hwpx">한글(HWPX) — 결재·게시용 기본</option><option value="docx">워드(DOCX) — 한글 없는 PC용</option><option value="pdf">PDF — 인쇄 창에서 「PDF로 저장」</option></select></label></div>
- <div class="big"><button class="pri" id="mkHwpx">안전관리계획서 저장</button><button class="sec" id="mkNotice">조정 현황 게시문 저장</button><button class="sec" id="preview">미리보기</button></div>
- <p class="hint">게시문은 동별 게시판과 관리사무소 게시판에 붙이십시오(시행령 제28조제2항제3호). 출력물은 반드시 소장님이 검토한 뒤 결재·시행하십시오.</p>
+ <fieldset class="fac" id="figBox"><legend>붙임 그림 — 조직도·배치도·비상연락망 등</legend>
+  <p class="hint" id="pickHint"></p>
+  <div class="big"><button class="sec" id="pickShow" hidden>기존 계획서 쪽 보기</button><label class="sec filebtn">그림 파일 추가(JPG·PNG)<input type="file" id="figIn" accept="image/jpeg,image/png" multiple hidden></label></div>
+  <div id="pickGrid" hidden></div><ul id="figList"></ul></fieldset>
+ <div class="big"><button class="pri" id="mkHwpx">안전관리계획서 저장</button><button class="sec" id="preview">미리보기</button></div>
+ <p class="hint">안전관리계획 현황은 동별 게시판 등에 공개해야 합니다(시행령 제28조제2항제3호). 출력물은 반드시 소장님이 검토한 뒤 결재·시행하십시오.</p>
  <div id="pv" hidden></div>
  <div class="nav"><button class="sec" data-prev="1">이전</button><button class="sec" id="resetAll">처음부터 다시</button></div>
 </section>
@@ -301,42 +305,62 @@ async function zipText(buf) {
   throw new Error('한글(HWPX)이나 워드(DOCX) 문서가 아닙니다');
 }
 let pdfjsLib = null;
-async function pdfText(buf, prog) {
+async function pdfText(buf, prog, opt = {}) {
   if (!pdfjsLib) { pdfjsLib = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs'); pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs'; }
   const pdf = await pdfjsLib.getDocument({ data: buf }).promise; const pages = [];
-  for (let p = 1; p <= pdf.numPages; p++) { prog && prog(`PDF 글자 읽는 중 ${p}/${pdf.numPages}쪽`); const tc = await (await pdf.getPage(p)).getTextContent(); pages.push(tc.items.map(i => i.str).join(' ')); }
-  const text = pages.join('\n'); const chars = text.replace(/\s/g, '').length;
-  if (chars < pdf.numPages * 30) { // 스캔본 → 전체 쪽 글자 인식(소장님 결정 2026.12.9)
-    prog && prog(`스캔본입니다. 전체 ${pdf.numPages}쪽을 글자 인식합니다…`);
-    return { text: await ocrPages(pdf, prog), scan: true, pages: pdf.numPages };
+  for (let p = 1; p <= Math.min(pdf.numPages, 5); p++) { const tc = await (await pdf.getPage(p)).getTextContent(); pages.push(tc.items.map(i => i.str).join(' ')); }
+  // 앞 5쪽에 글자가 거의 없으면 스캔본으로 보고 바로 글자 인식으로 넘어간다
+  if (pages.join('').replace(/\s/g, '').length < Math.min(pdf.numPages, 5) * 30) {
+    const n = Math.min(pdf.numPages, opt.maxPages || pdf.numPages);
+    prog && prog(`스캔본입니다. ${n < pdf.numPages ? '앞 ' + n : '전체 ' + n}쪽을 글자 인식합니다. 앞쪽이 끝나는 대로 먼저 반영합니다…`, true);
+    return { text: await ocrPages(pdf, n, prog, opt.onPartial), scan: true, pages: pdf.numPages, ocrN: n };
   }
-  return { text, scan: false, pages: pdf.numPages };
+  for (let p = pages.length + 1; p <= pdf.numPages; p++) { prog && prog(`PDF 글자 읽는 중 ${p}/${pdf.numPages}쪽`); const tc = await (await pdf.getPage(p)).getTextContent(); pages.push(tc.items.map(i => i.str).join(' ')); }
+  return { text: pages.join('\n'), scan: false, pages: pdf.numPages };
 }
-let OCR_STOP = false;
-async function ocrPages(pdf, prog) {
+let OCR_STOP = false, POOL = null, POOL_T = null;
+async function ocrPool() {
+  clearTimeout(POOL_T); if (POOL) return POOL;
   if (!window.Tesseract) await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
   const nW = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) - 1));
-  const workers = await Promise.all(Array.from({ length: nW }, () => Tesseract.createWorker('kor')));
-  const n = pdf.numPages, out = new Array(n).fill(''); let next = 1, done = 0; const t0 = Date.now(); OCR_STOP = false;
+  return POOL = await Promise.all(Array.from({ length: nW }, () => Tesseract.createWorker('kor', 1)));
+}
+function poolLater() { clearTimeout(POOL_T); POOL_T = setTimeout(async () => { const p = POOL; POOL = null; if (p) await Promise.all(p.map(w => w.terminate())); }, 90000); }
+async function ocrPages(pdf, n, prog, onPartial) {
+  const workers = await ocrPool(); const out = new Array(n).fill(null); let next = 1, done = 0, sent = 0; const t0 = Date.now(); OCR_STOP = false;
+  const prefix = () => { let k = 0; while (k < n && out[k] !== null) k++; return k; };
   async function lane(w) {
     while (next <= n && !OCR_STOP) {
-      const p = next++; const page = await pdf.getPage(p); const vp = page.getViewport({ scale: 2 });
+      const p = next++; const page = await pdf.getPage(p); const vp = page.getViewport({ scale: 1.5 });
       const cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
       await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
-      const { data } = await w.recognize(cv); out[p - 1] = data.text; done++;
-      const left = Math.round((Date.now() - t0) / done * (n - done) / 60000);
-      prog && prog(`스캔본 글자 인식 중 ${done}/${n}쪽 · 남은 시간 약 ${left}분 (창을 닫지 마십시오)`, true);
+      const { data } = await w.recognize(cv); out[p - 1] = data.text; done++; cv.width = cv.height = 0;
+      const left = Math.max(1, Math.round((Date.now() - t0) / done * (n - done) / 60000));
+      prog && prog(`스캔본 글자 인식 중 ${done}/${n}쪽 · 남은 시간 약 ${left}분 · 다음 단계로 넘어가 작업하셔도 됩니다`, true);
+      const k = prefix(); if (onPartial && k >= sent + 10 && k < n) { sent = k; onPartial(out.slice(0, k).join('\n'), k, n); }
     }
   }
-  try { await Promise.all(workers.map(lane)); } finally { await Promise.all(workers.map(w => w.terminate())); }
+  try { await Promise.all(workers.map(lane)); } finally { poolLater(); }
   if (OCR_STOP) prog && prog(`인식을 멈췄습니다(${done}/${n}쪽까지 반영).`);
-  return out.join('\n');
+  return out.map(x => x || '').join('\n');
 }
-async function fileText(f, prog) {
+/* 한 번 읽은 파일은 이 PC에 보관해 다시 올리면 바로 씀 (IndexedDB) */
+const CACHE = {
+  db: null,
+  async open() { if (this.db) return this.db; return this.db = await new Promise((ok, no) => { const r = indexedDB.open('raeon_safety_files', 1); r.onupgradeneeded = () => r.result.createObjectStore('t'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); },
+  async get(k) { try { const db = await this.open(); return await new Promise(ok => { const q = db.transaction('t').objectStore('t').get(k); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }); } catch { return null; } },
+  async put(k, v) { try { const db = await this.open(); db.transaction('t', 'readwrite').objectStore('t').put(v, k); } catch { } },
+};
+async function fileText(f, prog, opt = {}) {
+  const ck = [f.name, f.size, f.lastModified, opt.maxPages || 0].join('|'); const hit = await CACHE.get(ck);
+  if (hit) { prog && prog('이전에 읽은 파일 — 저장해 둔 결과를 씁니다'); return hit; }
+  const r = await fileText0(f, prog, opt); if (!OCR_STOP) CACHE.put(ck, r); return r;
+}
+async function fileText0(f, prog, opt) {
   const ext = ((f.name.match(/\.([^.]+)$/) || [])[1] || '').toLowerCase();
   const buf = new Uint8Array(await f.arrayBuffer());
   const head = String.fromCharCode(...buf.slice(0, 8));
-  if (head.startsWith('%PDF')) { const r = await pdfText(buf, prog); return { kind: r.scan ? `PDF 스캔본(${r.pages}쪽 글자 인식)` : `PDF(${r.pages}쪽)`, text: r.text, scan: r.scan }; }
+  if (head.startsWith('%PDF')) { const r = await pdfText(buf, prog, opt); return { kind: r.scan ? `PDF 스캔본(${r.ocrN < r.pages ? r.pages + '쪽 중 앞 ' + r.ocrN : r.pages}쪽 글자 인식)` : `PDF(${r.pages}쪽)`, text: r.text, scan: r.scan }; }
   if (buf[0] === 0xD0 && buf[1] === 0xCF) return { kind: '한글(HWP)', text: await hwpText(buf) };
   if (buf[0] === 0x50 && buf[1] === 0x4B) return { kind: ext === 'docx' ? '워드(DOCX)' : '한글(HWPX)', text: await zipText(buf) };
   if (ext === 'txt') return { kind: '텍스트', text: new TextDecoder('utf-8').decode(buf) };
@@ -488,6 +512,7 @@ function buildDoc() {
   if (Hh) { B.push({ k: 'pb' }, H('[붙임 2] 기존 계획 대비 조정 대비표'), T([28, 36, 14, 22], [[{ t: '근거', hd: 1, al: 'C' }, { t: '대상시설·포함사항', hd: 1, al: 'C' }, { t: '기존', hd: 1, al: 'C' }, { t: '조정 후', hd: 1, al: 'C' }],
     ...FAC.filter(f => S.fac[f.id].on || Hh[f.id]).map(f => [f.g, f.n, { t: Hh[f.id] ? '있음' : '없음', al: 'C' }, { t: S.fac[f.id].on ? (Hh[f.id] ? '현행화' : '신설') : '해당 없음(삭제)', al: 'C' }]),
     ...MUST.map(m => [m.g, m.n, { t: Hh[m.id] ? '있음' : '없음', al: 'C' }, { t: Hh[m.id] ? '현행화' : '신설', al: 'C' }])])); }
+  B.push(...figBlocks(Hh ? 3 : 2));
   return B;
 }
 function buildNotice() {
@@ -510,6 +535,7 @@ function docHTML(Bk) {
     if (b.k === 'blank') return '<p>&nbsp;</p>'; if (b.k === 'pb') return '<div class="dpb"></div>';
     if (b.k === 'h') return `<h3 class="dh">${e(b.t)}</h3>`; if (b.k === 'li') return `<p class="dl${b.lv}">${e(b.t)}</p>`;
     if (b.k === 'p') return `<p>${e(b.t)}</p>`;
+    if (b.k === 'img') return `<div class="dimg"><img src="${b.data}" alt=""></div>`;
     if (b.k === 'tbl') { const g = tblGrid(b.cols, b.rows); let h = `<table class="dtb"><colgroup>${b.cols.map(w => `<col style="width:${w}%">`).join('')}</colgroup>`;
       for (let r = 0; r < g.nR; r++) h += '<tr>' + g.cells.filter(c => c.r === r).map(c => `<td${c.cs > 1 ? ` colspan="${c.cs}"` : ''}${c.rs > 1 ? ` rowspan="${c.rs}"` : ''} class="${c.hd ? 'th' : ''}" style="text-align:${c.al === 'C' ? 'center' : 'left'}">${e(c.t)}</td>`).join('') + '</tr>';
       return h + '</table>'; }
@@ -536,14 +562,22 @@ function hwpxTable(b, pb) {
   const tw = cw.reduce((s, x) => s + x, 0);
   return para(20, `<hp:run charPrIDRef="7"><hp:tbl id="${TID++}" zOrder="0" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="1" rowCnt="${g.nR}" colCnt="${g.nC}" cellSpacing="0" borderFillIDRef="3" noAdjust="0"><hp:sz width="${tw}" widthRelTo="ABSOLUTE" height="${RH * g.nR}" heightRelTo="ABSOLUTE" protect="0"/><hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="COLUMN" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/><hp:outMargin left="0" right="0" top="0" bottom="0"/><hp:inMargin left="510" right="510" top="141" bottom="141"/>${rowsX}</hp:tbl><hp:t/></hp:run>`, pb);
 }
+// 그림: 쪽 너비의 90%·높이 225mm 안에 비율 그대로 (1mm = 283.46 HWPUNIT)
+let HIMG = [];
+const b64bytes = d => Uint8Array.from(atob(d.split(',')[1]), c => c.charCodeAt(0));
+function fitImg(b, maxW, maxH) { const k = Math.min(maxW / b.w, maxH / b.h); return [Math.round(b.w * k), Math.round(b.h * k)]; }
+function hwpxPic(b, pb) {
+  HIMG.push(b); const id = 'BIN' + String(HIMG.length).padStart(4, '0'); const [w, h] = fitImg(b, Math.round(TEXT_W * 0.9), 63780); const n = TID++;
+  return para(21, `<hp:run charPrIDRef="7"><hp:pic id="${n}" zOrder="${HIMG.length}" numberingType="PICTURE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" href="" groupLevel="0" instid="${n}" reverse="0"><hp:offset x="0" y="0"/><hp:orgSz width="${w}" height="${h}"/><hp:curSz width="${w}" height="${h}"/><hp:flip horizontal="0" vertical="0"/><hp:rotationInfo angle="0" centerX="${w >> 1}" centerY="${h >> 1}" rotateimage="1"/><hp:renderingInfo><hc:transMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/><hc:scaMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/><hc:rotMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/></hp:renderingInfo><hp:imgRect><hc:pt0 x="0" y="0"/><hc:pt1 x="${w}" y="0"/><hc:pt2 x="${w}" y="${h}"/><hc:pt3 x="0" y="${h}"/></hp:imgRect><hp:imgClip left="0" right="${b.w * 75}" top="0" bottom="${b.h * 75}"/><hp:inMargin left="0" right="0" top="0" bottom="0"/><hp:imgDim dimwidth="${b.w * 75}" dimheight="${b.h * 75}"/><hc:img binaryItemIDRef="${id}" bright="0" contrast="0" effect="REAL_PIC" alpha="0"/><hp:effects/><hp:sz width="${w}" widthRelTo="ABSOLUTE" height="${h}" heightRelTo="ABSOLUTE" protect="0"/><hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="COLUMN" vertAlign="TOP" horzAlign="CENTER" vertOffset="0" horzOffset="0"/><hp:outMargin left="0" right="0" top="0" bottom="0"/><hp:shapeComment/></hp:pic><hp:t/></hp:run>`, pb);
+}
 function sectionXML(Bk, tplSec) {
-  PID = 1000; TID = 5000; let pb = false; const out = [];
+  PID = 1000; TID = 5000; HIMG = []; let pb = false; const out = [];
   for (const b of Bk) {
     if (b.k === 'pb') { pb = true; continue; } let x = '';
     if (b.k === 'title') x = para(21, run(b.t, 9), pb); else if (b.k === 'center') x = para(21, run(b.t, b.b ? 14 : 7), pb);
     else if (b.k === 'small') x = para(20, run(b.t, 10), pb); else if (b.k === 'blank') x = para(20, run('', 7), pb);
     else if (b.k === 'h') x = para(26, run(b.t, 13), pb); else if (b.k === 'li') x = para(b.lv === 2 ? 27 : 23, run(b.t, b.lv === 2 ? 10 : 7), pb);
-    else if (b.k === 'p') x = para(20, run(b.t, 7), pb); else if (b.k === 'tbl') x = hwpxTable(b, pb);
+    else if (b.k === 'p') x = para(20, run(b.t, 7), pb); else if (b.k === 'tbl') x = hwpxTable(b, pb); else if (b.k === 'img') x = hwpxPic(b, pb);
     if (x) { out.push(x); pb = false; }
   }
   return tplSec.replace(/<\/hs:sec>\s*$/, out.join('') + '</hs:sec>');
@@ -551,14 +585,22 @@ function sectionXML(Bk, tplSec) {
 async function makeHwpx(Bk, title) {
   if (!window.JSZip) await loadScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
   const tz = await JSZip.loadAsync(Uint8Array.from(atob(HWPX_TPL), c => c.charCodeAt(0)));
-  const z = new JSZip(); z.file('mimetype', 'application/hwp+zip', { compression: 'STORE' });
+  const z = new JSZip(); z.file('mimetype', 'application/hwp+zip', { compression: 'STORE', createFolders: false });
   for (const n of Object.keys(tz.files)) {
     if (n === 'mimetype' || tz.files[n].dir) continue; let s = await tz.file(n).async('string');
     if (n === 'Contents/section0.xml') s = sectionXML(Bk, s);
+    z.file(n, s, { compression: 'DEFLATE', createFolders: false });
+  }
+  // 그림이 있으면 BinData + 목록(content.hpf manifest, header binDataList)에 등록
+  for (const n of ['Contents/content.hpf', 'Contents/header.xml', 'Preview/PrvText.txt']) {
+    let s = await z.file(n).async('string');
+    if (n === 'Contents/content.hpf' && HIMG.length) s = s.replace('</opf:manifest>', HIMG.map((b, i) => `<opf:item id="BIN${String(i + 1).padStart(4, '0')}" href="BinData/BIN${String(i + 1).padStart(4, '0')}.jpg" media-type="image/jpeg" isEmbeded="1"/>`).join('') + '</opf:manifest>');
+    if (n === 'Contents/header.xml' && HIMG.length) s = s.replace('</hh:refList>', `<hh:binDataList itemCnt="${HIMG.length}">${HIMG.map((b, i) => `<hh:binItem id="${i}" Type="Embedding" BinData="BIN${String(i + 1).padStart(4, '0')}.jpg" Format="jpg"/>`).join('')}</hh:binDataList></hh:refList>`);
     if (n === 'Contents/content.hpf') s = s.replace(/synthetic-fixture-author/g, '안전관리계획서 도우미 래온').replace('<opf:title/>', `<opf:title>${X(title)}</opf:title>`);
     if (n === 'Preview/PrvText.txt') s = Bk.filter(b => b.t).slice(0, 30).map(b => b.t).join('\r\n');
-    z.file(n, s, { compression: 'DEFLATE' });
+    z.file(n, s, { compression: 'DEFLATE', createFolders: false });
   }
+  HIMG.forEach((b, i) => z.file(`BinData/BIN${String(i + 1).padStart(4, '0')}.jpg`, b64bytes(b.data), { compression: 'STORE', createFolders: false }));
   return z.generateAsync({ type: 'blob', mimeType: 'application/hwp+zip' });
 }
 async function download(kind, fmt = 'hwpx') {
@@ -577,7 +619,7 @@ async function makeDocx(Bk) {
   const F = '맑은 고딕';
   const r = (t, o = {}) => `<w:r><w:rPr><w:rFonts w:ascii="${F}" w:eastAsia="${F}" w:hAnsi="${F}"/>${o.b ? '<w:b/>' : ''}<w:sz w:val="${o.sz || 21}"/></w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`;
   const p = (t, o = {}) => `<w:p><w:pPr>${o.pb ? '<w:pageBreakBefore/>' : ''}<w:spacing w:after="${o.after ?? 60}" w:line="300" w:lineRule="auto"/>${o.ind ? `<w:ind w:left="${o.ind}" w:hanging="300"/>` : ''}${o.jc ? `<w:jc w:val="${o.jc}"/>` : ''}${o.shd ? '' : ''}</w:pPr>${String(t ?? '').split('\n').map((l, i) => (i ? '<w:r><w:br/></w:r>' : '') + r(l, o)).join('')}</w:p>`;
-  const TW = 9638; let pb = false; const out = [];
+  const TW = 9638; let pb = false; const out = []; const DIMG = [];
   for (const b of Bk) {
     if (b.k === 'pb') { pb = true; continue; } const o = { pb }; let x = '';
     if (b.k === 'title') x = p(b.t, { ...o, b: 1, sz: 40, jc: 'center', after: 240 });
@@ -587,6 +629,8 @@ async function makeDocx(Bk) {
     else if (b.k === 'h') x = p(b.t, { ...o, b: 1, sz: 26, after: 120 });
     else if (b.k === 'li') x = p(b.t, { ...o, ind: b.lv === 2 ? 700 : 300, sz: b.lv === 2 ? 19 : 21 });
     else if (b.k === 'p') x = p(b.t, { ...o, jc: 'both' });
+    else if (b.k === 'img') { DIMG.push(b); const k = DIMG.length, [w, h] = fitImg(b, 5486400, 8100000); // EMU: 폭 15.2cm·높이 22.5cm 안
+      x = `<w:p><w:pPr>${pb ? '<w:pageBreakBefore/>' : ''}<w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${w}" cy="${h}"/><wp:docPr id="${k}" name="그림 ${k}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${k}" name="image${k}.jpeg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg${k}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${w}" cy="${h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`; }
     else if (b.k === 'tbl') {
       const g = tblGrid(b.cols, b.rows), cw = b.cols.map(w => Math.round(TW * w / 100));
       let rows = ''; for (let ri = 0; ri < g.nR; ri++) {
@@ -602,11 +646,13 @@ async function makeDocx(Bk) {
     }
     if (x) { out.push(x); pb = false; }
   }
-  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${out.join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
-  const z = new JSZip();
-  z.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
-  z.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
-  z.file('word/document.xml', doc);
+  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${out.join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const z = new JSZip(); const o = { createFolders: false };
+  z.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>', o);
+  z.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>', o);
+  z.file('word/document.xml', doc, o);
+  if (DIMG.length) { z.file('word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + DIMG.map((b, i) => `<Relationship Id="rIdImg${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${i + 1}.jpeg"/>`).join('') + '</Relationships>', o);
+    DIMG.forEach((b, i) => z.file(`word/media/image${i + 1}.jpeg`, b64bytes(b.data), o)); }
   return z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
 }
 function c0hdr(ri, g) { return ''; }
@@ -647,20 +693,28 @@ function draw2() {
   $('fileList').innerHTML = S.files.length ? S.files.map((f, i) => `<li><b>${esc(f.name)}</b> <span class="tag">${ROLE[f.role] || '참고자료'}</span> <span class="hint">${esc(f.kind)} · ${f.chars.toLocaleString()}자</span> <button class="mini" data-del="${i}">빼기</button></li>`).join('') : '<li class="hint">아직 올린 파일이 없습니다. 파일 없이도 다음 단계로 진행할 수 있습니다.</li>';
   const fr = S.fire; $('fireOut').innerHTML = fr ? `<div class="ok">소방계획서에서 가져온 내용: 소방시설 ${fr.fire.length}종, 피난·방화시설 ${fr.evac.length}종, 동별현황 ${fr.dongs.length}개동${fr.fsm ? ', 소방안전관리자 ' + esc(fr.fsm) : ''}</div>` : '';
 }
+function useText(f, role, kind, text, final) {
+  const rec = { name: f.name, role, kind: kind + (final ? '' : ' · 읽는 중'), chars: text.length, hits: scan(text) };
+  if (role === 'fire' || (/소방계획/.test(f.name) && role !== 'plan')) { rec.role = 'fire'; S.fire = parseFire(text); applyFire(); }
+  if (rec.role === 'rules') rec.arts = ruleArts(text);
+  if (rec.role === 'ltrp') FAC.forEach(x => { if (rec.hits[x.id] && S.fac[x.id].on === null) S.fac[x.id].on = true; });
+  if (rec.role === 'plan') { const p = parsePlan(text); if (p.hist.length && (!S.history.length || !final)) S.history = p.hist; if (p.est) S.adj.est = S.adj.est || p.est; rec.refs = {}; FAC.forEach(x => rec.refs[x.id] = refLines(text, x.kw)); }
+  S.files = S.files.filter(x => x.name !== f.name); S.files.push(rec); save();
+  if (S.step === 2) draw2(); else draw();
+}
 async function addFiles(files, role) {
-  for (const f of files) {
-    const say = (m, keep) => { $('upMsg').textContent = `${f.name} — ${m}`; $('ocrStop').hidden = !keep; };
+  await Promise.all(files.map(async f => {
+    const say = (m, keep) => { $('upMsg').textContent = `${f.name} — ${m}`; if (keep !== undefined) $('ocrStop').hidden = !keep; };
     try {
-      say('읽는 중…'); const r = await fileText(f, say); const rec = { name: f.name, role, kind: r.kind, chars: r.text.length, hits: scan(r.text) };
-      if (role === 'fire' || (/소방계획/.test(f.name) && role !== 'plan')) { rec.role = 'fire'; S.fire = parseFire(r.text); applyFire(); }
-      if (rec.role === 'rules') rec.arts = ruleArts(r.text);
-      if (rec.role === 'ltrp') FAC.forEach(x => { if (rec.hits[x.id] && S.fac[x.id].on === null) S.fac[x.id].on = true; });
-      if (rec.role === 'plan') { const p = parsePlan(r.text); if (p.hist.length && !S.history.length) S.history = p.hist; if (p.est) S.adj.est = S.adj.est || p.est; rec.refs = {}; FAC.forEach(x => rec.refs[x.id] = refLines(r.text, x.kw)); }
-      S.files = S.files.filter(x => x.name !== f.name); S.files.push(rec); save();
-      say(`완료 (${r.kind}, ${r.text.length.toLocaleString()}자)`);
-    } catch (e) { say('읽지 못함 — ' + e.message); }
-  }
-  $('ocrStop').hidden = true; draw2();
+      say('읽는 중…');
+      // 기타 참고자료는 시설 판별에만 쓰므로 스캔본이면 앞 12쪽만 인식
+      const opt = { maxPages: role === 'etc' ? 12 : 0, onPartial: (t, k, n) => useText(f, role, `PDF 스캔본(${k}/${n}쪽까지)`, t, false) };
+      if (role === 'plan' && /\.pdf$/i.test(f.name)) keepPlanPdf(f).catch(() => { });
+      const r = await fileText(f, say, opt); useText(f, role, r.kind, r.text, true);
+      say(`완료 (${r.kind}, ${r.text.length.toLocaleString()}자)`, false);
+    } catch (e) { say('읽지 못함 — ' + e.message, false); }
+  }));
+  draw2();
 }
 function applyFire() {
   const fr = S.fire, a = S.apt; if (!fr) return;
@@ -711,6 +765,7 @@ function autoReason() {
   r.push('시행규칙 별표 2(2026.7.30 개정) 진단 기준 반영'); if (S.fire) r.push('소방계획서 현행본과 소방·피난시설 현황 일치'); return r.join(' / ');
 }
 function draw6() {
+  drawFigs();
   const on = FAC.filter(f => S.fac[f.id].on); const miss = FAC.filter(f => S.fac[f.id].on === null);
   $('outCheck').innerHTML = `<ul class="chk"><li>${S.apt.name ? '✓' : '△'} 단지명 ${esc(S.apt.name || '(미입력)')}</li><li>✓ 계획 대상 시설 ${on.length}종</li>${miss.length ? `<li>△ 해당 여부 미선택 ${miss.length}종: ${miss.map(f => esc(f.n)).join(', ')}</li>` : ''}<li>${on.every(f => S.fac[f.id].chief) ? '✓' : '△'} 시설별 안전관리책임자 지정</li><li>✓ 법령 기준: ${Object.keys(S.lawLive).length ? '실시간 조회본' : '내장본(' + LAW_CHECKED + ')'}</li></ul>`;
 }
@@ -727,9 +782,8 @@ document.addEventListener('click', e => {
   if (t.id === 'lawGo') refreshLaws($('lawMsg'));
   if (t.id === 'ocrStop') { OCR_STOP = true; t.hidden = true; }
   if (t.id === 'mkHwpx') download('plan', $('fmtSel').value);
-  if (t.id === 'mkNotice') download('notice', $('fmtSel').value);
   if (t.id === 'preview') { const w = $('pv'); w.hidden = !w.hidden; if (!w.hidden) w.innerHTML = docHTML(buildDoc()); }
-  if (t.id === 'resetAll') { if (t.dataset.c !== '1') { t.dataset.c = '1'; t.textContent = '한 번 더 누르면 모두 지웁니다'; return; } localStorage.removeItem(KEY); S = blank(); FAC.forEach(f => S.fac[f.id] = { on: null, status: '', chief: '', mgr: '', note: '' }); t.dataset.c = ''; t.textContent = '처음부터 다시'; go(1); }
+  if (t.id === 'resetAll') { if (t.dataset.c !== '1') { t.dataset.c = '1'; t.textContent = '한 번 더 누르면 모두 지웁니다'; return; } localStorage.removeItem(KEY); S = blank(); FIGS = []; PLAN_PDF = null; PICK_DOC = null; figSave(); planSave(); $('pickGrid').hidden = true; FAC.forEach(f => S.fac[f.id] = { on: null, status: '', chief: '', mgr: '', note: '' }); t.dataset.c = ''; t.textContent = '처음부터 다시'; go(1); }
 });
 ['planIn', 'fireIn', 'ltrpIn', 'rulesIn', 'etcIn'].forEach(id => $(id).addEventListener('change', e => { addFiles([...e.target.files], { planIn: 'plan', fireIn: 'fire', ltrpIn: 'ltrp', rulesIn: 'rules', etcIn: 'etc' }[id]); e.target.value = ''; }));
 $('kindSel').addEventListener('change', () => setTimeout(draw5));
@@ -801,6 +855,96 @@ document.addEventListener('click', async e => {
   if (t.classList.contains('aptRow')) { $('kCode').value = t.dataset.c; setCfg({ key: $('kKey').value.trim(), kapt: t.dataset.c, kaptName: t.dataset.n, kaptAddr: t.dataset.a }); $('kFindBox').hidden = true; drawKapt(); if (cfg().key) kaptGo(); else { S.apt.name = S.apt.name || t.dataset.n; save(); draw1(); } }
 });
 $('kQ').addEventListener('input', () => { clearTimeout($('kQ').t); $('kQ').t = setTimeout(() => { if (!APT) return; const r = aptSearch($('kQ').value); $('kRes').innerHTML = r.length ? r.map(x => { const g = APT.regions[x[2]]; return `<div class="aptRow" data-c="${x[0]}" data-n="${esc(x[1])}" data-a="${esc(g[0] + ' ' + g[1] + ' ' + x[3])}"><b>${esc(x[1])}</b> <span class="hint">${esc(g[0] + ' ' + g[1] + ' ' + x[3])} · ${x[0]}</span></div>`; }).join('') : '<p class="hint">찾는 단지가 없습니다.</p>'; }, 200); });
+
+/* ===== 붙임 그림: 기존 계획서 PDF 쪽 고르기 + 그림 파일 추가 =====
+   그림은 용량이 커서 localStorage가 아니라 IndexedDB('figs')에 둔다. */
+let FIGS = [];            // [{id, page, cap, data(JPEG dataURL), w, h}]
+let PLAN_PDF = null;      // {name, buf}
+let PICK_DOC = null;      // pdf.js 문서(쪽 보기용)
+const figSave = () => CACHE.put('figs', FIGS);
+const planSave = () => CACHE.put('planpdf', PLAN_PDF);
+(async () => { FIGS = (await CACHE.get('figs')) || []; PLAN_PDF = await CACHE.get('planpdf'); if (S.step === 6) drawFigs(); })();
+
+async function needPdf() {
+  if (!pdfjsLib) { pdfjsLib = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs'); pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs'; }
+}
+async function keepPlanPdf(f) { PLAN_PDF = { name: f.name, buf: await f.arrayBuffer() }; PICK_DOC = null; planSave(); }
+async function pickDoc() {
+  if (PICK_DOC) return PICK_DOC; await needPdf();
+  return PICK_DOC = await pdfjsLib.getDocument({ data: PLAN_PDF.buf.slice(0) }).promise;
+}
+// 쪽을 그림으로: 긴 변 1600px JPEG — 인쇄해도 글자가 읽히고 한 쪽 300KB 안팎
+async function renderPage(pdf, p, long = 1600, q = 0.82) {
+  const page = await pdf.getPage(p); const v0 = page.getViewport({ scale: 1 });
+  const vp = page.getViewport({ scale: long / Math.max(v0.width, v0.height) });
+  const cv = document.createElement('canvas'); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+  const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+  await page.render({ canvasContext: cx, viewport: vp }).promise;
+  const r = { data: cv.toDataURL('image/jpeg', q), w: cv.width, h: cv.height }; cv.width = cv.height = 0; return r;
+}
+async function showPages() {
+  const box = $('pickGrid'); box.hidden = false; box.innerHTML = '<p class="hint">쪽 그림을 만드는 중…</p>';
+  try {
+    const pdf = await pickDoc(); box.innerHTML = '';
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const d = document.createElement('button'); d.className = 'thumb' + (FIGS.some(f => f.page === p) ? ' on' : ''); d.dataset.pick = p;
+      d.innerHTML = `<span>${p}쪽</span>`; box.appendChild(d);
+    }
+    // 앞에서부터 차례로 작은 그림을 채운다(106쪽 기준 수 초)
+    for (let p = 1; p <= pdf.numPages; p++) {
+      if (!box.isConnected || box.hidden) break;
+      const t = await renderPage(pdf, p, 220, 0.7); const b = box.querySelector(`[data-pick="${p}"]`);
+      if (b) b.insertAdjacentHTML('afterbegin', `<img src="${t.data}" alt="">`);
+    }
+  } catch (e) { box.innerHTML = `<p class="hint">쪽을 보여 주지 못했습니다 — ${esc(e.message)}</p>`; }
+}
+async function togglePage(p, btn) {
+  const i = FIGS.findIndex(f => f.page === p);
+  if (i >= 0) { FIGS.splice(i, 1); btn && btn.classList.remove('on'); }
+  else {
+    btn && btn.classList.add('on', 'busy');
+    const r = await renderPage(await pickDoc(), p); btn && btn.classList.remove('busy');
+    FIGS.push({ id: 'f' + Date.now() + p, page: p, cap: `기존 안전관리계획서 ${p}쪽`, ...r });
+    FIGS.sort((a, b) => (a.page || 1e9) - (b.page || 1e9));
+  }
+  figSave(); drawFigList();
+}
+async function addImages(files) {
+  for (const f of files) {
+    if (!/^image\/(jpeg|png)$/.test(f.type)) { toast(f.name + ' — JPG·PNG 그림만 넣을 수 있습니다'); continue; }
+    const url = URL.createObjectURL(f); const im = new Image(); im.src = url; await im.decode();
+    const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)); const cv = document.createElement('canvas');
+    cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
+    const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+    FIGS.push({ id: 'f' + Date.now() + Math.random().toString(36).slice(2, 6), page: 0, cap: f.name.replace(/\.[^.]+$/, ''), data: cv.toDataURL('image/jpeg', 0.85), w: cv.width, h: cv.height });
+  }
+  figSave(); drawFigList();
+}
+function drawFigs() {
+  $('pickHint').innerHTML = PLAN_PDF ? `기존 계획서 <b>${esc(PLAN_PDF.name)}</b>에서 조직도·배치도·비상연락망처럼 그림이 있는 쪽을 눌러 고르십시오. 고른 쪽은 계획서 맨 뒤 붙임에 한 쪽씩 들어갑니다.`
+    : '2단계에서 기존 계획서를 <b>PDF</b>로 올리면 쪽을 골라 넣을 수 있습니다. 한글·워드 원본이면 그림을 JPG·PNG로 저장해 아래 「그림 파일 추가」로 넣으십시오.';
+  $('pickShow').hidden = !PLAN_PDF; drawFigList();
+}
+function drawFigList() {
+  const ul = $('figList'); if (!ul) return;
+  ul.innerHTML = FIGS.length ? FIGS.map((f, i) => `<li><img src="${f.data}" alt=""><label>제목<input data-fcap="${i}" value="${esc(f.cap)}"></label><span class="hint">${f.page ? '원본 ' + f.page + '쪽' : '그림 파일'}</span><button class="mini" data-fdel="${i}">빼기</button></li>`).join('')
+    : '<li class="hint">고른 그림이 없습니다. 그림 없이 저장해도 됩니다.</li>';
+}
+// 블록 모델에 붙임 그림 추가
+function figBlocks(no) {
+  if (!FIGS.length) return [];
+  const B = [{ k: 'pb' }, H(`[붙임 ${no}] 기존 계획서 도면·서식`)];
+  FIGS.forEach((f, i) => { if (i) B.push({ k: 'pb' }); B.push({ k: 'img', data: f.data, w: f.w, h: f.h }, { k: 'center', t: `〈그림 ${i + 1}〉 ${f.cap}` }); });
+  return B;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.id === 'pickShow') { const g = $('pickGrid'); if (!g.hidden && g.children.length) { g.hidden = true; t.textContent = '기존 계획서 쪽 보기'; } else { t.textContent = '쪽 보기 닫기'; showPages(); } }
+  if (t.dataset.pick) togglePage(+t.dataset.pick, t).catch(er => toast('그림으로 바꾸지 못했습니다 — ' + er.message));
+  if (t.dataset.fdel) { const f = FIGS.splice(+t.dataset.fdel, 1)[0]; figSave(); drawFigList(); const b = f && f.page && document.querySelector(`[data-pick="${f.page}"]`); if (b) b.classList.remove('on'); }
+});
+document.addEventListener('input', e => { const i = e.target.dataset.fcap; if (i !== undefined && FIGS[+i]) { FIGS[+i].cap = e.target.value; clearTimeout(figSave.t); figSave.t = setTimeout(figSave, 400); } });
+$('figIn').addEventListener('change', e => { addImages([...e.target.files]); e.target.value = ''; });
 
 draw();
 let deferred; addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('installBtn').hidden = false; });
