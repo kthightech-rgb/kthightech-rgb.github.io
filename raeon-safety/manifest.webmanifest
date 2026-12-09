@@ -1,0 +1,17 @@
+{
+  "name": "안전관리계획서 조정 도우미",
+  "short_name": "안전관리계획",
+  "description": "공동주택 안전관리계획서를 현행 법령에 맞게 조정해 한글(HWPX)로 출력 (래온)",
+  "id": "/raeon-safety/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1e4fa3",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
