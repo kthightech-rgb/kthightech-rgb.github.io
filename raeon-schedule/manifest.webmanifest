@@ -1,0 +1,17 @@
+{
+  "name": "법정 점검·계약 일정 알리미",
+  "short_name": "일정 알리미",
+  "description": "공동주택 법정 점검·신고 일정과 정기 계약 만료·입찰공고 시기 알림 (래온)",
+  "id": "/raeon-schedule/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1f5fbf",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
