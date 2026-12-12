@@ -449,7 +449,7 @@ footer p{color:#fff}
 <script>
 {
 // ===== 판정 엔진 (순수 함수) =====
-const BASIS_DATE = '2026-12-05';
+const BASIS_DATE = '2026-12-12';
 const CTX = {complex:'우리 아파트(자료 미등록)', planLabel:'장기수선계획(미등록)', smallLimit:0, hasSmall:false, hasEmg:false, isDefault:false, members:0, quorum:0, nextReview:''};
 const quorumText = () => (CTX.members&&CTX.quorum) ? `현원 ${CTX.members}명, 의결정족수 ${CTX.quorum}명` : '입주자대표회의 구성원 과반수 찬성(단지 정족수 확인)';
 const ADJ_TEXT = () => `장기수선계획 조정 — 정기(3년) 검토 때는 관리주체 조정안 작성 → 입대의 의결(법 제29조제2항, 규칙 제7조제2항). 3년이 되기 전 수시조정은 전체 입주자 과반수 서면동의를 받은 뒤 입대의 의결(법 제29조제3항)${CTX.nextReview?` — 다음 정기 검토 ${CTX.nextReview}`:''}`;
@@ -458,7 +458,7 @@ function setCtx(o){ Object.assign(CTX,o);
   if(CTX.isDefault){ L.ltpGen.t='장기수선계획서(2026.10 정기조정) 총론 II.5 — 계획 외 단순 소모성 부품은 수선유지비'; L.ltpEmg.t='장기수선계획서 총론 II.3 — 긴급공사(입대의 의결 선집행, 긴박 시 사후승인)'; L.ltpSmall.t='장기수선계획서 총론 II.4 — 소액지출(1회 5,000,000원 VAT 별도 이내, 입대의 의결)'; }
   else { L.ltpGen.t=p+' 총론 — 계획 외 소모성 부품 처리 기준(본인 계획서 문구 확인)'; L.ltpEmg.t=p+' 총론 — 긴급공사 사용근거'+(CTX.hasEmg?'':' (없음으로 설정됨)'); L.ltpSmall.t=p+' 총론 — 소액지출(1회 '+CTX.smallLimit.toLocaleString('ko-KR')+'원 VAT 별도 이내)'+(CTX.hasSmall?'':' (없음으로 설정됨)'); }
 }
-const L = { // 법령·규약 근거 (조회일 2026-12-04~05, 국가법령정보센터 원문)
+const L = { // 법령·규약 근거 (조회일 2026-12-04~05, 재확인 2026-12-12, 국가법령정보센터 원문)
   law30: {t:'공동주택관리법 제30조 (장기수선충당금의 적립)', law:'공동주택관리법', jo:'제30조', eff:'2026.7.1 시행'},
   law23: {t:'공동주택관리법 제23조제4항 (관리비 등 공개: 홈페이지·동별 게시판·K-apt)', law:'공동주택관리법', jo:'제23조', eff:'2026.7.1 시행'},
   law29: {t:'공동주택관리법 제29조 (장기수선계획 3년 검토·조정, 수시조정 시 입주자 과반수 서면동의)', law:'공동주택관리법', jo:'제29조', eff:'2026.7.1 시행'},
