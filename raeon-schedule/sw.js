@@ -5,6 +5,6 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   if (e.request.mode !== 'navigate') return;
   e.respondWith(fetch(e.request).catch(() => new Response(
-    '<!doctype html><meta charset="utf-8"><title>법정 점검·계약 일정 알리미</title><body style="font:18px sans-serif;padding:40px">인터넷 연결을 확인한 뒤 다시 열어 주세요.</body>',
+    '<!doctype html><meta charset="utf-8"><title>점검·계약 알리미</title><body style="font:18px sans-serif;padding:40px">인터넷 연결을 확인한 뒤 다시 열어 주세요.</body>',
     { headers: { 'Content-Type': 'text/html; charset=utf-8' } })));
 });
