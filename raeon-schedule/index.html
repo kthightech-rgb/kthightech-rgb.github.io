@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>법정 점검·계약 일정 알리미 (래온)</title>
+<meta name="description" content="공동주택 법정 점검·신고 일정과 정기 계약 만료·입찰공고 시기를 알려 주는 래온 앱">
+<meta name="theme-color" content="#1f5fbf">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f7fc;--card:#fff;--ink:#14213d;--sub:#4b5b76;--line:#d9e2f0;--blue:#1f5fbf;--blue2:#e8f0fc;--red:#c0262d;--red2:#fdecec;--amb:#9a5b00;--amb2:#fff5dc;--grn:#17713a;--grn2:#e6f5ec;--gry2:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1626;--card:#15233a;--ink:#e8eef9;--sub:#a9b7cf;--line:#26385a;--blue:#5b9bff;--blue2:#1b2f52;--red:#ff7b7b;--red2:#3a1a1e;--amb:#ffc35a;--amb2:#3a2d12;--grn:#6fd49a;--grn2:#123224;--gry2:#1c2a44}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 "Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+a{color:var(--blue)}
+header.top{background:#1f5fbf;color:#fff;padding:14px max(3vw,14px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header.top h1{margin:0;font-size:20px}
+header.top .apt{opacity:.9;font-size:14px}
+header.top a.home{color:#fff;text-decoration:none;font-weight:700;border:1px solid rgba(255,255,255,.6);border-radius:8px;padding:2px 10px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:8px max(3vw,14px);background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav.tabs button{border:0;background:none;padding:8px 14px;border-radius:8px;font:600 15px inherit;font-family:inherit;color:var(--sub);cursor:pointer}
+nav.tabs button.on{background:var(--blue2);color:var(--blue)}
+nav.tabs .cnt[hidden]{display:none}
+nav.tabs .cnt{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;line-height:20px;text-align:center}
+main{padding:16px max(3vw,14px) 60px;max-width:1280px;margin:0 auto}
+section.pane{display:none}section.pane.on{display:block}
+h2{font-size:19px;margin:6px 0 10px}h3{font-size:16px;margin:14px 0 6px}
+.lead{color:var(--sub);margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.kpi b{display:block;font-size:28px;line-height:1.2}.kpi span{color:var(--sub);font-size:13px}
+.kpi.r b{color:var(--red)}.kpi.a b{color:var(--amb)}.kpi.g b{color:var(--grn)}.kpi.b b{color:var(--blue)}
+button,.btn{font-family:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+button.warn{border-color:var(--red);color:var(--red)}
+button.sm,.btn.sm{padding:2px 8px;font-size:13px}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{font-family:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:var(--card);color:var(--ink)}
+textarea{width:100%;min-height:60px}
+label.f{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--sub)}
+label.f>input,label.f>select{color:var(--ink)}
+table.tb{width:100%;border-collapse:collapse;font-size:14px}
+table.tb th,table.tb td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.tb th{background:var(--gry2);font-weight:600;white-space:nowrap}
+.tbw{overflow-x:auto}
+.bd{display:inline-block;border-radius:6px;padding:0 7px;font-size:12px;font-weight:700;line-height:20px;white-space:nowrap}
+.bd.r{background:var(--red2);color:var(--red)}.bd.a{background:var(--amb2);color:var(--amb)}.bd.g{background:var(--grn2);color:var(--grn)}.bd.b{background:var(--blue2);color:var(--blue)}.bd.n{background:var(--gry2);color:var(--sub)}
+.muted{color:var(--sub);font-size:13px}
+.law{font-size:13px;color:var(--sub)}
+.law b{color:var(--ink);font-weight:600}
+.note{background:var(--amb2);color:var(--amb);border-radius:8px;padding:8px 12px;font-size:13px;margin:6px 0}
+.note.b{background:var(--blue2);color:var(--blue)}.note.r{background:var(--red2);color:var(--red)}
+.item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--card)}
+.item.off{opacity:.55}
+.item .hd{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+.item .nm{font-weight:700;font-size:15px}
+.item details summary{cursor:pointer;color:var(--blue);font-size:13px;margin-top:4px}
+.grp{font-size:14px;font-weight:700;color:var(--blue);margin:18px 0 6px;border-bottom:2px solid var(--blue2);padding-bottom:4px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:3px 10px;font-size:13px}
+.seg button.on{background:var(--blue);color:#fff}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--sub)}
+.drop.over{border-color:var(--blue);background:var(--blue2)}
+.cand{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cand button{font-size:13px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14213d;color:#fff;padding:10px 18px;border-radius:10px;z-index:50;max-width:90vw}
+dialog{border:1px solid var(--line);border-radius:14px;padding:18px;max-width:min(640px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(10,20,40,.45)}
+.tl{border-left:3px solid var(--blue2);margin-left:6px;padding-left:12px}
+.tl .st{position:relative;padding:4px 0}
+.tl .st:before{content:"";position:absolute;left:-18px;top:11px;width:9px;height:9px;border-radius:50%;background:var(--blue)}
+.tl .st.past:before{background:var(--sub)}
+.tl .st.bad:before{background:var(--red)}
+.pre{white-space:pre-wrap;font-size:13px;background:var(--gry2);border-radius:8px;padding:8px 10px;max-height:320px;overflow:auto}
+@media print{header.top,nav.tabs,button{display:none!important}section.pane{display:block!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="/" title="래온 허브로">← 래온</a>
+  <h1>법정 점검·계약 일정 알리미</h1>
+  <span class="apt" id="aptName"></span>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-t="dash" class="on">한눈에</button>
+  <button data-t="items">법정 점검·신고<span class="cnt" id="cntItems" hidden></span></button>
+  <button data-t="ctr">계약·입찰</button>
+  <button data-t="files">자료함</button>
+  <button data-t="laws">법령 확인<span class="cnt" id="cntLaws" hidden></span></button>
+  <button data-t="cfg">설정·백업<span class="cnt" id="cntCfg" hidden></span></button>
+</nav>
+<main>
+
+<!-- 한눈에 -->
+<section class="pane on" id="p-dash">
+  <div class="grid" id="kpis"></div>
+  <div id="dashAsk"></div>
+  <h2>다가오는 일정</h2>
+  <p class="lead">기한이 지난 것과 알림 기간(기본 30일, 항목별로 바꿀 수 있음)에 든 것을 모았습니다. 날짜를 누르면 해당 항목으로 갑니다.</p>
+  <div class="card tbw" id="dashList"></div>
+  <div class="row"><button id="btnIcs">달력 파일(.ics) 내려받기</button><button id="btnNotif">PC 알림 켜기</button><button id="btnPrint">인쇄</button>
+  <span class="muted">.ics는 구글 캘린더·아웃룩에 넣으면 알림 기간 전에 알려 줍니다.</span></div>
+</section>
+
+<!-- 법정 점검·신고 -->
+<section class="pane" id="p-items">
+  <h2>법정 점검·신고</h2>
+  <p class="lead">각 항목은 처음에 <span class="bd n">미확인</span>입니다. 우리 단지에 <b>해당</b>하는지 직접 고르셔야 일정이 계산됩니다. <span class="bd a">해석 확인</span> 표시는 법령 해석이 갈리거나 단지 사정에 따라 달라지는 부분이니 내용을 읽고 「확인함」을 눌러 주세요.</p>
+  <div class="row" style="margin-bottom:8px">
+    <label class="f">보기<select id="fltAp"><option value="">전체</option><option value="ask">미확인만</option><option value="on">해당만</option><option value="off">비해당만</option><option value="ver">해석 확인 필요만</option></select></label>
+    <label class="f">찾기<input id="fltQ" placeholder="예: 승강기, 저수조"></label>
+    <button id="btnAddItem" style="align-self:flex-end">＋ 항목 직접 추가</button>
+  </div>
+  <div id="itemList"></div>
+</section>
+
+<!-- 계약·입찰 -->
+<section class="pane" id="p-ctr">
+  <h2>정기 계약 만료와 입찰공고 시기</h2>
+  <p class="lead">계약마다 만료일을 넣으면 「주택관리업자 및 사업자 선정지침」의 공고기간을 지키도록 거꾸로 계산해 입대의 의결·입찰공고·마감·계약 체결 목표일을 알려 드립니다. 준비 기간(관행)은 「설정·백업」의 <b>계약 역산 기준</b>에서 정하신 값을 씁니다.</p>
+  <div id="ctrRule"></div>
+  <div class="row" style="margin-bottom:8px"><button class="pri" id="btnAddCtr">＋ 계약 추가</button><span class="muted">계약서 파일을 올리면 계약기간 후보를 찾아 드립니다(확정은 직접).</span></div>
+  <div id="ctrList"></div>
+</section>
+
+<!-- 자료함 -->
+<section class="pane" id="p-files">
+  <h2>자료함</h2>
+  <p class="lead">점검 결과서·계약서·검사필증 등을 올려 두는 곳입니다. 파일은 <b>이 PC의 브라우저 안에만</b> 저장되고 어디로도 보내지 않습니다. PDF·한글(hwp·hwpx)·워드·엑셀·그림을 올릴 수 있고, 글자를 읽을 수 있으면 날짜 후보를 찾아 드립니다.</p>
+  <div class="drop" id="drop">여기에 파일을 끌어 놓거나 <button id="btnPick">파일 고르기</button><input type="file" id="fileIn" multiple hidden>
+    <div class="muted" style="margin-top:6px">올린 뒤 항목·계약에 연결하면 해당 일정 옆에 함께 보입니다.</div></div>
+  <div id="fileList" style="margin-top:12px"></div>
+</section>
+
+<!-- 법령 확인 -->
+<section class="pane" id="p-laws">
+  <h2>법령 실시간 확인</h2>
+  <p class="lead">앱에 들어 있는 조문은 <b id="lawChecked"></b> 기준으로 확인한 내장본입니다. 국가법령정보 공동활용 <b>OC</b>를 넣으면 국가법령정보센터에서 현행 시행일과 조문을 바로 가져와 내장본과 비교합니다. 바뀐 것이 있으면 해당 항목에 <span class="bd r">법령 변경</span>이 붙고, 일정 계산은 <b>확인하실 때까지 바꾸지 않습니다</b>.</p>
+  <div class="row"><button class="pri" id="btnLawAll">전체 법령 지금 조회</button><span class="muted" id="lawStat"></span></div>
+  <div class="card tbw" id="lawTable" style="margin-top:10px"></div>
+  <div class="card" id="lawView" hidden></div>
+</section>
+
+<!-- 설정 -->
+<section class="pane" id="p-cfg">
+  <h2>설정·백업</h2>
+  <div class="card">
+    <h3 style="margin-top:0">단지 정보</h3>
+    <div class="grid">
+      <label class="f">단지명<input id="c_name"></label>
+      <label class="f">사용승인일 (건축물관리대장 기준)<input type="date" id="c_appr"></label>
+      <label class="f">회계연도 시작 월 (관리규약)<select id="c_fy"><option value="">선택</option></select></label>
+      <label class="f">세대수<input id="c_hh" inputmode="numeric"></label>
+    </div>
+    <p class="muted">사용승인일은 소방시설 자체점검 시기(소방시설법 시행규칙 별표3)에, 회계연도는 예산·결산·회계감사 기한(공동주택관리법 시행령 제26조·제27조)에 씁니다. 비워 두면 해당 일정은 「기준 미설정」으로 남습니다.</p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">계약 역산 기준 <span class="bd a">단지 관행 — 직접 정하세요</span></h3>
+    <p class="muted">아래 값은 법령에 정해진 기간이 아닙니다. 비워 두면 계약 일정은 공고기간(법정)만 계산합니다.</p>
+    <div class="grid">
+      <label class="f">새 계약 체결 완료 목표: 만료 며칠 전<input id="r_ct" inputmode="numeric" placeholder="예: 30"></label>
+      <label class="f">입찰 마감 → 낙찰·계약까지 걸리는 날수<input id="r_aw" inputmode="numeric" placeholder="예: 7"></label>
+      <label class="f">입대의 의결 → 입찰공고까지 준비 날수<input id="r_prep" inputmode="numeric" placeholder="예: 3"></label>
+      <label class="f">주택관리업자: 입주자등 과반수 동의에 걸리는 날수<input id="r_agree" inputmode="numeric" placeholder="예: 21"></label>
+      <label class="f">입대의 정기회의 (몇째 주)<select id="r_wk"><option value="">정하지 않음</option><option value="1">첫째</option><option value="2">둘째</option><option value="3">셋째</option><option value="4">넷째</option><option value="9">마지막</option></select></label>
+      <label class="f">입대의 정기회의 (요일)<select id="r_dw"><option value="">-</option><option value="1">월</option><option value="2">화</option><option value="3">수</option><option value="4">목</option><option value="5">금</option><option value="6">토</option><option value="0">일</option></select></label>
+      <label class="f">알림 기간 기본값 (일)<input id="r_lead" inputmode="numeric" placeholder="30"></label>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">법령·공휴일 조회 설정 <span class="muted">(래온 앱 공통 — 한 번 넣으면 다른 래온 앱과 같이 씁니다)</span></h3>
+    <div class="grid">
+      <label class="f">국가법령정보 공동활용 OC<input id="c_oc" placeholder="open.law.go.kr 에서 발급"></label>
+      <label class="f">공공데이터포털 인증키 (공휴일, 선택)<input id="c_key" placeholder="data.go.kr 일반 인증키"></label>
+    </div>
+    <p class="muted">OC는 국가법령정보 공동활용(open.law.go.kr)에서 신청합니다. 없으면 내장본을 씁니다. 공휴일은 내장 표(2026~2027)를 쓰고, 인증키가 있으면 특일정보 API로 3년치를 가져옵니다.</p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">백업·옮기기</h3>
+    <div class="row"><button id="btnBak">설정·일정 백업(.json)</button><button id="btnBakAll">파일까지 백업(.json, 용량 큼)</button><label class="btn">백업 불러오기<input type="file" id="bakIn" accept=".json" hidden></label><button class="warn" id="btnReset">전체 초기화</button></div>
+    <p class="muted">입력한 내용은 이 PC 브라우저에만 저장됩니다. PC를 바꾸거나 브라우저 기록을 지우기 전에 백업해 두세요.</p>
+  </div>
+  <div class="card muted">이 앱의 일정·법령 정보는 업무 참고용이며 최종 판단과 책임은 관리주체에게 있습니다. 주기·기한의 해석이 갈리는 부분은 관할 소방서·구청·검사기관에 확인하십시오. 래온(來On) · 내장본 확인일 <span id="lawChecked2"></span></div>
+</section>
+</main>
+
+<dialog id="dlg"><div id="dlgBody"></div><div class="row" style="justify-content:flex-end;margin-top:14px" id="dlgBtns"></div></dialog>
+<div id="toast" hidden></div>
+<script>
+/* ===== 내장 법령 (2026.12.12. 국가법령정보센터 현행본으로 확인) =====
+   ef: 확인 당시 해당 법령(행정규칙은 발령)의 시행일. 실시간 조회 결과와 다르면 「법령 변경」으로 알린다. */
+const LAW_CHECKED = '2026. 12. 12.';
+const LAWS = {
+  fireB3:  { law: '소방시설 설치 및 관리에 관한 법률 시행규칙', annex: 3, t: '소방시설법 시행규칙 별표3', ef: '20261204', sum: '작동점검 연 1회 이상: 종합점검 대상은 종합점검(최초점검 제외)을 받은 달부터 6개월이 되는 달, 그 밖에는 사용승인일이 속하는 달의 말일까지(2호 다·라목). 종합점검 대상: 스프링클러설비가 설치된 특정소방대상물 등(3호 가목). 종합점검 연 1회 이상, 사용승인일이 속하는 달에 실시(3호 다·라목). 하나의 대지경계선 안에 2개 이상 대상 건축물이 있으면 사용승인일이 가장 빠른 건축물 기준으로 점검할 수 있음(3호 라목4). 공동주택 세대별 점검: 2년 주기 모든 세대, 원격점검 불가 시 작동점검만 하는 단지는 회당 50% 이상, 종합점검 단지는 회당 30% 이상(6호).' },
+  fire23:  { law: '소방시설 설치 및 관리에 관한 법률 시행규칙', jo: '제23조', t: '소방시설법 시행규칙 제23조', ef: '20261204', sum: '관리업자등은 점검이 끝난 날부터 10일 이내 관계인에게 보고서 제출(①). 관계인은 자체점검이 끝난 날부터 15일 이내 소방본부장·소방서장에게 보고(②, 2026.12.4. 개정). 보고기간에 공휴일·토요일은 산입하지 않음(③). 보고서 2년 보관(④). 이행계획 완료기간: 수리·정비 10일, 철거·교체 20일 이내(⑤). 이행 완료한 날부터 10일 이내 이행완료 보고(⑥).' },
+  prev36:  { law: '화재의 예방 및 안전관리에 관한 법률 시행규칙', jo: '제36조', t: '화재예방법 시행규칙 제36조', ef: '20260701', sum: '소방안전관리대상물의 관계인은 소방훈련과 교육을 연 1회 이상 실시(①). 결과를 소방훈련·교육 실시 결과 기록부(별지 제28호서식)에 기록하고 실시한 날부터 2년간 보관(④).' },
+  prev29:  { law: '화재의 예방 및 안전관리에 관한 법률 시행규칙', jo: '제29조', t: '화재예방법 시행규칙 제29조', ef: '20260701', sum: '소방안전관리자는 선임된 날부터 6개월 이내 실무교육, 그 이후에는 2년마다(최초 실무교육을 받은 날을 기준일로 하여 매 2년이 되는 해의 기준일과 같은 날 전까지) 1회 이상(③). 보조자도 같음(④).' },
+  elecB4:  { law: '전기안전관리법 시행규칙', annex: 4, t: '전기안전관리법 시행규칙 별표4', ef: '20260918', sum: '자가용전기설비 중 의료기관 등 외의 수용가에 설치한 고압 이상의 전기수용설비, 비상용 예비발전설비 및 전기자동차 충전설비: 3년마다 2개월 전후(2호 나목(3)). (별표 개정 2026.6.29.)' },
+  elv31:   { law: '승강기 안전관리법', jo: '제31조', t: '승강기법 제31조', ef: '20250131', sum: '관리주체는 자체점검을 월 1회 이상 하고 그 결과를 승강기안전종합정보망에 입력(①). 결함을 알면 즉시 보수하고 보수가 끝날 때까지 운행 중지(②). 유지관리업자에게 대행 가능(④).' },
+  elv32:   { law: '승강기 안전관리법', jo: '제32조', t: '승강기법 제32조', ef: '20250131', sum: '정기검사(검사주기 2년 이하, 승강기별로 다르게 정할 수 있음), 수시검사, 정밀안전검사. 설치검사를 받은 날부터 15년이 지난 경우 정밀안전검사를 받고 그 후 3년마다 정기적으로 받아야 함(①3호 다목).' },
+  elv54:   { law: '승강기 안전관리법 시행규칙', jo: '제54조', t: '승강기법 시행규칙 제54조', ef: '20260830', sum: '정기검사 주기 1년(설치검사 또는 직전 정기검사를 받은 날부터 매 1년)(①). 설치검사를 받은 날부터 25년이 지난 승강기는 6개월(②1호, 도래일 전 수시검사·정밀안전검사를 받으면 직후 1회는 1년). 검사기간은 주기 도래일 전후 각각 30일 이내(④).' },
+  wat224:  { law: '수도법 시행규칙', jo: '제22조의4', t: '수도법 시행규칙 제22조의4', ef: '20260701', sum: '대형건축물등의 소유자등은 반기 1회 이상 저수조 청소, 월 1회 이상 위생상태 점검(별표 6의2)(①). 매년 마지막 검사일부터 1년이 되는 날이 속하는 달의 말일까지 1회 이상 먹는물 수질검사기관에 수질검사 의뢰(④). 결과를 게시판 게시 등으로 이용자에게 공지(⑥).' },
+  wat33:   { law: '수도법', jo: '제33조', t: '수도법 제33조', ef: '20260918', sum: '공동주택은 관리사무소장을 건축물 관리자로 봄(②). 저수조 설치 시 일반수도사업자에게 신고(②). 급수설비 소독등위생조치(③). 대통령령으로 정하는 공동주택 등은 급수관을 주기적으로 검사하고 세척·갱생·교체 등 조치(④).' },
+  wat50:   { law: '수도법 시행령', jo: '제50조', t: '수도법 시행령 제50조', ef: '20261110', sum: '저수조 설치현황 신고·위생조치 대상: 「건축법 시행령」 별표1 제2호가목에 따른 아파트 및 그 복리시설 등(①9호). 저수조를 거치지 않고 공급하는 건축물은 제외. 설치한 날부터 30일 이내 신고(③).' },
+  apt33d:  { law: '공동주택관리법 시행령', jo: '제34조', t: '공동주택관리법 시행령 제34조', ef: '20260701', sum: '법 제33조제1항의 안전점검은 반기마다(①). 대상 15층 이하 공동주택: 사용검사일부터 30년이 지난 것 또는 시설물안전법 시행령 별표8 안전등급 C·D·E등급(②, 2026.6.2. 개정). 위해 우려 시 시장·군수·구청장에게 보고(⑤).' },
+  apt29:   { law: '공동주택관리법', jo: '제29조', t: '공동주택관리법 제29조', ef: '20260701', sum: '입주자대표회의와 관리주체는 장기수선계획을 3년마다 검토하고 필요하면 조정(②). 주요시설 신설 등으로 전체 입주자 과반수 서면동의를 받으면 3년 전에도 조정 가능(③).' },
+  apt26:   { law: '공동주택관리법', jo: '제26조', t: '공동주택관리법 제26조', ef: '20260701', sum: '감사인의 회계감사를 매년 1회 이상(300세대 이상은 입주자등 3분의 2 이상 서면동의 시 그 연도 제외)(①). 감사보고서 등 결과를 제출받은 날부터 1개월 이내 입대의 보고 및 홈페이지·동별 게시판 공개(③).' },
+  apt26d:  { law: '공동주택관리법 시행령', jo: '제26조', t: '공동주택관리법 시행령 제26조', ef: '20260701', sum: '다음 회계연도 사업계획·예산안을 입대의에 제출해 매 회계연도 개시 1개월 전까지 승인(①, 2026.6.2. 개정). 사업실적서·결산서를 회계연도 종료 후 2개월 이내 입대의에 제출(③).' },
+  apt27d:  { law: '공동주택관리법 시행령', jo: '제27조', t: '공동주택관리법 시행령 제27조', ef: '20260701', sum: '매 회계연도 종료 후 9개월 이내 재무제표(재무상태표·운영성과표·이익잉여금처분계산서·주석) 회계감사(①). 감사인은 감사를 받은 날부터 1개월 이내 감사보고서 제출(⑥).' },
+  apt23d:  { law: '공동주택관리법 시행령', jo: '제23조', t: '공동주택관리법 시행령 제23조', ef: '20260701', sum: '관리비 등 부과 명세(사용량·장기수선충당금 적립요율·사용금액 포함)와 잡수입을 다음 달 말일까지 홈페이지·동별 게시판·공동주택관리정보시스템(K-apt)에 공개(⑧).' },
+  apt70:   { law: '공동주택관리법', jo: '제70조', t: '공동주택관리법 제70조', ef: '20260701', sum: '관리사무소장으로 배치받아 근무 중인 주택관리사등은 교육을 받은 후 3년마다 공동주택관리 교육과 윤리교육을 받아야 함(③).' },
+  apt7:    { law: '공동주택관리법', jo: '제7조', t: '공동주택관리법 제7조', ef: '20260701', sum: '주택관리업자 선정: 전자입찰방식(①1호), 경쟁입찰은 입찰 중요사항·수의계약은 계약 중요사항에 대해 전체 입주자등 과반수 동의(①1호의2).' },
+  apt5d:   { law: '공동주택관리법 시행령', jo: '제5조', t: '공동주택관리법 시행령 제5조', ef: '20260701', sum: '주택관리업자 계약기간은 장기수선계획의 조정 주기를 고려하여 정할 것(②4호).' },
+  fms8:    { law: '시설물의 안전 및 유지관리에 관한 특별법 시행령', jo: '제8조', t: '시설물안전법 시행령 제8조', ef: '20261204', sum: '관리주체는 정기안전점검과 정밀안전점검을 실시. 제3종시설물의 정밀안전점검은 정기안전점검 결과 D·E등급인 경우에 한정(①). 실시시기는 별표3(②). (시행령 2026.12.4. 시행 개정본)' },
+  mech17:  { law: '기계설비법', jo: '제17조', t: '기계설비법 제17조', ef: '20200609', sum: '대통령령으로 정하는 규모 이상 건축물등의 관리주체는 유지관리기준을 준수하고 성능점검을 하여 점검기록을 작성(②), 기록을 보존(③, 영 제14조② 10년).' },
+  mech14d: { law: '기계설비법 시행령', jo: '제14조', t: '기계설비법 시행령 제14조', ef: '20260601', sum: '대상 공동주택: 500세대 이상, 또는 300세대 이상으로서 중앙집중식 난방방식(지역난방 포함)(①2호). 점검기록 보존기간 10년(②).' },
+  dis36:   { law: '감염병의 예방 및 관리에 관한 법률 시행규칙', jo: '제36조', t: '감염병예방법 시행규칙 제36조·별표7', ef: '20261210', sum: '소독 의무시설은 별표7 소독횟수 기준에 따라 소독(④). 별표7 13호: 공동주택(300세대 이상) 4월~9월 3개월에 1회 이상, 10월~3월 6개월에 1회 이상.' },
+  play12:  { law: '어린이놀이시설 안전관리법', jo: '제12조', t: '어린이놀이시설법 제12조', ef: '20260227', sum: '관리주체는 설치검사를 받은 어린이놀이시설에 대해 안전검사기관으로부터 2년에 1회 이상 정기시설검사(②), 합격 표시(④).' },
+  play11d: { law: '어린이놀이시설 안전관리법 시행령', jo: '제11조', t: '어린이놀이시설법 시행령 제11조', ef: '20250618', sum: '관리주체는 법 제15조제1항에 따라 안전점검을 월 1회 이상 실시(①), 항목·방법은 별표6(②).' },
+  sew33:   { law: '하수도법 시행규칙', jo: '제33조', t: '하수도법 시행규칙 제33조', ef: '20260622', sum: '정화조는 연 1회 이상 내부청소(①2호). 공공하수처리구역의 오수처리시설도 내부청소 연 1회 이상(① 단서). 처리대상 인원 1천 명 이상 정화조는 방류수 수질 자가측정(①1호).' },
+  sel4:    { admrul: '주택관리업자 및 사업자 선정지침', jo: '제4조', t: '선정지침 제4조', ef: '20240411', sum: '입찰공고 전에 입찰의 종류·방법, 낙찰방법, 참가자격 제한 등 중요사항을 입대의 의결(④). 수의계약 전에 계약상대자 선정·계약조건 등 중요사항을 입대의 의결(⑤). 주택관리업자는 입대의 의결로 제안하고 전체 입주자등 과반수 동의.' },
+  sel15:   { admrul: '주택관리업자 및 사업자 선정지침', jo: '제15조', t: '선정지침 제15조(주택관리업자)', ef: '20240411', sum: '입찰공고는 입찰서 제출 마감일의 전일부터 기산하여 10일 전(긴급·재공고 5일 전, 현장설명회 없는 경우)(①). 현장설명회는 마감일 전일부터 기산 5일 전 개최 가능, 그 경우 현장설명회 전일부터 기산 5일 전 공고(②).' },
+  sel23:   { admrul: '주택관리업자 및 사업자 선정지침', jo: '제23조', t: '선정지침 제23조(공사·용역)', ef: '20240411', sum: '입찰공고는 입찰서 제출 마감일의 전일부터 기산하여 10일 전(입대의가 긴급 입찰로 의결했거나 재공고는 5일 전, 현장설명회 없는 경우)(①). 현장설명회는 마감일 전일부터 기산 5일 전 개최 가능, 그 경우 현장설명회 전일부터 기산 5일 전 공고(②).' },
+  sel24:   { admrul: '주택관리업자 및 사업자 선정지침', jo: '제24조', t: '선정지침 제24조', ef: '20240411', sum: '입찰서 제출 마감일시는 근무일(토요일·공휴일·대체공휴일 제외)의 17시까지(③). 개찰일시는 제출마감 1시간 이후(⑥).' },
+  raAdm:   { admrul: '사업장 위험성평가에 관한 지침', jo: '', t: '사업장 위험성평가에 관한 지침(고용노동부고시 제2026-73호)', ef: '20261104', sum: '2026.11.4. 전부개정. 최초·수시·정기평가 체계. 수시평가는 관련 작업 시작 전(제15조). 정기평가의 주기 조문은 전부개정본에서 다시 확인하십시오.' },
+  mechAdm: { admrul: '기계설비 유지관리기준', jo: '', t: '기계설비 유지관리기준(국토교통부고시)', ef: '20231129', sum: '성능점검·유지관리점검의 횟수·시기는 이 고시에서 정합니다. 앱 내장본에는 횟수를 넣지 않았습니다(확인 필요).' },
+};
+const AMEND_NOTE = '선정지침 전부개정안(국토교통부 공고 제2026-1134호, 2026.9.3. 행정예고)은 2027.1.1. 시행 예정이나 2026.12.12. 현재 확정 고시 전입니다. 고시되면 공고기간 등을 다시 확인하십시오.';
+
+/* ===== 법정 점검·신고 항목 =====
+   r: 규칙  blocks=[[시작월,개월수],..] 달력 구간마다 1회(구간 말일이 기한)
+            int=n개월(마지막 실시일부터), eom=그 달 말일까지
+            after=다른 항목 완료일부터 wd(근무일)·m(개월) 이내
+            fy=회계연도 기준 기한, none=주기 미정(직접 지정)
+   ask: 해당 여부 판단 기준, vf: 해석 확인이 필요한 내용, multi: 대상(호기·동·사람) 여러 개 */
+const ITEMS = [
+  // 소방
+  { id: 'F_TOT', g: '소방', n: '소방시설 종합점검', laws: ['fireB3', 'fire23'], r: { k: 'fireTot' }, who: '관리업자(소방시설관리사) 또는 선임된 소방시설관리사·소방기술사', ask: '스프링클러설비가 설치되어 있으면 종합점검 대상입니다(별표3 3호 가목2).', vf: '종합점검 시기는 「건축물의 사용승인일이 속하는 달」입니다. 한 대지에 사용승인일이 다른 동이 있으면 가장 빠른 날을 기준으로 할 수 있습니다(3호 라목4). 설정의 사용승인일이 건축물관리대장과 같은지 확인하십시오.', next: ['F_REP'] },
+  { id: 'F_OP', g: '소방', n: '소방시설 작동점검', laws: ['fireB3', 'fire23'], r: { k: 'fireOp' }, who: '관계인·소방안전관리자(자동화재탐지설비 설치 대상) 또는 관리업자', ask: '소방안전관리대상물이면 대상입니다(별표3 2호 가목).', vf: '종합점검 대상이면 「종합점검을 받은 달부터 6개월이 되는 달」(예: 10월 종합 → 4월 작동), 아니면 사용승인일이 속하는 달 말일까지입니다. 종합점검 항목을 해당/비해당으로 먼저 정해야 정확히 계산됩니다.', next: ['F_REP'] },
+  { id: 'F_REP', g: '소방', n: '자체점검 결과 보고 (소방서)', laws: ['fire23'], r: { k: 'after', src: ['F_TOT', 'F_OP'], wd: 15 }, who: '관계인(관리주체)', ask: '종합·작동점검을 하는 단지는 모두 해당합니다.', vf: '「자체점검이 끝난 날부터 15일 이내」를 끝난 다음 날부터 근무일(토·일·공휴일 제외)로 15일째 되는 날까지로 계산했습니다(제23조③ 토요일·공휴일 불산입, 민법 초일 불산입). 이행계획서를 낸 경우 완료한 날부터 10일 이내에 이행완료 보고(⑥)도 따로 챙기십시오.' },
+  { id: 'F_HH', g: '소방', n: '세대별 소방시설 점검 (2년 주기 전 세대)', laws: ['fireB3'], r: { k: 'int', n: 24 }, who: '관리자·입주민(관리업자 대행 가능)', ask: '공동주택(아파트등)은 해당합니다(별표3 6호).', vf: '2년 안에 모든 세대를 점검해야 하며, 원격점검이 안 되면 점검 때마다 종합점검 단지는 30% 이상, 작동점검만 하는 단지는 50% 이상 점검합니다. 마지막으로 전 세대를 마친 날을 실시일로 넣으십시오.' },
+  { id: 'F_DRL', g: '소방', n: '소방훈련·교육 (연 1회 이상)', laws: ['prev36'], r: { k: 'blocks', b: [[1, 12]] }, who: '관계인(소방안전관리자)', ask: '소방안전관리대상물이면 해당합니다.' },
+  { id: 'F_EDU', g: '소방', n: '소방안전관리자·보조자 실무교육', laws: ['prev29'], r: { k: 'fireEdu' }, who: '선임된 소방안전관리자·보조자 본인', ask: '선임된 사람마다 대상을 추가하고 선임일을 넣으십시오.', multi: '사람', base: '선임일' },
+  // 전기
+  { id: 'E_REG', g: '전기', n: '자가용 전기설비 정기검사 (한국전기안전공사)', laws: ['elecB4'], r: { k: 'int', n: 36 }, who: '관리주체(전기안전관리자)', ask: '고압 이상으로 수전하는 수전설비·비상발전기·전기차 충전설비가 있으면 해당합니다(별표4 2호 나목(3)).', vf: '「3년마다 2개월 전후」입니다. 직전 정기검사일을 넣으면 3년 뒤 날짜를 기한으로 보여 드리며, 실제 검사 가능 기간은 그 전후 2개월입니다. 검사기관 통지일을 우선하십시오.' },
+  // 승강기
+  { id: 'L_SELF', g: '승강기', n: '승강기 자체점검 (월 1회) · 정보망 입력', laws: ['elv31'], r: { k: 'blocks', b: [[1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [8, 1], [9, 1], [10, 1], [11, 1], [12, 1]] }, who: '관리주체(유지관리업자 대행 가능)', ask: '승강기가 있으면 해당합니다.' },
+  { id: 'L_REG', g: '승강기', n: '승강기 정기검사', laws: ['elv32', 'elv54'], r: { k: 'elvReg' }, who: '관리주체(한국승강기안전공단 등 검사기관 신청)', ask: '승강기마다 대상(호기)을 추가하고 설치검사일을 넣으십시오.', multi: '호기', base: '설치검사일', vf: '주기는 직전 정기검사를 받은 날부터 1년, 설치검사 후 25년이 지난 승강기는 6개월입니다. 도래일 전에 수시·정밀안전검사를 받으면 그 날부터 다시 계산하므로, 그런 경우 그 검사일을 실시일로 넣으십시오. 검사기간은 도래일 전후 30일입니다.' },
+  { id: 'L_PRE', g: '승강기', n: '승강기 정밀안전검사 (15년 경과 후 3년마다)', laws: ['elv32'], r: { k: 'elvPre' }, who: '관리주체', ask: '설치검사 후 15년이 지난 승강기가 있으면 해당합니다.', multi: '호기', base: '설치검사일' },
+  // 급수·위생
+  { id: 'W_CLN', g: '급수·위생', n: '저수조 청소 (반기 1회)', laws: ['wat224', 'wat50'], r: { k: 'blocks', b: [[1, 6], [7, 6]] }, who: '관리사무소장(수도법상 관리자)', ask: '저수조를 거쳐 급수하는 아파트면 해당합니다(수도법 시행령 제50조①9호).' },
+  { id: 'W_CHK', g: '급수·위생', n: '저수조 위생상태 점검 (월 1회)', laws: ['wat224'], r: { k: 'blocks', b: [[1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [8, 1], [9, 1], [10, 1], [11, 1], [12, 1]] }, who: '관리사무소장', ask: '저수조가 있으면 해당합니다.' },
+  { id: 'W_QA', g: '급수·위생', n: '먹는물 수질검사 (매년) · 결과 게시', laws: ['wat224'], r: { k: 'int', n: 12, eom: true }, who: '관리사무소장(지정 수질검사기관 의뢰)', ask: '저수조가 있으면 해당합니다.' },
+  { id: 'W_PIPE', g: '급수·위생', n: '급수관 상태검사·세척등조치', laws: ['wat33'], r: { k: 'none' }, who: '관리사무소장', ask: '수도법 제33조④2호의 「대통령령으로 정하는 공동주택」에 해당하는지 확인이 필요합니다.', vf: '대상 범위와 검사 주기는 수도법 시행령·시행규칙에서 정합니다. 앱에는 주기를 넣지 않았습니다. 해당하면 확인한 주기를 「주기 직접 지정」에 넣으십시오.' },
+  { id: 'H_DIS', g: '급수·위생', n: '공동주택 소독', laws: ['dis36'], r: { k: 'blocks', b: [[4, 3], [7, 3], [10, 6]] }, who: '관리주체(소독업자 위탁 가능)', ask: '300세대 이상 공동주택이면 해당합니다(별표7 13호).', vf: '4~9월은 3개월에 1회 이상, 10~3월은 6개월에 1회 이상입니다. 앱은 4~6월, 7~9월, 10~3월 세 구간에 각 1회로 계산합니다.' },
+  { id: 'H_SEP', g: '급수·위생', n: '정화조·오수처리시설 내부청소 (연 1회)', laws: ['sew33'], r: { k: 'blocks', b: [[1, 12]] }, who: '관리주체(분뇨수집·운반업자)', ask: '정화조 또는 오수처리시설이 있으면 해당합니다.' },
+  // 건축·시설물
+  { id: 'B_SAFE', g: '건축·시설물', n: '공동주택 안전점검 (반기)', laws: ['apt33d'], r: { k: 'blocks', b: [[1, 6], [7, 6]] }, who: '관리주체(시행령 제34조③의 자: 정기안전점검교육 이수 관리사무소장 등)', ask: '16층 이상 공동주택이거나, 15층 이하라도 사용검사 후 30년이 지났거나 안전등급 C·D·E등급이면 해당합니다(시행령 제34조②).' },
+  { id: 'B_FMS', g: '건축·시설물', n: '시설물 정기안전점검 (FMS 등록 시설물)', laws: ['fms8'], r: { k: 'blocks', b: [[1, 6], [7, 6]] }, who: '관리주체(책임기술자 또는 안전점검전문기관)', ask: '시설물안전법상 제1~3종 시설물로 지정된 동이 있으면 동마다 추가하십시오.', multi: '동', vf: '시행령이 2026.12.4.부터 바뀌었습니다. 정기안전점검 실시시기(별표3)를 법령 확인 탭에서 원문으로 확인한 뒤 「확인함」을 눌러 주십시오. 앱은 반기 1회(상·하반기)로 계산합니다. 제3종의 정밀안전점검은 D·E등급인 경우에만 합니다(제8조①).' },
+  { id: 'B_LTRP', g: '건축·시설물', n: '장기수선계획 정기 검토 (3년마다)', laws: ['apt29'], r: { k: 'int', n: 36 }, who: '입주자대표회의·관리주체', ask: '300세대 이상 등 장기수선계획 수립 대상이면 해당합니다(법 제29조①).', vf: '「3년마다 검토」의 기산점(직전 검토·조정 의결일)을 실시일로 넣으십시오.' },
+  { id: 'M_PERF', g: '건축·시설물', n: '기계설비 성능점검', laws: ['mech17', 'mech14d', 'mechAdm'], r: { k: 'none' }, who: '관리주체(기계설비성능점검업자 대행 가능)', ask: '500세대 이상, 또는 300세대 이상으로 중앙집중식·지역난방이면 해당합니다(시행령 제14조①2호).', vf: '점검 횟수·시기는 「기계설비 유지관리기준」 고시에서 정합니다. 앱에는 넣지 않았으니 확인한 주기를 「주기 직접 지정」에 넣으십시오. 점검기록 보존 10년.' },
+  { id: 'K_PLAY', g: '건축·시설물', n: '어린이놀이시설 안전점검 (월 1회)', laws: ['play11d'], r: { k: 'blocks', b: [[1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [8, 1], [9, 1], [10, 1], [11, 1], [12, 1]] }, who: '관리주체', ask: '어린이놀이시설이 있으면 해당합니다.' },
+  { id: 'K_PLAYR', g: '건축·시설물', n: '어린이놀이시설 정기시설검사 (2년 1회)', laws: ['play12'], r: { k: 'int', n: 24 }, who: '관리주체(안전검사기관)', ask: '어린이놀이시설이 있으면 해당합니다.' },
+  // 공동주택 관리·회계
+  { id: 'A_FEE', g: '관리·회계', n: '관리비 등·잡수입 공개 (매월, K-apt·게시판)', laws: ['apt23d'], r: { k: 'blocks', b: [[1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [8, 1], [9, 1], [10, 1], [11, 1], [12, 1]] }, who: '관리주체', ask: '의무관리대상 공동주택은 해당합니다.', vf: '매월 말일이 기한(전월 부과분을 다음 달 말일까지 공개)으로 표시합니다.' },
+  { id: 'A_BUD', g: '관리·회계', n: '사업계획·예산안 입대의 승인', laws: ['apt26d'], r: { k: 'fy', w: 'bud' }, who: '관리주체 → 입주자대표회의', ask: '의무관리대상 공동주택은 해당합니다.', vf: '「회계연도 개시 1개월 전까지」를 개시일의 한 달 전 같은 날(예: 1.1. 개시 → 12.1.)로 표시합니다. 관리규약에 더 이른 기한이 있으면 그것을 따르십시오.' },
+  { id: 'A_SET', g: '관리·회계', n: '사업실적서·결산서 입대의 제출', laws: ['apt26d'], r: { k: 'fy', w: 'set' }, who: '관리주체', ask: '의무관리대상 공동주택은 해당합니다.' },
+  { id: 'A_AUD', g: '관리·회계', n: '외부 회계감사 수감', laws: ['apt26', 'apt27d'], r: { k: 'fy', w: 'aud' }, who: '관리주체(감사인은 입대의 선정)', ask: '해당 연도에 입주자등 3분의 2 이상(300세대 이상) 서면동의로 생략하지 않았다면 해당합니다.', next: ['A_AUDR'] },
+  { id: 'A_AUDR', g: '관리·회계', n: '회계감사 결과 입대의 보고·공개', laws: ['apt26'], r: { k: 'after', src: ['A_AUD'], m: 1 }, who: '관리주체', ask: '회계감사를 받으면 해당합니다.', vf: '기한은 「감사보고서 등 결과를 제출받은 날부터 1개월 이내」입니다. 앱은 감사 수감일을 기준으로 잡으니, 보고서를 받은 날이 다르면 「기준일 직접 입력」에 그 날을 넣으십시오.' },
+  { id: 'A_MGR', g: '관리·회계', n: '관리사무소장 공동주택관리·윤리교육 (3년마다)', laws: ['apt70'], r: { k: 'int', n: 36 }, who: '관리사무소장 본인', ask: '관리사무소장으로 근무 중이면 해당합니다.', multi: '사람' },
+  // 산업안전
+  { id: 'S_RA', g: '산업안전', n: '위험성평가 정기평가', laws: ['raAdm'], r: { k: 'int', n: 12 }, who: '사업주(위탁관리: 주택관리업자) · 관리사무소', ask: '근로자를 사용하는 사업장이면 해당합니다.', vf: '「사업장 위험성평가에 관한 지침」이 2026.11.4. 전부개정되었습니다. 정기평가 주기(종전 매년)를 개정 고시에서 확인한 뒤 「확인함」을 눌러 주십시오.' },
+];
+const GROUPS = ['소방', '전기', '승강기', '급수·위생', '건축·시설물', '관리·회계', '산업안전', '직접 추가'];
+
+/* 입찰공고 도우미(raeon-bid)의 사업 종류 — 같은 코드로 넘겨줍니다 */
+const CTYPES = [
+  ['MGR', '주택관리업자', '공동주택 위탁관리'], ['S-SEC', '용역', '경비'], ['S-CLN', '용역', '청소'], ['S-DIS', '용역', '소독'], ['S-ELV', '용역', '승강기유지'],
+  ['S-NET', '용역', '지능형홈네트워크'], ['S-ELEC', '용역', '전기안전관리'], ['S-SEP', '용역', '정화조 청소·관리'], ['S-TANK', '용역', '저수조 청소'],
+  ['S-SAFE', '용역', '건축물 안전진단'], ['S-AUD', '용역', '회계감사'], ['S-GYM', '용역', '주민운동시설 위탁'], ['S-ETC', '용역', '기타 용역'],
+  ['W-GEN', '공사', '일반보수 공사'], ['W-LTR', '공사', '장기수선 공사'], ['W-DEF', '공사', '하자보수 공사'], ['G-BUY', '물품', '물품 구입·임대'], ['G-SELL', '물품', '물품 매각(재활용품 등)'], ['E-INS', '기타', '보험계약'], ['E-INC', '기타', '잡수입(광고 등)'], ['ETC', '기타', '그 밖의 계약(선정지침 비대상 등)'],
+];
+
+/* 공휴일 (입찰공고 도우미와 같은 표) */
+const HOL_BASE = {
+  '2026-01-01': '1월 1일', '2026-02-16': '설날 전날', '2026-02-17': '설날', '2026-02-18': '설날 다음 날', '2026-03-01': '3·1절', '2026-03-02': '대체공휴일(3·1절)', '2026-05-01': '노동절', '2026-05-05': '어린이날', '2026-05-24': '부처님 오신 날', '2026-05-25': '대체공휴일(부처님 오신 날)', '2026-06-03': '전국동시지방선거일', '2026-06-06': '현충일', '2026-07-17': '제헌절', '2026-08-15': '광복절', '2026-08-17': '대체공휴일(광복절)', '2026-09-24': '추석 전날', '2026-09-25': '추석', '2026-09-26': '추석 다음 날', '2026-10-03': '개천절', '2026-10-05': '대체공휴일(개천절)', '2026-10-09': '한글날', '2026-12-25': '기독탄신일',
+  '2027-01-01': '1월 1일', '2027-02-06': '설날 전날', '2027-02-07': '설날', '2027-02-08': '설날 다음 날', '2027-02-09': '대체공휴일(설날)', '2027-03-01': '3·1절', '2027-05-01': '노동절', '2027-05-03': '대체공휴일(노동절)', '2027-05-05': '어린이날', '2027-05-13': '부처님 오신 날', '2027-06-06': '현충일', '2027-07-17': '제헌절', '2027-07-19': '대체공휴일(제헌절)', '2027-08-15': '광복절', '2027-08-16': '대체공휴일(광복절)', '2027-09-14': '추석 전날', '2027-09-15': '추석', '2027-09-16': '추석 다음 날', '2027-10-03': '개천절', '2027-10-04': '대체공휴일(개천절)', '2027-10-09': '한글날', '2027-10-11': '대체공휴일(한글날)', '2027-12-25': '기독탄신일', '2027-12-27': '대체공휴일(기독탄신일)'
+};
+/* ===== 도구 ===== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const P = s => { if (!s) return null; const [y, m, d] = String(s).split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const F = d => d ? d.toISOString().slice(0, 10) : '';
+const ymd = (y, m, d) => F(new Date(Date.UTC(y, m, d)));            // m: 0부터, 넘치면 자동 보정
+const eom = (y, m) => ymd(y, m + 1, 0);                              // y년 m월(0부터)의 말일
+const addD = (s, n) => { const d = P(s); d.setUTCDate(d.getUTCDate() + n); return F(d); };
+const addM = (s, n, toEom) => { const d = P(s); const y = d.getUTCFullYear(), m = d.getUTCMonth() + n; if (toEom) return eom(y, m); const last = P(eom(y, m)).getUTCDate(); return ymd(y, m, Math.min(d.getUTCDate(), last)); };
+const diffD = (a, b) => Math.round((P(b) - P(a)) / 864e5);
+const today = () => { const t = new Date(); return ymd(t.getFullYear(), t.getMonth(), t.getDate()); };
+const dow = s => '일월화수목금토'[P(s).getUTCDay()];
+const KD = s => s ? `${P(s).getUTCFullYear()}. ${P(s).getUTCMonth() + 1}. ${P(s).getUTCDate()}.(${dow(s)})` : '—';
+const maxD = arr => arr.filter(Boolean).sort().pop() || '';
+let HOL = { ...HOL_BASE };
+const isWork = s => { const w = P(s).getUTCDay(); return w !== 0 && w !== 6 && !HOL[s]; };
+const prevWork = s => { let x = s; while (!isWork(x)) x = addD(x, -1); return x; };
+const addWork = (s, n) => { let x = s, k = 0; while (k < n) { x = addD(x, 1); if (isWork(x)) k++; } return x; };
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3500); }
+function modal(html, btns = [['닫기']]) {
+  return new Promise(ok => { $('dlgBody').innerHTML = html; const b = $('dlgBtns'); b.innerHTML = '';
+    btns.forEach(([t, v, cls]) => { const x = document.createElement('button'); x.textContent = t; if (cls) x.className = cls; x.onclick = () => { $('dlg').close(); ok(v); }; b.appendChild(x); });
+    $('dlg').showModal(); });
+}
+function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+function download(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+
+/* ===== 저장 ===== */
+const KEY = 'raeon_sched_state', CFG_KEY = 'raeon_ltrp_cfg';
+const blank = () => ({ v: 1, apt: { name: '', appr: '', fy: '', hh: '' }, rule: { ct: '', aw: '', prep: '', agree: '', wk: '', dw: '', lead: '' },
+  items: {}, custom: [], ctrs: [], lawLive: {}, lawAck: {}, notified: '' });
+let S = (() => { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) return Object.assign(blank(), s); } catch { } return blank(); })();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('저장 공간이 부족합니다'); } };
+const cfg = () => { try { return JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch { return {}; } };
+const setCfg = o => { try { localStorage.setItem(CFG_KEY, JSON.stringify({ ...cfg(), ...o })); } catch { } };
+const allItems = () => ITEMS.concat(S.custom);
+const IT = id => allItems().find(x => x.id === id);
+function st(id) { if (!S.items[id]) S.items[id] = { ap: null, vf: null, lead: '', ov: '', note: '', targets: [{ tid: 't0', name: '', base: '', hist: [] }] }; return S.items[id]; }
+const lastDone = t => maxD((t.hist || []).map(h => h.d));
+const leadOf = id => +(st(id).lead || S.rule.lead || 30);
+
+/* ===== 일정 계산 ===== */
+function blocksDue(b, last) {
+  const t = today(), y0 = +(last || t).slice(0, 4) - 1, list = [];
+  for (let y = y0; y <= y0 + 4; y++) b.forEach(([m, len]) => list.push([ymd(y, m - 1, 1), eom(y, m - 1 + len - 1)]));
+  list.sort((a, c) => a[0] < c[0] ? -1 : 1);
+  if (!last) { const cur = list.find(([s, e]) => e >= t); return { due: cur[1], win: cur, why: '이번 구간 기한(최근 실시일을 넣으면 정확해집니다)' }; }
+  const k = list.findIndex(([s, e]) => s <= last && last <= e);
+  const nx = k >= 0 ? list[k + 1] : list.find(([s]) => s > last);
+  return { due: nx[1], win: nx, why: '다음 구간 기한' };
+}
+function fyStart(y) { return ymd(y, (+S.apt.fy || 1) - 1, 1); }
+function fyDeadlines(w) {
+  const out = []; const y0 = +today().slice(0, 4) - 2;
+  for (let y = y0; y <= y0 + 5; y++) {
+    const s = fyStart(y), e = addD(fyStart(y + 1), -1);            // y년 시작 회계연도
+    if (w === 'bud') out.push([addM(s, -1), `${y}회계연도 예산`]);
+    if (w === 'set') out.push([addM(e, 2, true), `${y}회계연도 결산`]);
+    if (w === 'aud') out.push([addM(e, 9, true), `${y}회계연도 회계감사`]);
+  }
+  return out.sort((a, b) => a[0] < b[0] ? -1 : 1);
+}
+// 한 대상(t)의 다음 기한 → {due, why, win?} 또는 {miss:'이유'}
+function dueOf(it, t) {
+  const s = st(it.id), last = lastDone(t), r = it.r || { k: 'none' };
+  if (s.ov) { const n = +s.ov; if (!last) return { miss: '최근 실시일을 넣어 주세요(주기 직접 지정 ' + n + '개월)' }; return { due: addM(last, n), why: `직접 지정한 ${n}개월 주기` }; }
+  switch (r.k) {
+    case 'none': return { miss: '주기 미설정 — 근거 확인 후 「주기 직접 지정」' };
+    case 'blocks': return blocksDue(r.b, last);
+    case 'int': if (!last) return { miss: '최근 실시일을 넣어 주세요' }; return { due: addM(last, r.n, r.eom), why: `마지막 실시일부터 ${r.n}개월${r.eom ? '이 되는 달 말일' : ''}` };
+    case 'fireTot': { const ap = S.apt.appr; if (!ap) return { miss: '설정에서 사용승인일을 넣어 주세요' }; const m = +ap.slice(5, 7); return blocksDue([[m, 1]], last); }
+    case 'fireOp': {
+      const ap = S.apt.appr; if (!ap) return { miss: '설정에서 사용승인일을 넣어 주세요' };
+      const tot = st('F_TOT').ap; if (tot === null) return { miss: '「소방시설 종합점검」 해당 여부를 먼저 정해 주세요' };
+      let m = +ap.slice(5, 7);
+      if (tot === 1) { const lt = lastDone(st('F_TOT').targets[0]); if (lt) m = +lt.slice(5, 7); m = (m + 5) % 12 + 1; }
+      return blocksDue([[m, 1]], last);
+    }
+    case 'fireEdu': { if (!last) { if (!t.base) return { miss: '선임일을 넣어 주세요' }; return { due: addM(t.base, 6), why: '선임일부터 6개월 이내(최초)' }; } return { due: addD(addM(last, 24), -1), why: '최초 교육일 기준 매 2년이 되는 해의 같은 날 전까지' }; }
+    case 'elvReg': {
+      const ref = last || ''; if (!ref) return { miss: '직전 정기검사일(또는 수시·정밀검사일)을 넣어 주세요' };
+      const old = t.base && diffD(t.base, ref) >= 365.25 * 25; const n = old ? 6 : 12; const d = addM(ref, n);
+      return { due: d, win: [addD(d, -30), addD(d, 30)], why: `${old ? '설치 25년 경과 → 6개월' : '1년'} 주기, 도래일 전후 30일이 검사기간` + (t.base ? '' : ' (설치검사일을 넣으면 25년 경과 여부를 판단합니다)') };
+    }
+    case 'elvPre': { if (!last) { if (!t.base) return { miss: '설치검사일을 넣어 주세요' }; return { due: addM(t.base, 180), why: '설치검사일부터 15년' }; } return { due: addM(last, 36), why: '직전 정밀안전검사부터 3년' }; }
+    case 'fy': {
+      if (!S.apt.fy) return { miss: '설정에서 회계연도 시작 월을 정해 주세요' };
+      const D = fyDeadlines(r.w); let i;
+      if (last) { i = D.findIndex((x, k) => (k === 0 || D[k - 1][0] < last) && last <= x[0]); i = i < 0 ? D.findIndex(x => x[0] > last) : i + 1; }
+      else i = D.findIndex(x => x[0] >= today());
+      const x = D[i]; return x ? { due: x[0], why: x[1] } : { miss: '계산 범위 밖' };
+    }
+    case 'after': {
+      const srcLast = maxD(r.src.map(id => IT(id) && st(id).ap === 1 ? maxD(st(id).targets.map(lastDone)) : ''));
+      const base = maxD([srcLast, t.base]); if (!base) return { miss: '앞 단계(' + r.src.map(id => IT(id)?.n).join('·') + ') 실시일이 들어오면 자동으로 계산합니다' };
+      if (last && last >= base) return { miss: `완료(${KD(last)}) — 다음 점검이 끝나면 다시 계산합니다`, done: true };
+      if (r.wd) return { due: addWork(base, r.wd), why: `${KD(base)}부터 근무일 ${r.wd}일(토·공휴일 제외)` };
+      return { due: addD(addM(base, r.m), -1), why: `${KD(base)}부터 ${r.m}개월 이내` };
+    }
+  }
+  return { miss: '규칙 오류' };
+}
+function lawChanged(k) { const L = S.lawLive[k]; return L && L.ef && L.ef !== LAWS[k]?.ef && S.lawAck[k] !== L.ef; }
+// 모든 일정(점검 + 계약)을 한 줄 목록으로
+function allEvents() {
+  const ev = [], t0 = today();
+  allItems().forEach(it => {
+    const s = st(it.id); if (s.ap !== 1) return;
+    s.targets.forEach(t => { const d = dueOf(it, t); if (!d.due) return;
+      ev.push({ kind: 'item', id: it.id, tid: t.tid, due: d.due, win: d.win, title: it.n + (t.name ? ` — ${t.name}` : ''), sub: it.g, why: d.why, lead: leadOf(it.id), laws: it.laws || [] }); });
+  });
+  S.ctrs.forEach(c => { if (c.stage === 'done') return; ctrPlan(c).steps.forEach(x => { if (c.stage === 'prog' && x.t !== '계약 만료') return; if (x.d && x.alarm) ev.push({ kind: 'ctr', id: c.id, due: x.d, title: `${c.name || ctName(c.type)} — ${x.t}`, sub: '계약', why: x.law || '', lead: +(S.rule.lead || 30), laws: [] }); }); });
+  return ev.map(e => ({ ...e, dd: diffD(t0, e.due) })).sort((a, b) => a.due < b.due ? -1 : 1);
+}
+const ddBadge = dd => dd < 0 ? `<span class="bd r">${-dd}일 지남</span>` : dd === 0 ? '<span class="bd r">오늘</span>' : dd <= 7 ? `<span class="bd r">D-${dd}</span>` : dd <= 30 ? `<span class="bd a">D-${dd}</span>` : `<span class="bd b">D-${dd}</span>`;
+
+/* ===== 계약 역산 ===== */
+const ctName = id => (CTYPES.find(x => x[0] === id) || [, , '계약'])[2];
+function meetingOnOrBefore(d) {
+  const wk = +S.rule.wk, dw = S.rule.dw; if (!wk || dw === '') return null;
+  for (let k = 0; k < 4; k++) {
+    const base = P(addM(d.slice(0, 8) + '01', -k)); const y = base.getUTCFullYear(), m = base.getUTCMonth();
+    let c;
+    if (wk === 9) { c = P(eom(y, m)); while (c.getUTCDay() !== +dw) c.setUTCDate(c.getUTCDate() - 1); }
+    else { c = new Date(Date.UTC(y, m, 1)); while (c.getUTCDay() !== +dw) c.setUTCDate(c.getUTCDate() + 1); c.setUTCDate(c.getUTCDate() + 7 * (wk - 1)); }
+    if (F(c) <= d) return F(c);
+  }
+  return null;
+}
+function ctrPlan(c) {
+  const R = S.rule, steps = [], warn = [], mgr = c.type === 'MGR', sel = c.type !== 'ETC';
+  const n = v => v === '' || v == null ? null : +v;
+  if (!c.end) return { steps, warn: ['만료일을 넣어 주세요'] };
+  steps.push({ t: '계약 만료', d: c.end, alarm: true, law: '' });
+  steps.push({ t: '새 계약 시작', d: addD(c.end, 1) });
+  if (!sel) { warn.push('선정지침 적용 대상이 아닌 계약으로 두셨습니다. 만료일만 알립니다.'); return { steps, warn }; }
+  const ct = n(R.ct) != null ? prevWork(addD(c.end, -n(R.ct))) : null;
+  if (ct) steps.push({ t: '새 계약 체결 목표', d: ct, alarm: true, law: '단지 기준(설정)' });
+  let res = null;
+  if (c.method === 'neg') {
+    const target = ct || c.end;
+    res = n(R.prep) != null ? prevWork(addD(target, -n(R.prep))) : target;
+    warn.push('수의계약(재계약)은 선정지침 [별표2]의 요건에 맞는지 먼저 확인하십시오(기존 사업자 재계약은 사업수행실적 평가 등).');
+  } else {
+    const aw = n(R.aw);
+    if (ct && aw != null) {
+      const dl = prevWork(addD(ct, -aw)); steps.push({ t: '입찰서 제출 마감 (근무일 17시)', d: dl, law: mgr ? '지침 제24조③ 준용' : '지침 제24조③' });
+      let pub;
+      if (c.brief) { const br = addD(dl, -6); steps.push({ t: '현장설명회 (늦어도)', d: br, law: mgr ? '지침 제15조②' : '지침 제23조②' }); pub = addD(br, -6); }
+      else pub = addD(dl, -11);
+      pub = prevWork(pub); steps.push({ t: '입찰공고 (늦어도)', d: pub, alarm: true, law: (mgr ? '지침 제15조' : '지침 제23조') + ' — 마감일 전일부터 기산 10일 전' + (c.brief ? ', 현설 전일부터 기산 5일 전' : '') });
+      res = n(R.prep) != null ? prevWork(addD(pub, -n(R.prep))) : addD(pub, -1);
+    } else warn.push('설정의 「계약 역산 기준」(체결 목표, 마감→계약 날수)을 넣으면 공고 마감일까지 계산합니다. 법정 기준: 입찰공고는 입찰서 제출 마감일 전일부터 기산하여 10일 전.');
+  }
+  if (res) {
+    if (mgr) {
+      const ag = n(R.agree);
+      steps.push({ t: '입주자등 과반수 동의 완료 (늦어도)', d: res, alarm: true, law: '법 제7조①1호의2, 지침 제4조④⑤ 단서' });
+      if (ag != null) res = addD(res, -ag); else { warn.push('주택관리업자는 입대의 의결로 제안한 뒤 전체 입주자등 과반수 동의를 받아야 합니다. 설정에 동의 기간을 넣으면 의결 시기까지 계산합니다.'); res = null; }
+    }
+    if (res) {
+      const mt = meetingOnOrBefore(res);
+      steps.push({ t: mgr ? '입대의 의결 (제안)' : (c.method === 'neg' ? '입대의 의결 (수의계약 중요사항)' : '입대의 의결 (입찰 중요사항)'), d: mt || res, alarm: true, law: '지침 제4조' + (c.method === 'neg' ? '⑤' : '④') + (mt ? ' · 정기회의일' : ' · 늦어도') });
+    }
+  }
+  steps.sort((a, b) => a.d < b.d ? -1 : 1);
+  if (steps.some(x => x.d >= '2027-01-01')) warn.push(AMEND_NOTE);
+  return { steps, warn };
+}
+
+/* ===== 그리기: 한눈에 ===== */
+function drawDash() {
+  const ev = allEvents(), over = ev.filter(e => e.dd < 0), soon = ev.filter(e => e.dd >= 0 && e.dd <= e.lead);
+  const askN = allItems().filter(it => st(it.id).ap === null).length;
+  const vfN = allItems().filter(it => st(it.id).ap === 1 && it.vf && !st(it.id).vf).length;
+  const missN = allItems().filter(it => st(it.id).ap === 1 && st(it.id).targets.some(t => dueOf(it, t).miss && !dueOf(it, t).done)).length;
+  const lawN = Object.keys(LAWS).filter(lawChanged).length;
+  $('kpis').innerHTML = [
+    ['r', over.length, '기한 지남', 'dash'], ['a', soon.length, '알림 기간 안', 'dash'], ['b', askN, '해당 여부 미확인', 'items:ask'],
+    ['a', vfN, '해석 확인 필요', 'items:ver'], ['a', missN, '날짜 입력 필요', 'items:on'], ['r', lawN, '법령 변경 확인 필요', 'laws']].map(([c, n, t, go]) =>
+    `<div class="kpi ${n ? c : 'g'}" data-go="${go}"><b>${n}</b><span>${t}</span></div>`).join('');
+  $('kpis').querySelectorAll('.kpi').forEach(k => k.onclick = () => { const [t, f] = k.dataset.go.split(':'); if (f) $('fltAp').value = f; tab(t); });
+  $('dashAsk').innerHTML = askN ? `<div class="note b">아직 해당 여부를 정하지 않은 항목이 ${askN}개 있습니다. 「법정 점검·신고」에서 하나씩 해당/비해당을 골라 주세요. 앱이 대신 정하지 않습니다.</div>` : '';
+  const rows = ev.filter(e => e.dd <= e.lead);
+  $('dashList').innerHTML = rows.length ? `<table class="tb"><tr><th>기한</th><th>남은 날</th><th>할 일</th><th>구분</th><th>근거·계산</th></tr>${rows.map(e =>
+    `<tr><td><a href="#" data-k="${e.kind}" data-id="${e.id}">${KD(e.due)}</a>${e.win ? `<div class="muted">기간 ${KD(e.win[0])}~${KD(e.win[1])}</div>` : ''}</td><td>${ddBadge(e.dd)}</td><td>${esc(e.title)}${e.laws.some(lawChanged) ? ' <span class="bd r">법령 변경</span>' : ''}</td><td>${esc(e.sub)}</td><td class="muted">${esc(e.why)}</td></tr>`).join('')}</table>`
+    : '<p class="muted">알림 기간 안에 든 일정이 없습니다. 항목의 해당 여부와 최근 실시일을 넣으면 여기에 나타납니다.</p>';
+  $('dashList').querySelectorAll('a[data-id]').forEach(a => a.onclick = e => { e.preventDefault(); if (a.dataset.k === 'item') { $('fltAp').value = ''; $('fltQ').value = ''; tab('items'); setTimeout(() => document.getElementById('it-' + a.dataset.id)?.scrollIntoView({ block: 'center' }), 50); } else { tab('ctr'); setTimeout(() => document.getElementById('ct-' + a.dataset.id)?.scrollIntoView({ block: 'center' }), 50); } });
+  const c1 = allItems().filter(it => st(it.id).ap === null).length; $('cntItems').hidden = !c1; $('cntItems').textContent = c1;
+  $('cntLaws').hidden = !lawN; $('cntLaws').textContent = lawN;
+  const cfgMiss = (!S.apt.appr ? 1 : 0) + (!S.apt.fy ? 1 : 0); $('cntCfg').hidden = !cfgMiss; $('cntCfg').textContent = cfgMiss;
+  $('aptName').textContent = S.apt.name || cfg().kaptName || '';
+}
+
+/* ===== 그리기: 항목 ===== */
+const lawLine = keys => keys.map(k => LAWS[k] ? `<b>${esc(LAWS[k].t)}</b>${lawChanged(k) ? ' <span class="bd r">법령 변경</span>' : ''}` : esc(k)).join(' · ');
+function drawItems() {
+  const f = $('fltAp').value, q = $('fltQ').value.trim();
+  let html = '';
+  GROUPS.forEach(g => {
+    const list = allItems().filter(it => (it.g || '직접 추가') === g).filter(it => { const s = st(it.id);
+      if (f === 'ask' && s.ap !== null) return false; if (f === 'on' && s.ap !== 1) return false; if (f === 'off' && s.ap !== 0) return false;
+      if (f === 'ver' && !(it.vf && !s.vf)) return false; if (q && !(it.n + it.g + (it.ask || '')).includes(q)) return false; return true; });
+    if (!list.length) return;
+    html += `<div class="grp">${esc(g)}</div>` + list.map(itemCard).join('');
+  });
+  $('itemList').innerHTML = html || '<p class="muted">조건에 맞는 항목이 없습니다.</p>';
+  bindItems();
+}
+function itemCard(it) {
+  const s = st(it.id), on = s.ap === 1;
+  const seg = `<span class="seg" data-ap="${it.id}"><button data-v="1" class="${s.ap === 1 ? 'on' : ''}">해당</button><button data-v="0" class="${s.ap === 0 ? 'on' : ''}">비해당</button><button data-v="" class="${s.ap === null ? 'on' : ''}">미확인</button></span>`;
+  const badges = (s.ap === null ? '<span class="bd n">미확인</span> ' : '') + (it.vf && !s.vf ? '<span class="bd a">해석 확인</span> ' : '') + ((it.laws || []).some(lawChanged) ? '<span class="bd r">법령 변경</span> ' : '') + (s.ov ? '<span class="bd b">주기 직접 지정</span> ' : '');
+  let tg = '';
+  if (on) tg = s.targets.map(t => targetRow(it, t)).join('') + (it.multi ? `<button class="sm" data-addt="${it.id}">＋ ${esc(it.multi)} 추가</button>` : '');
+  return `<div class="item${s.ap === 0 ? ' off' : ''}" id="it-${it.id}"><div class="hd"><span><span class="nm">${esc(it.n)}</span> ${badges}</span>${seg}</div>
+  <div class="law">${lawLine(it.laws || [])}${it.who ? ` · 실시: ${esc(it.who)}` : ''}</div>
+  ${s.ap === null && it.ask ? `<div class="note b">판단 기준: ${esc(it.ask)}</div>` : ''}
+  ${it.vf && on ? `<div class="note${s.vf ? ' b' : ''}">${s.vf ? `해석 확인함 (${esc(s.vf.d)}${s.vf.memo ? ' · ' + esc(s.vf.memo) : ''}) — ` : '해석 확인 필요: '}${esc(it.vf)} ${s.vf ? `<button class="sm" data-unvf="${it.id}">다시 확인</button>` : `<button class="sm pri" data-vf="${it.id}">확인함</button>`}</div>` : ''}
+  ${tg}
+  <details><summary>근거 조문 요약 · 설정</summary>${(it.laws || []).map(k => LAWS[k] ? `<p class="law"><b>${esc(LAWS[k].t)}</b> (내장본 시행 ${esc(LAWS[k].ef)}) — ${esc(S.lawLive[k]?.text ? S.lawLive[k].text.slice(0, 600) : LAWS[k].sum)}</p>` : '').join('')}
+   <div class="row"><label class="f">알림 기간(일)<input data-lead="${it.id}" value="${esc(s.lead)}" placeholder="${S.rule.lead || 30}" size="5"></label>
+   <label class="f">주기 직접 지정(개월, 비우면 법정 규칙)<input data-ov="${it.id}" value="${esc(s.ov)}" size="5"></label>
+   <label class="f" style="flex:1">메모<input data-note="${it.id}" value="${esc(s.note)}"></label>
+   ${it.custom ? `<button class="sm warn" data-delitem="${it.id}" style="align-self:flex-end">항목 삭제</button>` : ''}</div></details></div>`;
+}
+function targetRow(it, t) {
+  const d = dueOf(it, t), last = lastDone(t), files = fileCountFor('item', it.id, t.tid);
+  const name = it.multi ? `<input data-tname="${it.id}|${t.tid}" value="${esc(t.name)}" placeholder="${esc(it.multi)} 이름(예: 301동 1호기)" size="18">` : '';
+  const base = (it.base || it.r?.k === 'after') ? `<label class="f">${esc(it.base || '기준일 직접 입력')}<input type="date" data-tbase="${it.id}|${t.tid}" value="${esc(t.base)}"></label>` : '';
+  return `<div class="row" style="margin:6px 0;padding:6px 8px;background:var(--gry2);border-radius:8px">
+   ${name}${base}
+   <span>최근 실시: <b>${last ? KD(last) : '없음'}</b></span>
+   <span>${d.due ? `다음 기한 <b>${KD(d.due)}</b> ${ddBadge(diffD(today(), d.due))}` : `<span class="bd ${d.done ? 'g' : 'a'}">${esc(d.miss)}</span>`}</span>
+   ${d.why && d.due ? `<span class="muted">${esc(d.why)}${d.win ? ` · 기간 ${KD(d.win[0])}~${KD(d.win[1])}` : ''}</span>` : ''}
+   <button class="sm pri" data-done="${it.id}|${t.tid}">실시 기록</button>
+   <button class="sm" data-hist="${it.id}|${t.tid}">이력 ${t.hist.length}${files ? ` · 파일 ${files}` : ''}</button>
+   ${it.multi && st(it.id).targets.length > 1 ? `<button class="sm warn" data-delt="${it.id}|${t.tid}">대상 삭제</button>` : ''}</div>`;
+}
+function bindItems() {
+  const L = $('itemList'), tgt = v => { const [id, tid] = v.split('|'); return [id, st(id).targets.find(t => t.tid === tid)]; };
+  L.querySelectorAll('.seg[data-ap] button').forEach(b => b.onclick = () => { const id = b.parentNode.dataset.ap; st(id).ap = b.dataset.v === '' ? null : +b.dataset.v; save(); drawAll(); });
+  L.querySelectorAll('[data-vf]').forEach(b => b.onclick = async () => { const it = IT(b.dataset.vf);
+    const r = await modal(`<h3>해석 확인</h3><p>${esc(it.vf)}</p><label class="f">확인한 내용·근거 메모 (선택)<input id="vfMemo" placeholder="예: 소방서 예방과 확인, 4월 작동점검"></label>`, [['취소'], ['확인함', 1, 'pri']]);
+    if (r) { st(it.id).vf = { d: today(), memo: $('vfMemo')?.value || '' }; save(); drawAll(); } });
+  L.querySelectorAll('[data-unvf]').forEach(b => b.onclick = () => { st(b.dataset.unvf).vf = null; save(); drawAll(); });
+  L.querySelectorAll('[data-addt]').forEach(b => b.onclick = () => { st(b.dataset.addt).targets.push({ tid: uid(), name: '', base: '', hist: [] }); save(); drawItems(); });
+  L.querySelectorAll('[data-delt]').forEach(b => b.onclick = async () => { const [id, t] = tgt(b.dataset.delt); if (await modal(`<p>「${esc(t.name || '이름 없음')}」 대상과 실시 이력을 지울까요?</p>`, [['취소'], ['삭제', 1, 'warn']])) { const s = st(id); s.targets = s.targets.filter(x => x !== t); save(); drawAll(); } });
+  L.querySelectorAll('[data-tname]').forEach(i => i.onchange = () => { tgt(i.dataset.tname)[1].name = i.value; save(); });
+  L.querySelectorAll('[data-tbase]').forEach(i => i.onchange = () => { tgt(i.dataset.tbase)[1].base = i.value; save(); drawAll(); });
+  L.querySelectorAll('[data-lead]').forEach(i => i.onchange = () => { st(i.dataset.lead).lead = i.value.replace(/\D/g, ''); save(); drawAll(); });
+  L.querySelectorAll('[data-ov]').forEach(i => i.onchange = () => { st(i.dataset.ov).ov = i.value.replace(/\D/g, ''); save(); drawAll(); });
+  L.querySelectorAll('[data-note]').forEach(i => i.onchange = () => { st(i.dataset.note).note = i.value; save(); });
+  L.querySelectorAll('[data-delitem]').forEach(b => b.onclick = async () => { if (await modal('<p>직접 추가한 항목을 지울까요?</p>', [['취소'], ['삭제', 1, 'warn']])) { S.custom = S.custom.filter(x => x.id !== b.dataset.delitem); delete S.items[b.dataset.delitem]; save(); drawAll(); } });
+  L.querySelectorAll('[data-done]').forEach(b => b.onclick = () => { const [id, t] = tgt(b.dataset.done); recordDone(id, t); });
+  L.querySelectorAll('[data-hist]').forEach(b => b.onclick = () => { const [id, t] = tgt(b.dataset.hist); showHist(id, t); });
+}
+async function recordDone(id, t, preset = '', fileId = '') {
+  const it = IT(id);
+  const r = await modal(`<h3>${esc(it.n)}${t.name ? ' — ' + esc(t.name) : ''} 실시 기록</h3>
+   <div class="grid"><label class="f">실시(완료)일<input type="date" id="rdD" value="${preset || today()}"></label><label class="f">메모<input id="rdM" placeholder="업체, 결과, 지적사항 등"></label></div>
+   <label class="f" style="margin-top:8px">결과 파일 첨부 (선택, 여러 개)<input type="file" id="rdF" multiple></label>`, [['취소'], ['저장', 1, 'pri']]);
+  if (!r) return; const d = $('rdD').value; if (!d) return toast('날짜를 넣어 주세요');
+  const ids = fileId ? [fileId] : [];
+  for (const f of $('rdF').files) ids.push(await addFile(f, { k: 'item', id, tid: t.tid }));
+  t.hist.push({ d, memo: $('rdM').value, files: ids }); save(); drawAll(); toast('기록했습니다');
+}
+async function showHist(id, t) {
+  const it = IT(id), list = [...t.hist].sort((a, b) => a.d < b.d ? 1 : -1);
+  const files = await FILES.all(); const fn = fid => files.find(f => f.id === fid);
+  const html = `<h3>${esc(it.n)}${t.name ? ' — ' + esc(t.name) : ''} 이력</h3>` + (list.length ? `<table class="tb"><tr><th>실시일</th><th>메모</th><th>파일</th><th></th></tr>${list.map(h => `<tr><td>${KD(h.d)}</td><td>${esc(h.memo)}</td><td>${(h.files || []).map(fid => fn(fid) ? `<a href="#" data-open="${fid}">${esc(fn(fid).name)}</a>` : '').join('<br>')}</td><td><button class="sm warn" data-delh="${h.d}|${esc(h.memo)}">삭제</button></td></tr>`).join('')}</table>` : '<p class="muted">기록이 없습니다.</p>');
+  $('dlgBody').innerHTML = html; $('dlgBtns').innerHTML = ''; const c = document.createElement('button'); c.textContent = '닫기'; c.onclick = () => $('dlg').close(); $('dlgBtns').appendChild(c); $('dlg').showModal();
+  $('dlgBody').querySelectorAll('[data-open]').forEach(a => a.onclick = e => { e.preventDefault(); openFile(a.dataset.open); });
+  $('dlgBody').querySelectorAll('[data-delh]').forEach(b => b.onclick = () => { const i = t.hist.findIndex(h => `${h.d}|${esc(h.memo)}` === b.dataset.delh); if (i >= 0) { t.hist.splice(i, 1); save(); drawAll(); $('dlg').close(); } });
+}
+$('btnAddItem').onclick = async () => {
+  const r = await modal(`<h3>항목 직접 추가</h3><p class="muted">앱에 없는 점검·신고·교육을 추가합니다. 근거와 주기는 확인하신 대로 넣어 주세요.</p>
+   <div class="grid"><label class="f">이름<input id="niN" placeholder="예: 승강기 관리교육"></label><label class="f">근거(법령·조문)<input id="niL" placeholder="예: 승강기법 제29조"></label>
+   <label class="f">주기(개월)<input id="niC" inputmode="numeric" placeholder="예: 36"></label><label class="f">여러 대상(사람·호기)<select id="niM"><option value="">아니오</option><option value="대상">예</option></select></label></div>`, [['취소'], ['추가', 1, 'pri']]);
+  if (!r || !$('niN').value.trim()) return;
+  const id = 'C_' + uid(); S.custom.push({ id, g: '직접 추가', n: $('niN').value.trim(), custom: 1, lawText: $('niL').value, laws: [], who: $('niL').value ? '근거: ' + $('niL').value : '', r: { k: 'none' }, multi: $('niM').value || undefined });
+  const s = st(id); s.ap = 1; s.ov = $('niC').value.replace(/\D/g, ''); save(); drawAll();
+};
+
+/* ===== 그리기: 계약 ===== */
+function drawCtr() {
+  const R = S.rule;
+  $('ctrRule').innerHTML = `<div class="note b">역산 기준: 체결 목표 만료 ${R.ct || '—'}일 전 · 마감→계약 ${R.aw || '—'}일 · 의결→공고 준비 ${R.prep || '—'}일 · 정기회의 ${R.wk ? (R.wk === '9' ? '마지막' : R.wk + '째') + ' 주 ' + ('일월화수목금토'[R.dw] || '') + '요일' : '미정'} — 「설정·백업」에서 바꿀 수 있습니다. 공고기간은 선정지침 제15조·제23조(마감일 전일부터 기산 10일 전)를 입찰공고 도우미와 같은 방식으로 계산합니다.</div>`;
+  const list = [...S.ctrs].sort((a, b) => (a.end || '9') < (b.end || '9') ? -1 : 1);
+  $('ctrList').innerHTML = list.length ? list.map(ctrCard).join('') : '<p class="muted">등록된 계약이 없습니다.</p>';
+  $('ctrList').querySelectorAll('[data-cedit]').forEach(b => b.onclick = () => editCtr(S.ctrs.find(c => c.id === b.dataset.cedit)));
+  $('ctrList').querySelectorAll('[data-cbid]').forEach(b => b.onclick = () => toBid(S.ctrs.find(c => c.id === b.dataset.cbid)));
+  $('ctrList').querySelectorAll('[data-cfile]').forEach(i => i.onchange = async () => { for (const f of i.files) await addFile(f, { k: 'ctr', id: i.dataset.cfile }); toast('자료함에 올렸습니다'); drawAll(); });
+}
+function ctrCard(c) {
+  const p = ctrPlan(c), t0 = today(), dd = c.end ? diffD(t0, c.end) : null, files = fileCountFor('ctr', c.id);
+  return `<div class="item" id="ct-${c.id}"><div class="hd"><span><span class="nm">${esc(c.name || ctName(c.type))}</span> <span class="bd n">${esc(ctName(c.type))}</span> ${c.stage === 'prog' ? '<span class="bd a">선정 진행 중</span> ' : c.stage === 'done' ? '<span class="bd g">새 계약 완료</span> ' : ''}${c.method === 'neg' ? '<span class="bd b">수의(재계약) 예정</span>' : c.type !== 'ETC' ? '<span class="bd b">경쟁입찰 예정</span>' : ''} ${dd != null ? ddBadge(dd) : ''}</span>
+   <span class="row"><button class="sm" data-cedit="${c.id}">고치기</button>${c.type !== 'ETC' && c.method !== 'neg' ? `<button class="sm pri" data-cbid="${c.id}">입찰공고 도우미로 보내기</button>` : ''}<label class="btn sm">파일 올리기<input type="file" multiple hidden data-cfile="${c.id}"></label></span></div>
+   <div class="law">${esc(c.vendor || '')} · 계약기간 ${KD(c.start)} ~ ${KD(c.end)}${c.amount ? ' · ' + esc(c.amount) : ''}${files ? ` · 파일 ${files}개` : ''}${c.memo ? ' · ' + esc(c.memo) : ''}</div>
+   <div class="tl" style="margin-top:8px">${p.steps.map(x => `<div class="st${x.d < t0 ? (x.alarm && x.t !== '계약 만료' && !c.stage ? ' bad' : ' past') : ''}"><b>${KD(x.d)}</b> ${esc(x.t)} ${x.d >= t0 ? ddBadge(diffD(t0, x.d)) : x.t === '계약 만료' ? '' : '<span class="bd n">지남</span>'} <span class="muted">${esc(x.law || '')}</span></div>`).join('')}</div>
+   ${p.warn.map(w => `<div class="note">${esc(w)}</div>`).join('')}</div>`;
+}
+async function editCtr(c) {
+  const isNew = !c; c = c || { id: uid(), type: 'S-ETC', method: 'bid', brief: false };
+  const r = await modal(`<h3>${isNew ? '계약 추가' : '계약 고치기'}</h3><div class="grid">
+   <label class="f">종류<select id="ceT">${CTYPES.map(([id, g, n]) => `<option value="${id}"${c.type === id ? ' selected' : ''}>${g} · ${n}</option>`).join('')}</select></label>
+   <label class="f">계약명<input id="ceN" value="${esc(c.name || '')}" placeholder="예: 경비용역"></label>
+   <label class="f">업체<input id="ceV" value="${esc(c.vendor || '')}"></label>
+   <label class="f">금액·지급<input id="ceA" value="${esc(c.amount || '')}" placeholder="예: 월 400,000원(VAT 포함)"></label>
+   <label class="f">계약 시작일<input type="date" id="ceS" value="${esc(c.start || '')}"></label>
+   <label class="f">계약 만료일<input type="date" id="ceE" value="${esc(c.end || '')}"></label>
+   <label class="f">다음 선정 방법<select id="ceM"><option value="bid"${c.method !== 'neg' ? ' selected' : ''}>경쟁입찰</option><option value="neg"${c.method === 'neg' ? ' selected' : ''}>수의계약(재계약)</option></select></label>
+   <label class="f">진행 상태<select id="ceG"><option value="">준비 전(역산 일정 알림)</option><option value="prog"${c.stage === 'prog' ? ' selected' : ''}>선정 진행 중(만료일만 알림)</option><option value="done"${c.stage === 'done' ? ' selected' : ''}>새 계약 완료(알림 끔 — 새 기간으로 고치세요)</option></select></label>
+   <label class="f">현장설명회<select id="ceB"><option value="">없음</option><option value="1"${c.brief ? ' selected' : ''}>있음</option></select></label></div>
+   <label class="f" style="margin-top:8px">메모<input id="ceMemo" value="${esc(c.memo || '')}"></label>`, isNew ? [['취소'], ['추가', 1, 'pri']] : [['삭제', 'del', 'warn'], ['취소'], ['저장', 1, 'pri']]);
+  if (r === 'del') { if (await modal('<p>이 계약을 지울까요?</p>', [['취소'], ['삭제', 1, 'warn']])) { S.ctrs = S.ctrs.filter(x => x.id !== c.id); save(); drawAll(); } return; }
+  if (!r) return;
+  Object.assign(c, { type: $('ceT').value, name: $('ceN').value.trim(), vendor: $('ceV').value.trim(), amount: $('ceA').value.trim(), start: $('ceS').value, end: $('ceE').value, method: $('ceM').value, brief: !!$('ceB').value, stage: $('ceG').value, memo: $('ceMemo').value });
+  if (isNew) S.ctrs.push(c); save(); drawAll();
+}
+$('btnAddCtr').onclick = () => editCtr(null);
+async function toBid(c) {
+  const p = ctrPlan(c), g = t => p.steps.find(x => x.t.startsWith(t))?.d || '';
+  const pub = g('입찰공고'), dl = g('입찰서 제출'), res = g('입대의 의결'), ct = g('새 계약 체결');
+  const ok = await modal(`<h3>입찰공고 도우미로 보내기</h3><p>입찰공고 도우미에 아래 내용을 넣고 엽니다. <b>도우미에 작성 중이던 사업명·일정은 바뀝니다.</b></p>
+   <ul><li>사업 종류: ${esc(ctName(c.type))}</li><li>사업명: ${esc(bidTitle(c))}</li><li>입대의 의결: ${KD(res)}</li><li>입찰공고: ${KD(pub)}</li><li>입찰 마감: ${KD(dl)}</li><li>계약 체결 목표: ${KD(ct)}</li></ul>
+   <p class="muted">날짜는 도우미 4단계에서 다시 검증됩니다(공휴일·지침 기준).</p>`, [['취소'], ['보내고 열기', 1, 'pri']]);
+  if (!ok) return;
+  let B = {}; try { B = JSON.parse(localStorage.getItem('raeon_bid_state') || '{}'); } catch { }
+  B.bid = Object.assign(B.bid || {}, { type: c.type === 'ETC' ? undefined : c.type, b_title: bidTitle(c), b_pdate: pub || '' });
+  B.sch = Object.assign(B.sch || {}, { d_res: res || '', d_pub: pub || '', d_dl: dl || '', d_ct: ct || '' });
+  localStorage.setItem('raeon_bid_state', JSON.stringify(B)); location.href = '/raeon-bid/';
+}
+const bidTitle = c => `${c.end ? +c.end.slice(0, 4) + (c.end.slice(5) === '12-31' ? 1 : 0) + '년 ' : ''}${c.name || ctName(c.type)} ${c.type === 'MGR' ? '주택관리업자' : '사업자'} 선정 입찰공고`;
+
+/* ===== 자료함 (IndexedDB) ===== */
+const FILES = {
+  db: null,
+  async open() { if (this.db) return this.db; return this.db = await new Promise((ok, no) => { const r = indexedDB.open('raeon_sched_files', 1); r.onupgradeneeded = () => r.result.createObjectStore('f', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); },
+  async tx(mode, fn) { const db = await this.open(); return new Promise((ok, no) => { const t = db.transaction('f', mode); const st = t.objectStore('f'); const r = fn(st); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }); },
+  all() { return this.tx('readonly', s => s.getAll()).then(x => x || []); },
+  get(id) { return this.tx('readonly', s => s.get(id)); },
+  put(v) { return this.tx('readwrite', s => s.put(v)); },
+  del(id) { return this.tx('readwrite', s => s.delete(id)); },
+};
+let FILE_META = [];
+async function refreshFileMeta() { FILE_META = (await FILES.all()).map(({ blob, ...m }) => m); }
+const fileCountFor = (k, id, tid) => FILE_META.filter(f => (f.links || []).some(l => l.k === k && l.id === id && (!tid || !l.tid || l.tid === tid))).length;
+async function addFile(f, link) {
+  const id = uid(); await FILES.put({ id, name: f.name, type: f.type, size: f.size, added: today(), blob: f, links: link ? [link] : [] });
+  await refreshFileMeta(); return id;
+}
+async function openFile(id) { const f = await FILES.get(id); if (!f) return; const u = URL.createObjectURL(f.blob); window.open(u, '_blank'); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+const linkName = l => l.k === 'item' ? (IT(l.id)?.n || '(지운 항목)') + (l.tid && l.tid !== 't0' ? ' · ' + (st(l.id).targets.find(t => t.tid === l.tid)?.name || '') : '') : l.k === 'ctr' ? (S.ctrs.find(c => c.id === l.id)?.name || '(지운 계약)') : '';
+async function drawFiles() {
+  await refreshFileMeta();
+  const fs = [...FILE_META].sort((a, b) => a.added < b.added ? 1 : -1);
+  $('fileList').innerHTML = fs.length ? `<table class="tb"><tr><th>파일</th><th>올린 날</th><th>연결</th><th></th></tr>${fs.map(f => `<tr><td><a href="#" data-open="${f.id}">${esc(f.name)}</a> <span class="muted">${Math.ceil(f.size / 1024)}KB</span><div id="cand-${f.id}"></div></td><td>${esc(f.added)}</td>
+   <td>${(f.links || []).map(l => `<span class="bd n">${esc(linkName(l))}</span>`).join(' ') || '<span class="muted">없음</span>'}</td>
+   <td class="row"><button class="sm" data-link="${f.id}">연결</button><button class="sm" data-scan="${f.id}">날짜 후보 찾기</button><button class="sm warn" data-delf="${f.id}">삭제</button></td></tr>`).join('')}</table>` : '<p class="muted">올린 파일이 없습니다.</p>';
+  const L = $('fileList');
+  L.querySelectorAll('[data-open]').forEach(a => a.onclick = e => { e.preventDefault(); openFile(a.dataset.open); });
+  L.querySelectorAll('[data-delf]').forEach(b => b.onclick = async () => { if (await modal('<p>이 파일을 지울까요? (이력에 연결된 기록에서도 빠집니다)</p>', [['취소'], ['삭제', 1, 'warn']])) { await FILES.del(b.dataset.delf); drawFiles(); } });
+  L.querySelectorAll('[data-link]').forEach(b => b.onclick = () => linkFile(b.dataset.link));
+  L.querySelectorAll('[data-scan]').forEach(b => b.onclick = () => scanFile(b.dataset.scan));
+}
+function linkOptions() {
+  const o = []; allItems().filter(it => st(it.id).ap === 1).forEach(it => st(it.id).targets.forEach(t => o.push([`item|${it.id}|${t.tid}`, `[점검] ${it.n}${t.name ? ' — ' + t.name : ''}`])));
+  S.ctrs.forEach(c => o.push([`ctr|${c.id}|`, `[계약] ${c.name || ctName(c.type)} (${c.end || ''})`])); return o;
+}
+async function linkFile(fid) {
+  const opts = linkOptions(); if (!opts.length) return modal('<p>먼저 항목을 「해당」으로 정하거나 계약을 추가해 주세요.</p>');
+  const r = await modal(`<h3>파일 연결</h3><label class="f">연결할 항목·계약<select id="lkS">${opts.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('')}</select></label>`, [['취소'], ['연결', 1, 'pri']]);
+  if (!r) return; const [k, id, tid] = $('lkS').value.split('|'); const f = await FILES.get(fid); f.links = (f.links || []).concat([{ k, id, tid: tid || undefined }]); await FILES.put(f); drawFiles(); drawAll();
+}
+/* 파일 → 글자 (안전관리계획서 도우미와 같은 방식) */
+async function needXLSX() { if (!window.XLSX) await loadScript('https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js').catch(() => { throw new Error('파일 읽기 도구를 불러오지 못했습니다(인터넷 연결 확인)'); }); }
+async function hwpText(buf) {
+  await needXLSX(); const cfb = XLSX.CFB.read(buf, { type: 'array' }); const fh = XLSX.CFB.find(cfb, 'FileHeader'); if (!fh) throw new Error('HWP 5.0 형식이 아닙니다');
+  const fc = Uint8Array.from(fh.content); const flags = fc[36] | (fc[37] << 8); if (flags & 2) throw new Error('암호가 걸린 한글 파일입니다'); if (flags & 4) throw new Error('배포용 한글 문서입니다');
+  const secs = cfb.FullPaths.map((p, i) => ({ p, f: cfb.FileIndex[i] })).filter(x => /BodyText\/Section\d+$/.test(x.p)).sort((a, b) => +a.p.match(/(\d+)$/)[1] - +b.p.match(/(\d+)$/)[1]);
+  const out = [];
+  for (const s of secs) { let d = Uint8Array.from(s.f.content); if (flags & 1) d = Uint8Array.from(XLSX.CFB.utils._inflateRaw(d));
+    const dv = new DataView(d.buffer, d.byteOffset, d.byteLength); let i = 0;
+    while (i + 4 <= d.length) { const h = dv.getUint32(i, true); i += 4; const tag = h & 0x3ff; let size = h >>> 20; if (size === 0xfff) { size = dv.getUint32(i, true); i += 4; }
+      if (tag === 67) { let t = ''; for (let k = i; k + 1 < i + size; k += 2) { const ch = dv.getUint16(k, true); if (ch < 32) { if (ch === 10 || ch === 13) t += '\n'; else if (![0, 24, 25, 26, 27, 28, 29, 30, 31].includes(ch)) { if (ch === 9) t += '\t'; k += 14; } } else t += String.fromCharCode(ch); } out.push(t); }
+      i += size; } }
+  return out.join('\n');
+}
+const xmlText = (x, p) => x.replace(new RegExp('</' + p + ':p>', 'g'), '\n').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+let pdfjsLib = null;
+async function pdfText(buf, ocrMax) {
+  if (!pdfjsLib) { pdfjsLib = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs'); pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs'; }
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise; const pages = [];
+  for (let p = 1; p <= pdf.numPages; p++) { const tc = await (await pdf.getPage(p)).getTextContent(); pages.push(tc.items.map(i => i.str).join(' ')); }
+  const txt = pages.join('\n'); if (txt.replace(/\s/g, '').length > pdf.numPages * 30) return txt;
+  // 스캔본: 앞쪽 몇 쪽만 글자 인식
+  if (!window.Tesseract) await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+  const w = await Tesseract.createWorker('kor', 1); const out = [];
+  try { for (let p = 1; p <= Math.min(pdf.numPages, ocrMax); p++) { toast(`스캔본 글자 인식 중 ${p}/${Math.min(pdf.numPages, ocrMax)}쪽`); const page = await pdf.getPage(p); const vp = page.getViewport({ scale: 1.6 }); const cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height; await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise; out.push((await w.recognize(cv)).data.text); } } finally { await w.terminate(); }
+  return out.join('\n');
+}
+async function imgText(blob) { if (!window.Tesseract) await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'); const w = await Tesseract.createWorker('kor', 1); try { return (await w.recognize(blob)).data.text; } finally { await w.terminate(); } }
+async function fileText(f) {
+  if (f.text != null) return f.text;
+  const buf = new Uint8Array(await f.blob.arrayBuffer()); const ext = (f.name.match(/\.([^.]+)$/) || [, ''])[1].toLowerCase(); const head = String.fromCharCode(...buf.slice(0, 5));
+  let t;
+  if (head.startsWith('%PDF')) t = await pdfText(buf, 3);
+  else if (buf[0] === 0xD0 && buf[1] === 0xCF && ext !== 'xls') t = await hwpText(buf);
+  else if (['xlsx', 'xls', 'csv'].includes(ext)) { await needXLSX(); const wb = XLSX.read(buf, { type: 'array', cellDates: true }); t = wb.SheetNames.map(n => XLSX.utils.sheet_to_csv(wb.Sheets[n], { dateNF: 'yyyy-mm-dd' })).join('\n'); }
+  else if (buf[0] === 0x50 && buf[1] === 0x4B) { await needXLSX(); const z = XLSX.CFB.read(buf, { type: 'array' }); const dec = u => new TextDecoder().decode(Uint8Array.from(u));
+    const sec = z.FullPaths.map((p, i) => ({ p, f: z.FileIndex[i] })).filter(x => /(Contents\/section\d+|word\/document)\.xml$/i.test(x.p) && x.f?.content);
+    t = sec.map(s => xmlText(dec(s.f.content), /word/.test(s.p) ? 'w' : 'hp')).join('\n'); }
+  else if (/^image\//.test(f.type)) t = await imgText(f.blob);
+  else if (ext === 'txt') t = new TextDecoder().decode(buf);
+  else throw new Error('글자를 읽을 수 없는 형식입니다');
+  f.text = t; await FILES.put(f); return t;
+}
+function findDates(text) {
+  const out = [], seen = new Set(), norm = (y, m, d) => { y = +y; if (y < 100) y += 2000; m = +m; d = +d; if (y < 1990 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return ''; return ymd(y, m - 1, d); };
+  const re = /(\d{2,4})\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})\s*일?/g; let m;
+  while ((m = re.exec(text))) { const d = norm(m[1], m[2], m[3]); if (!d) continue; const ctx = text.slice(Math.max(0, m.index - 24), m.index + m[0].length + 24).replace(/\s+/g, ' '); const k = d + ctx.slice(0, 10); if (seen.has(k)) continue; seen.add(k); out.push({ d, ctx }); }
+  const pr = [], rp = /(\d{2,4})\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})\s*일?\s*[.)]?\s*(?:~|부터|-|∼|～)\s*(\d{2,4})\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})/g;
+  while ((m = rp.exec(text))) { const a = norm(m[1], m[2], m[3]), b = norm(m[4], m[5], m[6]); if (a && b && a < b) pr.push([a, b]); }
+  return { dates: out.slice(0, 40), pairs: pr.slice(0, 6) };
+}
+async function scanFile(fid) {
+  const box = $('cand-' + fid); box.innerHTML = '<span class="muted">글자 읽는 중…</span>';
+  try {
+    const f = await FILES.get(fid); const t = await fileText(f); const { dates, pairs } = findDates((f.name + '\n' + t));
+    const lk = (f.links || [])[0];
+    if (!dates.length && !pairs.length) { box.innerHTML = '<span class="muted">날짜를 찾지 못했습니다. 직접 입력해 주세요.</span>'; return; }
+    box.innerHTML = `<div class="muted">찾은 날짜 후보입니다. <b>맞는 것을 직접 골라야</b> 반영됩니다${lk ? '' : ' (먼저 항목·계약에 연결하면 바로 넣을 수 있습니다)'}.</div>
+     ${pairs.length ? `<div class="cand">${pairs.map(([a, b]) => `<button data-pair="${a}|${b}">기간 ${a} ~ ${b}${lk?.k === 'ctr' ? ' → 계약기간으로' : ''}</button>`).join('')}</div>` : ''}
+     <div class="cand">${dates.map(x => `<button data-d="${x.d}" title="${esc(x.ctx)}">${x.d}</button>`).join('')}</div><div class="muted">단추 위에 마우스를 올리면 앞뒤 글이 보입니다.</div>`;
+    box.querySelectorAll('[data-pair]').forEach(b => b.onclick = async () => { if (lk?.k !== 'ctr') return toast('계약에 연결된 파일에서만 기간을 넣을 수 있습니다'); const c = S.ctrs.find(x => x.id === lk.id); const [a, e] = b.dataset.pair.split('|');
+      if (await modal(`<p>「${esc(c.name)}」 계약기간을 ${KD(a)} ~ ${KD(e)}로 바꿀까요?</p>`, [['취소'], ['바꾸기', 1, 'pri']])) { c.start = a; c.end = e; save(); drawAll(); toast('계약기간을 넣었습니다'); } });
+    box.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => {
+      if (!lk) return toast('먼저 「연결」로 항목이나 계약을 골라 주세요');
+      if (lk.k === 'item') { const t = st(lk.id).targets.find(x => x.tid === (lk.tid || 't0')) || st(lk.id).targets[0]; recordDone(lk.id, t, b.dataset.d, fid); }
+      else { const c = S.ctrs.find(x => x.id === lk.id); const r = await modal(`<p>${KD(b.dataset.d)}을(를) 「${esc(c.name)}」의 어디에 넣을까요?</p>`, [['취소'], ['시작일', 's'], ['만료일', 'e', 'pri']]); if (r) { c[r === 's' ? 'start' : 'end'] = b.dataset.d; save(); drawAll(); } }
+    });
+  } catch (e) { box.innerHTML = `<span class="bd r">${esc(e.message)}</span>`; }
+}
+const drop = $('drop');
+$('btnPick').onclick = () => $('fileIn').click();
+$('fileIn').onchange = async () => { for (const f of $('fileIn').files) await addFile(f); $('fileIn').value = ''; drawFiles(); };
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = async e => { e.preventDefault(); drop.classList.remove('over'); for (const f of e.dataTransfer.files) await addFile(f); drawFiles(); };
+
+/* ===== 법령 실시간 조회 (국가법령정보 공동활용 OC) ===== */
+async function drf(path, params) {
+  const oc = cfg().oc; if (!oc) throw new Error('OC 미입력');
+  const r = await fetch('https://www.law.go.kr/DRF/' + path + '?OC=' + encodeURIComponent(oc) + '&type=JSON&' + new URLSearchParams(params));
+  if (!r.ok) throw new Error('응답 오류 ' + r.status); const t = await r.text();
+  try { return JSON.parse(t); } catch { throw new Error('OC 인증 실패 — OC 값과 공동활용 신청 상태를 확인하십시오'); }
+}
+const flatText = v => { const out = []; (function walk(x) { if (x == null) return; if (typeof x === 'string') { const s = x.trim(); if (s) out.push(s); return; } if (Array.isArray(x)) { x.forEach(walk); return; } if (typeof x === 'object') for (const [k, val] of Object.entries(x)) if (/내용|제목/.test(k) || typeof val === 'object') walk(val); })(v); return [...new Set(out)].join('\n'); };
+const joCode = jo => { const m = String(jo || '').match(/제?(\d+)조(?:의(\d+))?/); return m ? String(m[1]).padStart(4, '0') + String(m[2] || 0).padStart(2, '0') : ''; };
+const metaCache = {};
+async function lawMeta(L) {
+  const key = (L.admrul ? 'A:' : 'L:') + (L.admrul || L.law); if (metaCache[key]) return metaCache[key];
+  if (L.admrul) { const j = await drf('lawSearch.do', { target: 'admrul', query: L.admrul, display: '20' }); const m = [].concat(j?.AdmRulSearch?.admrul || []).find(x => x['행정규칙명'] === L.admrul) || null; return metaCache[key] = m && { id: m['행정규칙일련번호'], ef: String(m['시행일자'] || m['발령일자'] || ''), adm: 1 }; }
+  const j = await drf('lawSearch.do', { target: 'law', query: L.law, display: '20' }); const m = [].concat(j?.LawSearch?.law || []).find(x => x['법령명한글'] === L.law) || null;
+  return metaCache[key] = m && { id: m['법령일련번호'], ef: String(m['시행일자'] || '') };
+}
+async function fetchLaw(k) {
+  const L = LAWS[k], m = await lawMeta(L); if (!m) throw new Error('찾지 못함'); let text = '';
+  try {
+    if (m.adm) { const j = await drf('lawService.do', { target: 'admrul', ID: m.id }); const arr = [].concat(j?.AdmRulService?.['조문내용'] || []); text = L.jo ? (arr.find(x => String(x).replace(/\s/g, '').startsWith(L.jo.replace(/\s/g, ''))) || '') : ''; if (L.jo && !text) text = String(arr.join('\n')).slice(0, 4000); }
+    else if (L.annex) { const j = await drf('lawService.do', { target: 'law', MST: m.id }); const u = [].concat(j?.['법령']?.['별표']?.['별표단위'] || []).find(x => Number(x['별표번호']) === L.annex && !Number(x['별표가지번호'] || 0)); text = u ? flatText(u['별표내용'] || u) : ''; }
+    else { const j = await drf('lawService.do', { target: 'law', MST: m.id, JO: joCode(L.jo) }); text = flatText([].concat(j?.['법령']?.['조문']?.['조문단위'] || []).filter(x => x['조문여부'] !== '전문')); }
+  } catch { }
+  return { ef: m.ef, text, at: new Date().toLocaleString('ko-KR') };
+}
+const lawUrl = L => L.admrul ? 'https://www.law.go.kr/행정규칙/' + encodeURIComponent(L.admrul) : 'https://www.law.go.kr/법령/' + encodeURIComponent(L.law) + (L.jo ? '/' + encodeURIComponent(L.jo) : '');
+function drawLaws() {
+  $('lawChecked').textContent = LAW_CHECKED; $('lawChecked2').textContent = LAW_CHECKED;
+  $('lawTable').innerHTML = `<table class="tb"><tr><th>조문</th><th>내장본 시행일</th><th>현행 시행일(조회)</th><th>상태</th><th></th></tr>${Object.entries(LAWS).map(([k, L]) => { const v = S.lawLive[k];
+    const stt = !v ? '<span class="bd n">조회 전</span>' : v.err ? `<span class="bd a">조회 실패: ${esc(v.err)}</span>` : lawChanged(k) ? '<span class="bd r">시행일 다름 — 원문 확인</span>' : (S.lawAck[k] === v.ef && v.ef !== L.ef) ? '<span class="bd g">변경 확인함</span>' : '<span class="bd g">변동 없음</span>';
+    return `<tr><td>${esc(L.t)}</td><td>${esc(L.ef)}</td><td>${esc(v?.ef || '—')}${v?.at ? `<div class="muted">${esc(v.at)}</div>` : ''}</td><td>${stt}</td><td class="row"><button class="sm" data-lv="${k}">원문</button><a class="btn sm" target="_blank" rel="noopener" href="${lawUrl(L)}">법령정보센터</a>${lawChanged(k) ? `<button class="sm pri" data-ack="${k}">확인함</button>` : ''}</td></tr>`; }).join('')}</table>`;
+  $('lawTable').querySelectorAll('[data-lv]').forEach(b => b.onclick = async () => { const k = b.dataset.lv, L = LAWS[k], v = $('lawView'); v.hidden = false;
+    v.innerHTML = `<h3 style="margin-top:0">${esc(L.t)}</h3><p class="muted">내장본 요약(${LAW_CHECKED} 확인)</p><div class="pre">${esc(L.sum)}</div><p class="muted" id="lvLive">${cfg().oc ? '국가법령정보센터에서 가져오는 중…' : 'OC를 넣으면 현행 원문을 가져옵니다.'}</p>`;
+    v.scrollIntoView({ block: 'nearest' });
+    if (cfg().oc) { try { const x = await fetchLaw(k); S.lawLive[k] = x; save(); $('lvLive').outerHTML = `<p class="muted">현행 원문 (시행 ${esc(x.ef)}, ${esc(x.at)} 조회)</p><div class="pre">${esc(x.text || '본문을 가져오지 못했습니다. 법령정보센터 단추로 확인하십시오.')}</div>`; drawAll(); } catch (e) { $('lvLive').textContent = '조회 실패: ' + e.message; } } });
+  $('lawTable').querySelectorAll('[data-ack]').forEach(b => b.onclick = async () => { const k = b.dataset.ack;
+    if (await modal(`<p><b>${esc(LAWS[k].t)}</b>의 시행일이 내장본(${esc(LAWS[k].ef)})과 다릅니다(현행 ${esc(S.lawLive[k].ef)}). 원문을 읽고 이 앱의 주기·기한 계산에 영향이 없음을 확인하셨나요?</p><p class="muted">영향이 있으면 해당 항목의 「주기 직접 지정」으로 바꾸시고 래온에 알려 주세요.</p>`, [['아직'], ['확인함', 1, 'pri']])) { S.lawAck[k] = S.lawLive[k].ef; save(); drawAll(); } });
+}
+$('btnLawAll').onclick = async () => {
+  if (!cfg().oc) { $('lawStat').textContent = 'OC가 없습니다. 「설정·백업」에 넣어 주세요. 지금은 내장본을 씁니다.'; return; }
+  const ks = Object.keys(LAWS); let n = 0;
+  for (const k of ks) { $('lawStat').textContent = `조회 중 ${++n}/${ks.length}`; try { S.lawLive[k] = await fetchLaw(k); } catch (e) { S.lawLive[k] = { err: e.message, at: new Date().toLocaleString('ko-KR') }; } }
+  save(); $('lawStat').textContent = '조회를 마쳤습니다.'; drawAll();
+};
+
+/* ===== 설정 ===== */
+function drawCfg() {
+  const fy = $('c_fy'); if (fy.options.length < 3) for (let m = 1; m <= 12; m++) fy.add(new Option(m + '월', m));
+  $('c_name').value = S.apt.name || cfg().kaptName || ''; $('c_appr').value = S.apt.appr; $('c_fy').value = S.apt.fy; $('c_hh').value = S.apt.hh;
+  ['ct', 'aw', 'prep', 'agree', 'wk', 'dw', 'lead'].forEach(k => $('r_' + k).value = S.rule[k] ?? '');
+  $('c_oc').value = cfg().oc || ''; $('c_key').value = cfg().key || '';
+}
+[['c_name', 'name'], ['c_appr', 'appr'], ['c_fy', 'fy'], ['c_hh', 'hh']].forEach(([id, k]) => $(id).onchange = () => { S.apt[k] = $(id).value.trim(); save(); drawAll(); });
+['ct', 'aw', 'prep', 'agree', 'wk', 'dw', 'lead'].forEach(k => $('r_' + k).onchange = () => { const v = $('r_' + k).value; S.rule[k] = /^(wk|dw)$/.test(k) ? v : v.replace(/\D/g, ''); save(); drawAll(); });
+$('c_oc').onchange = () => setCfg({ oc: $('c_oc').value.trim() });
+$('c_key').onchange = () => { setCfg({ key: $('c_key').value.trim() }); loadHol(); };
+async function loadHol() {
+  const key = cfg().key; if (!key) return; const y0 = new Date().getFullYear(); const got = {};
+  try { for (const y of [y0, y0 + 1, y0 + 2]) { const j = await (await fetch(`https://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService/getRestDeInfo?serviceKey=${encodeURIComponent(key)}&solYear=${y}&_type=json&numOfRows=100`)).json();
+      if (j?.response?.header?.resultCode !== '00') throw 0; [].concat(j?.response?.body?.items?.item || []).filter(x => x.isHoliday === 'Y').forEach(x => { const s = String(x.locdate); got[`${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`] = x.dateName; }); }
+    HOL = { ...HOL_BASE, ...got }; drawAll(); } catch { }
+}
+$('btnBak').onclick = () => download(`래온_일정알리미_백업_${today()}.json`, new Blob([JSON.stringify({ raeonSched: 1, at: new Date().toISOString(), state: S }, null, 1)], { type: 'application/json' }));
+$('btnBakAll').onclick = async () => {
+  const fs = await FILES.all(); const enc = b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); });
+  const files = []; for (const f of fs) { const { blob, ...m } = f; files.push({ ...m, data: await enc(blob) }); }
+  download(`래온_일정알리미_전체백업_${today()}.json`, new Blob([JSON.stringify({ raeonSched: 1, at: new Date().toISOString(), state: S, files })], { type: 'application/json' }));
+};
+$('bakIn').onchange = async () => {
+  const f = $('bakIn').files[0]; $('bakIn').value = ''; if (!f) return; let j; try { j = JSON.parse(await f.text()); } catch { return toast('백업 파일이 아닙니다'); }
+  if (!j.raeonSched) return toast('래온 일정 알리미 백업 파일이 아닙니다');
+  if (j.preview) return importSeed(j);
+  if (!await modal(`<p>${esc(j.at || '')} 백업을 불러오면 지금 입력한 내용이 <b>바뀝니다</b>. 계속할까요?</p>`, [['취소'], ['불러오기', 1, 'pri']])) return;
+  S = Object.assign(blank(), j.state); save();
+  for (const x of j.files || []) { const b = await (await fetch(x.data)).blob(); const { data, ...m } = x; await FILES.put({ ...m, blob: b }); }
+  drawAll(); toast('불러왔습니다');
+};
+/* 단지 초기자료(분석 결과) 불러오기 — 항목마다 고른 것만 넣는다 */
+async function importSeed(j) {
+  const rows = j.preview; const html = `<h3>${esc(j.title || '초기자료')}</h3><p class="muted">${esc(j.note || '')}</p><p><b>넣을 것만 체크</b>하세요. 체크하지 않은 것은 넣지 않습니다. 기존에 입력한 값이 있으면 덮어씁니다.</p>
+   <div style="max-height:50vh;overflow:auto">${rows.map((r, i) => `<label style="display:block;margin:4px 0"><input type="checkbox" data-i="${i}" ${r.check ? 'checked' : ''}> <b>${esc(r.label)}</b> <span class="muted">— ${esc(r.src || '')}</span>${r.warn ? ` <span class="bd a">${esc(r.warn)}</span>` : ''}</label>`).join('')}</div>`;
+  $('dlgBody').innerHTML = html; let ok = false;
+  await new Promise(res => { $('dlgBtns').innerHTML = ''; [['취소', 0], ['체크한 것 넣기', 1, 'pri']].forEach(([t, v, c]) => { const b = document.createElement('button'); b.textContent = t; if (c) b.className = c; b.onclick = () => { ok = !!v; if (ok) ok = [...$('dlgBody').querySelectorAll('input[data-i]')].filter(x => x.checked).map(x => +x.dataset.i); $('dlg').close(); res(); }; $('dlgBtns').appendChild(b); }); $('dlg').showModal(); });
+  if (!ok) return; let n = 0;
+  for (const i of ok) { const r = rows[i];
+    if (r.apt) Object.assign(S.apt, r.apt);
+    if (r.rule) Object.assign(S.rule, r.rule);
+    if (r.custom && !S.custom.some(x => x.id === r.custom.id)) S.custom.push({ ...r.custom, custom: 1, laws: [], r: { k: 'none' } });
+    if (r.item) { const s = st(r.item); if ('ap' in r) s.ap = r.ap; if (r.targets) s.targets = r.targets.map(t => ({ tid: t.tid || uid(), name: t.name || '', base: t.base || '', hist: (t.hist || []).map(h => ({ ...h, files: [] })) })); if (r.hist) s.targets[0].hist.push(...r.hist.map(h => ({ ...h, files: [] }))); if (r.ov) s.ov = r.ov; if (r.note) s.note = r.note; }
+    if (r.ctr) { const old = S.ctrs.findIndex(c => c.seed && c.seed === r.ctr.seed); if (old >= 0) S.ctrs[old] = { ...S.ctrs[old], ...r.ctr }; else S.ctrs.push({ id: uid(), ...r.ctr }); }
+    n++; }
+  save(); drawAll(); toast(n + '건을 넣었습니다');
+}
+$('btnReset').onclick = async () => { if (await modal('<p><b>모든 입력과 올린 파일</b>을 지웁니다. 먼저 백업하셨나요?</p>', [['취소'], ['전체 초기화', 1, 'warn']])) { localStorage.removeItem(KEY); indexedDB.deleteDatabase('raeon_sched_files'); location.reload(); } };
+
+/* ===== 달력 파일 · 알림 · 인쇄 ===== */
+$('btnIcs').onclick = () => {
+  const ev = allEvents().filter(e => e.dd >= -30), z = s => s.replace(/-/g, '');
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//raeon//sched//KO', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:래온 법정점검·계약 일정'];
+  ev.forEach(e => { L.push('BEGIN:VEVENT', `UID:raeon-${e.kind}-${e.id}-${e.tid || ''}-${z(e.due)}@raeon`, `DTSTAMP:${z(today())}T000000Z`, `DTSTART;VALUE=DATE:${z(e.due)}`, `DTEND;VALUE=DATE:${z(addD(e.due, 1))}`,
+    `SUMMARY:[기한] ${e.title.replace(/[,;]/g, ' ')}`, `DESCRIPTION:${(e.sub + ' / ' + (e.why || '') + ' / ' + e.laws.map(k => LAWS[k]?.t).filter(Boolean).join(' · ')).replace(/[,;\n]/g, ' ')}`,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:기한 알림', `TRIGGER:-P${e.lead}D`, 'END:VALARM', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:기한 7일 전', 'TRIGGER:-P7D', 'END:VALARM', 'END:VEVENT'); });
+  L.push('END:VCALENDAR'); download(`래온_법정점검_계약일정_${today()}.ics`, new Blob([L.join('\r\n')], { type: 'text/calendar' }));
+};
+$('btnNotif').onclick = async () => { if (!('Notification' in window)) return toast('이 브라우저는 알림을 지원하지 않습니다'); const p = await Notification.requestPermission(); toast(p === 'granted' ? 'PC 알림을 켰습니다. 앱을 열 때마다 하루 한 번 알려 드립니다.' : '알림이 허용되지 않았습니다'); if (p === 'granted') { S.notified = ''; notifyOnce(); } };
+$('btnPrint').onclick = () => print();
+function notifyOnce() {
+  if (!('Notification' in window) || Notification.permission !== 'granted' || S.notified === today()) return;
+  const ev = allEvents(), over = ev.filter(e => e.dd < 0).length, soon = ev.filter(e => e.dd >= 0 && e.dd <= 7);
+  if (!over && !soon.length) return;
+  new Notification('래온 일정 알리미', { body: `${over ? `기한 지난 일정 ${over}건. ` : ''}${soon.length ? `7일 안: ${soon.slice(0, 3).map(e => e.title).join(', ')}${soon.length > 3 ? ' 외' : ''}` : ''}`, icon: 'icon-192.png' });
+  S.notified = today(); save();
+}
+
+/* ===== 탭 ===== */
+function tab(t) { document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); document.querySelectorAll('section.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + t)); drawAll(); scrollTo(0, 0); }
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => tab(b.dataset.t));
+$('fltAp').onchange = drawItems; $('fltQ').oninput = drawItems;
+function drawAll() { const on = document.querySelector('section.pane.on')?.id; drawDash(); if (on === 'p-items') drawItems(); if (on === 'p-ctr') drawCtr(); if (on === 'p-files') drawFiles(); if (on === 'p-laws') drawLaws(); if (on === 'p-cfg') drawCfg(); }
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+refreshFileMeta().then(() => { drawAll(); notifyOnce(); }); loadHol();
+</script></body></html>
