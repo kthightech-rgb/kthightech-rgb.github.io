@@ -1,13 +1,13 @@
 {
-  "name": "점검·계약 알리미",
-  "short_name": "점검·계약 알리미",
-  "description": "공동주택 법정 점검·신고 일정과 정기 계약 만료·입찰공고 시기 알림 (래온)",
+  "name": "점검일·계약일 알리미",
+  "short_name": "점검일·계약일",
+  "description": "공동주택 법적 점검·신고 기한과 정기 계약 만료일 알림 (래온)",
   "id": "/raeon-schedule/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#0e1b33",
+  "theme_color": "#1e4fa3",
   "lang": "ko",
   "icons": [
     {
