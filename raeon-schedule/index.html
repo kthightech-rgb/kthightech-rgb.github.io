@@ -5,36 +5,29 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>점검·계약 알리미 (래온)</title>
 <meta name="description" content="공동주택 법정 점검·신고 일정과 정기 계약 만료·입찰공고 시기를 알려 주는 래온 앱">
-<meta name="theme-color" content="#0e1b33">
+<meta name="theme-color" content="#1e4fa3">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<link rel="preconnect" href="https://cdn.jsdelivr.net">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{--bg:#f4f6fa;--card:#fff;--ink:#101828;--sub:#5b6577;--line:#e4e8ef;--blue:#2457d6;--blue2:#eaf0ff;--nav:#0e1b33;--nav2:#1a2a4a;--red:#d1343b;--red2:#fdeeee;--amb:#a15c00;--amb2:#fff4dd;--grn:#13804a;--grn2:#e5f6ec;--gry2:#f1f3f7;--sh:0 1px 2px rgba(16,24,40,.05),0 2px 8px rgba(16,24,40,.04)}
+:root{--bg:#f4f7fc;--card:#fff;--ink:#10213f;--sub:#4a5b78;--line:#d5deec;--blue:#1e4fa3;--blue2:#e3ecf8;--nav:#0e1b33;--nav2:#1a2a4a;--red:#d1343b;--red2:#fdeeee;--amb:#a15c00;--amb2:#fff4dd;--grn:#13804a;--grn2:#e5f6ec;--gry2:#f1f3f7;--sh:0 1px 2px rgba(16,24,40,.05),0 2px 8px rgba(16,24,40,.04)}
 @media (prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#121c2e;--ink:#eef2f8;--sub:#a5b0c4;--line:#24324b;--blue:#6d9bff;--blue2:#1a2a4c;--nav:#070d18;--nav2:#16233d;--red:#ff8585;--red2:#3a1a1e;--amb:#ffc35a;--amb2:#382b10;--grn:#6fd49a;--grn2:#11301f;--gry2:#18233a;--sh:none}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:17px/1.65 "Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--ink);font:16.5px/1.65 "Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--blue)}
-.shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
-aside.side{background:var(--nav);color:#dfe6f3;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
-aside.side .brand{padding:0 10px 4px;font-size:21px;font-weight:800;color:#fff;letter-spacing:-.02em}
-aside.side .apt{padding:0 10px 16px;font-size:14px;color:#9fb0cf;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:10px}
-aside.side .apt:empty{display:none}
-nav.tabs{display:flex;flex-direction:column;gap:2px}
-nav.tabs button{display:flex;align-items:center;gap:10px;border:0;background:none;padding:11px 12px;border-radius:10px;font:600 16px inherit;font-family:inherit;color:#c3cde0;cursor:pointer;text-align:left}
-nav.tabs button .n{width:22px;height:22px;border-radius:7px;background:rgba(255,255,255,.08);font-size:12px;display:inline-flex;align-items:center;justify-content:center;color:#9fb0cf;flex:none}
-nav.tabs button:hover{background:var(--nav2);color:#fff}
-nav.tabs button.on{background:#fff;color:var(--nav)}nav.tabs button.on .n{background:var(--blue);color:#fff}
+header.top{background:var(--blue);color:#fff;padding:18px 0 14px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(14px,3vw,32px)}
+header.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header.top h1{margin:0;font-size:23px}header.top small{opacity:.85;font-size:15px;margin-left:10px}
+header.top a.home{color:var(--blue);background:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:7px 18px;font-size:15px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0 4px}
+nav.tabs button{flex:1 1 150px;white-space:nowrap;font-size:15.5px!important;display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:11px 12px;font-weight:700;font-size:16px;color:var(--sub);cursor:pointer;text-align:left}
+nav.tabs button .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--blue2);color:var(--blue);font-size:14px;flex:none}
+nav.tabs button.on{border-color:var(--blue);color:var(--blue)}nav.tabs button.on .n{background:var(--blue);color:#fff}
 nav.tabs .cnt[hidden]{display:none}
 nav.tabs .cnt{margin-left:auto;min-width:22px;padding:0 7px;border-radius:11px;background:var(--red);color:#fff;font-size:12px;line-height:22px;text-align:center}
-aside.side a.home{margin-top:auto;color:#9fb0cf;text-decoration:none;font-size:14px;padding:10px 12px;border-radius:10px}
-aside.side a.home:hover{background:var(--nav2);color:#fff}
-main{padding:34px clamp(16px,4vw,48px) 80px;max-width:1180px;width:100%}
-@media (max-width:900px){.shell{display:block}aside.side{position:sticky;height:auto;padding:12px 12px 8px;z-index:5;gap:0}
- aside.side .brand{font-size:18px;padding:0 4px}aside.side .apt{padding:0 4px 8px;margin-bottom:6px;font-size:13px}
- nav.tabs{flex-direction:row;overflow-x:auto;gap:4px}nav.tabs button{flex:none;white-space:nowrap;padding:8px 12px;font-size:15px}nav.tabs button .n{display:none}aside.side a.home{display:none}main{padding:20px 14px 60px}}
+main{padding:18px 0 80px}
+@media (max-width:700px){nav.tabs button{flex:1 1 30%;font-size:14px;padding:8px}nav.tabs button .n{display:none}header.top h1{font-size:20px}}
 section.pane{display:none}section.pane.on{display:block}
 h2{font-size:26px;font-weight:800;margin:0 0 6px;letter-spacing:-.025em}h3{font-size:19px;font-weight:700;margin:0 0 10px;letter-spacing:-.015em}
 .lead{color:var(--sub);margin:0 0 22px;font-size:16px}
@@ -96,7 +89,7 @@ details summary{cursor:pointer;color:var(--blue);font-size:15px;margin-top:8px}
 .drop.over{border-color:var(--blue);background:var(--blue2)}
 .cand{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .cand button{font-size:14px}
-.big{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:20px 22px;border-radius:16px;background:linear-gradient(135deg,#2457d6,#3b7bf0);color:#fff;margin-bottom:16px}
+.big{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:18px 22px;border-radius:14px;background:var(--blue);color:#fff;margin-bottom:16px}
 .big b{font-size:19px}.big p{margin:2px 0 0;opacity:.9;font-size:15px}.big button{background:#fff;color:var(--blue);border:0}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#101828;color:#fff;padding:12px 20px;border-radius:12px;z-index:50;max-width:90vw;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 dialog{border:0;border-radius:18px;padding:24px 26px;max-width:min(720px,94vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}
@@ -110,24 +103,20 @@ dialog::backdrop{background:rgba(10,20,40,.45)}
 .aptList{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:8px}.aptRow{padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer}.aptRow:hover{background:var(--blue2)}
 .found td{font-size:15px}.found .path{color:var(--sub);font-size:13px;word-break:break-all}
 .sub-ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
-@media print{aside.side,button{display:none!important}.shell{display:block}section.pane{display:block!important}}
+@media print{header.top,nav.tabs,button{display:none!important}section.pane{display:block!important}}
 </style>
 </head>
 <body>
-<div class="shell">
-<aside class="side">
-  <div class="brand">점검·계약 알리미</div>
-  <div class="apt" id="aptName"></div>
-  <nav class="tabs" id="tabs">
-    <button data-t="cfg"><span class="n">1</span>나의 아파트 설정<span class="cnt" id="cntCfg" hidden></span></button>
-    <button data-t="dash"><span class="n">2</span>한눈에</button>
-    <button data-t="items"><span class="n">3</span>점검·신고<span class="cnt" id="cntItems" hidden></span></button>
-    <button data-t="ctr"><span class="n">4</span>계약·입찰</button>
-    <button data-t="files"><span class="n">5</span>자료함</button>
-    <button data-t="laws"><span class="n">6</span>법령 확인<span class="cnt" id="cntLaws" hidden></span></button>
-  </nav>
-  <a class="home" href="/" title="래온 허브로">← 래온 허브</a>
-</aside>
+<header class="top"><div class="wrap"><div><h1>점검·계약 알리미<small id="aptName"></small></h1></div><a class="home" href="/" title="래온 허브로">← 래온</a></div></header>
+<div class="wrap">
+<nav class="tabs" id="tabs">
+  <button data-t="dash"><span class="n">1</span>한눈에</button>
+  <button data-t="cfg"><span class="n">2</span>나의 아파트 설정<span class="cnt" id="cntCfg" hidden></span></button>
+  <button data-t="items"><span class="n">3</span>점검·신고<span class="cnt" id="cntItems" hidden></span></button>
+  <button data-t="ctr"><span class="n">4</span>계약·입찰</button>
+  <button data-t="laws"><span class="n">5</span>법령 확인<span class="cnt" id="cntLaws" hidden></span></button>
+  <button data-t="files"><span class="n">6</span>자료함</button>
+</nav>
 <main>
 
 <!-- 나의 아파트 설정 -->
@@ -214,7 +203,7 @@ dialog::backdrop{background:rgba(10,20,40,.45)}
 <!-- 점검·신고 -->
 <section class="pane" id="p-items">
   <h2>점검·신고</h2>
-  <p class="lead">시설 질문에 답한 대로 우리 단지에 해당하는 것만 보입니다. 줄을 누르면 근거와 기록이 펼쳐집니다.</p>
+  <p class="lead">① 연결한 폴더에서 찾은 실시일을 확인해 적용하고 ② 못 찾은 것만 직접 넣으면 끝입니다. 아래 목록은 법령상 반드시 해야 하는 점검·신고만 기한을 계산합니다. 매월 하는 자체점검 등은 맨 아래 「참고」로만 보여 드립니다.</p>
   <div id="itemsTop"></div>
   <div class="sub-ctl">
     <label class="f">보기<select id="fltAp"><option value="on">우리 단지 해당</option><option value="">전체</option><option value="ask">아직 모름</option><option value="off">해당 없음</option><option value="ver">해석 확인 필요</option></select></label>
@@ -228,7 +217,10 @@ dialog::backdrop{background:rgba(10,20,40,.45)}
 <section class="pane" id="p-ctr">
   <h2>계약·입찰</h2>
   <p class="lead">계약 만료일에서 거꾸로 계산해 입대의 의결·입찰공고·마감·계약 체결 날짜를 알려 드립니다(주택관리업자 및 사업자 선정지침의 공고기간 기준).</p>
-  <div class="row" style="margin-bottom:14px"><button class="pri" id="btnCtrDir">계약서 폴더에서 찾기</button><button id="btnAddCtr">＋ 직접 추가</button></div>
+  <div class="card"><h3>정기 계약 찾기</h3>
+    <p class="muted" style="margin-top:0">계약서만 모아 둔 폴더를 고르면 <b>하위 폴더까지</b> 훑습니다. 하위 폴더 하나(예: 경비용역, 승강기 유지보수)를 계약 하나로 묶고, 그 안의 계약서 본문에서 계약기간·업체를 찾습니다. 입찰·공고·견적 서류는 뺍니다.</p>
+    <div class="row"><button class="pri" id="btnCtrDir">계약서 폴더 고르기</button><button id="btnCtrRe" hidden>다시 훑기</button><button id="btnAddCtr">＋ 직접 추가</button>
+    <label class="row muted" style="gap:6px"><input type="checkbox" id="ctrOcr" checked> 스캔본 계약서도 글자 인식 (앞 2쪽, 계약서당 20초 안팎)</label></div></div>
   <div id="ctrFound"></div>
   <div id="ctrRule"></div>
   <div id="ctrList"></div>
@@ -237,7 +229,15 @@ dialog::backdrop{background:rgba(10,20,40,.45)}
 <!-- 자료함 -->
 <section class="pane" id="p-files">
   <h2>자료함</h2>
-  <p class="lead">폴더를 연결하기 어려울 때(휴대폰 등) 파일을 직접 올리는 곳입니다. 파일은 이 기기의 브라우저 안에만 저장됩니다.</p>
+  <div class="card">
+    <h3>자료함은 이런 곳입니다</h3>
+    <ul style="margin:0;padding-left:20px">
+      <li><b>증빙 보관</b> — 점검 결과서·검사필증·교육 이수증·계약서를 점검 항목이나 계약에 붙여 두면, 그 일정 옆에서 바로 열어 볼 수 있습니다.</li>
+      <li><b>폴더 연결이 안 될 때</b> — 휴대폰·태블릿이나 폴더 연결을 지원하지 않는 브라우저에서는 여기에 파일을 올려 같은 일을 합니다.</li>
+      <li><b>날짜 자동 찾기</b> — 파일을 올리면 이름으로 어떤 점검인지 알아보고, 「날짜 찾기」로 본문에서 실시일·계약기간 후보를 찾아 드립니다. 반영은 직접 고르셔야 합니다.</li>
+    </ul>
+    <p class="muted" style="margin:10px 0 0">파일은 <b>이 기기의 브라우저 안에만</b> 저장되고 어디로도 보내지 않습니다. 브라우저 기록을 지우면 함께 지워지니, 원본은 PC 폴더에 두시고 여기에는 사본을 두세요. 다른 PC로 옮길 때는 「나의 아파트 설정」 맨 아래 「자료함 파일까지 내보내기」를 쓰세요.</p>
+  </div>
   <div class="drop" id="drop">여기에 파일을 끌어 놓거나 <button id="btnPick">파일 고르기</button><input type="file" id="fileIn" multiple hidden>
     <div class="muted" style="margin-top:8px">올린 뒤 「날짜 찾기」를 누르면 실시일·계약기간 후보를 보여 드립니다.</div></div>
   <div id="fileList" style="margin-top:16px"></div>
@@ -461,10 +461,12 @@ function dueOf(it, t) {
 }
 function lawChanged(k) { const L = S.lawLive[k]; return L && L.ef && L.ef !== LAWS[k]?.ef && S.lawAck[k] !== L.ef; }
 // 모든 일정(점검 + 계약)을 한 줄 목록으로
+const AWARE = new Set(['L_SELF', 'W_CHK', 'K_PLAY', 'A_FEE']); // 매월 하는 일 — 알림 대상에서 빼고 인지만
+const isAware = it => AWARE.has(it.id);
 function allEvents() {
   const ev = [], t0 = today();
   allItems().forEach(it => {
-    const s = st(it.id); if (s.ap !== 1) return;
+    const s = st(it.id); if (s.ap !== 1 || isAware(it)) return;
     s.targets.forEach(t => { const d = dueOf(it, t); if (!d.due) return;
       ev.push({ kind: 'item', id: it.id, tid: t.tid, due: d.due, win: d.win, title: it.n + (t.name ? ` — ${t.name}` : ''), sub: it.g, why: d.why, lead: leadOf(it.id), laws: it.laws || [] }); });
   });
@@ -531,8 +533,8 @@ function ctrPlan(c) {
 function drawDash() {
   const ev = allEvents(), over = ev.filter(e => e.dd < 0), soon = ev.filter(e => e.dd >= 0 && e.dd <= e.lead);
   const askN = allItems().filter(it => st(it.id).ap === null).length;
-  const vfN = allItems().filter(it => st(it.id).ap === 1 && it.vf && !st(it.id).vf).length;
-  const missN = allItems().filter(it => st(it.id).ap === 1 && st(it.id).targets.some(t => dueOf(it, t).miss && !dueOf(it, t).done)).length;
+  const vfN = allItems().filter(it => st(it.id).ap === 1 && !isAware(it) && it.vf && !st(it.id).vf).length;
+  const missN = allItems().filter(it => st(it.id).ap === 1 && !isAware(it) && st(it.id).targets.some(t => dueOf(it, t).miss && !dueOf(it, t).done)).length;
   const lawN = Object.keys(LAWS).filter(lawChanged).length;
   $('kpis').innerHTML = [
     ['r', over.length, '기한 지남', 'dash'], ['a', soon.length, '알림 기간 안', 'dash'], ['b', askN, '해당 여부 모름', 'items:ask'],
@@ -558,18 +560,34 @@ const lawLine = keys => keys.map(k => LAWS[k] ? `<b>${esc(LAWS[k].t)}</b>${lawCh
 function drawItems() {
   const f = $('fltAp').value, q = $('fltQ').value.trim();
   const facN = FAC.filter(x => S.fac[x.id] == null).length;
-  $('itemsTop').innerHTML = facN ? `<div class="big"><div style="flex:1"><b>시설 질문 ${facN}개에 답하지 않았습니다</b><p>답하면 해당하는 점검만 남습니다. 지금은 답하지 않은 시설의 점검이 「아직 모름」으로 있습니다.</p></div><button class="lg" data-gotab="cfg">시설 질문 답하기</button></div>` : '';
+  const need = allItems().filter(it => st(it.id).ap === 1 && !isAware(it) && !['after', 'none'].includes(it.r?.k) && st(it.id).targets.some(t => !t.hist.length && !t.base && dueOf(it, t).miss));
+  $('itemsTop').innerHTML = (facN ? `<div class="big"><div style="flex:1"><b>시설 질문 ${facN}개에 답하지 않았습니다</b><p>답하면 우리 단지에 해당하는 점검만 남습니다.</p></div><button class="lg" data-gotab="cfg">시설 질문 답하기</button></div>` : '')
+    + `<div class="card"><h3><span class="step">1</span>폴더에서 찾은 실시일 적용</h3>
+      <div class="row"><button class="pri" id="itScan">${S.dir ? '연결한 폴더 다시 훑기' : '자료 폴더 연결'}</button>${S.dir ? `<span class="muted">연결한 폴더: <b>${esc(S.dir.name)}</b> · 마지막으로 훑은 때 ${esc(S.dir.at)}</span>` : '<span class="muted">점검 결과서·교육 이수증이 든 상위 폴더를 고르면 하위 폴더까지 훑어 실시일을 찾아 드립니다.</span>'}</div>
+      <div id="itemsFound" style="margin-top:10px"></div></div>`
+    + (need.length ? `<div class="card"><h3><span class="step">2</span>폴더에서 못 찾은 것 — 최근 실시일을 넣어 주세요 <span class="bd a">${need.length}건</span></h3>
+      <p class="muted" style="margin-top:0">법령상 반드시 해야 하는 점검인데 실시 기록이 없어 다음 기한을 계산하지 못한 항목입니다. 모르는 것은 비워 두고, 아는 것만 넣으셔도 됩니다.</p>
+      <div class="tbw"><table class="tb">${need.map(it => st(it.id).targets.filter(t => !t.hist.length && !t.base).map(t => `<tr><td><b>${esc(it.n)}</b>${t.name ? ' — ' + esc(t.name) : ''}<div class="law">${lawLine(it.laws || [])}</div></td>
+        <td style="white-space:nowrap"><input type="date" data-qd="${it.id}|${t.tid}"> <button class="sm pri" data-qs="${it.id}|${t.tid}">넣기</button></td></tr>`).join('')).join('')}</table></div></div>` : '');
   let html = '';
   GROUPS.forEach(g => {
-    const list = allItems().filter(it => (it.g || '직접 추가') === g).filter(it => { const s = st(it.id);
+    const list = allItems().filter(it => (it.g || '직접 추가') === g && !isAware(it)).filter(it => { const s = st(it.id);
       if (f === 'ask' && s.ap !== null) return false; if (f === 'on' && s.ap !== 1) return false; if (f === 'off' && s.ap !== 0) return false;
       if (f === 'ver' && !(it.vf && !s.vf)) return false; if (q && !(it.n + it.g + (it.ask || '')).includes(q)) return false; return true; });
     if (!list.length) return;
     html += `<div class="grp">${esc(g)}</div><div class="list">` + list.map(itemCard).join('') + '</div>';
   });
-  const offN = allItems().filter(it => st(it.id).ap === 0).length, askN = allItems().filter(it => st(it.id).ap === null).length;
-  $('itemList').innerHTML = (html || '<p class="muted">조건에 맞는 항목이 없습니다.</p>') + (f === 'on' ? `<p class="muted" style="margin-top:16px">해당 없음 ${offN}개${askN ? ` · 아직 모름 ${askN}개` : ''}는 숨겼습니다. 「보기」에서 고르면 보입니다.</p>` : '');
+  const aw = allItems().filter(it => isAware(it) && st(it.id).ap !== 0);
+  const offN = allItems().filter(it => st(it.id).ap === 0).length, askN = allItems().filter(it => st(it.id).ap === null && !isAware(it)).length;
+  $('itemList').innerHTML = `<h3 style="margin-top:24px">법정 점검·신고 일정</h3>` + (html || '<p class="muted">조건에 맞는 항목이 없습니다.</p>') + (f === 'on' ? `<p class="muted" style="margin-top:12px">해당 없음 ${offN}개${askN ? ` · 아직 모름 ${askN}개` : ''}는 숨겼습니다. 「보기」에서 고르면 보입니다.</p>` : '')
+    + (aw.length ? `<details class="card" style="margin-top:20px"><summary style="margin:0;font-size:16px;font-weight:700">매월 하는 일 (참고) — ${aw.length}건, 알림·기한 계산은 하지 않습니다</summary>
+      <p class="muted">아래는 법정 의무이지만 매월 반복되어 기한을 따로 관리하지 않고 알고만 계시면 되는 일입니다. 기록은 업체 점검표·정보망·K-apt에 남기십시오.</p>
+      <table class="tb">${aw.map(it => `<tr><td><b>${esc(it.n)}</b>${st(it.id).ap === null ? ' <span class="bd n">시설 질문 답 전</span>' : ''}<div class="law">${lawLine(it.laws || [])}${it.who ? ' · ' + esc(it.who) : ''}</div></td></tr>`).join('')}</table></details>` : '');
   bindItems();
+  $('itScan').onclick = () => runScan(!S.dir || !DIRH);
+  drawFound();
+  $('itemsTop').querySelectorAll('[data-qs]').forEach(b => b.onclick = () => { const [id, tid] = b.dataset.qs.split('|'); const v = $('itemsTop').querySelector(`[data-qd="${b.dataset.qs}"]`).value; if (!v) return toast('날짜를 넣어 주세요');
+    st(id).targets.find(t => t.tid === tid).hist.push({ d: v, memo: '직접 입력', files: [] }); save(); drawAll(); toast('넣었습니다'); });
 }
 const OPEN = new Set();
 function itemNext(it) { const s = st(it.id); if (s.ap !== 1) return null; const ds = s.targets.map(t => ({ t, d: dueOf(it, t) })); const w = ds.filter(x => x.d.due).sort((a, b) => a.d.due < b.d.due ? -1 : 1)[0]; return w || ds[0]; }
@@ -657,6 +675,7 @@ $('btnAddItem').onclick = async () => {
 
 /* ===== 그리기: 계약 ===== */
 function drawCtr() {
+  if (typeof drawCtrDir === 'function') drawCtrDir();
   const R = S.rule;
   $('ctrRule').innerHTML = `<div class="note b">역산 기준: 체결 목표 만료 ${R.ct || '—'}일 전 · 마감→계약 ${R.aw || '—'}일 · 의결→공고 준비 ${R.prep || '—'}일 · 정기회의 ${R.wk ? (R.wk === '9' ? '마지막' : R.wk + '째') + ' 주 ' + ('일월화수목금토'[R.dw] || '') + '요일' : '미정'} — 「나의 아파트 설정」 4단계에서 바꿀 수 있습니다. 공고기간은 선정지침 제15조·제23조(마감일 전일부터 기산 10일 전)를 입찰공고 도우미와 같은 방식으로 계산합니다.</div>`;
   const list = [...S.ctrs].sort((a, b) => (a.end || '9') < (b.end || '9') ? -1 : 1);
@@ -720,6 +739,8 @@ let FILE_META = [];
 async function refreshFileMeta() { FILE_META = (await FILES.all()).map(({ blob, ...m }) => m); }
 const fileCountFor = (k, id, tid) => FILE_META.filter(f => (f.links || []).some(l => l.k === k && l.id === id && (!tid || !l.tid || l.tid === tid))).length;
 async function addFile(f, link) {
+  if (!link) { const iid = classify(f.name); if (iid && IT(iid) && st(iid).ap !== 0) link = { k: 'item', id: iid, tid: st(iid).targets[0].tid, auto: 1 };
+    else { const c = S.ctrs.find(c => c.name && f.name.replace(/\s/g, '').includes(c.name.replace(/\s/g, '').slice(0, 4))); if (c) link = { k: 'ctr', id: c.id, auto: 1 }; } }
   const id = uid(); await FILES.put({ id, name: f.name, type: f.type, size: f.size, added: today(), blob: f, links: link ? [link] : [] });
   await refreshFileMeta(); return id;
 }
@@ -728,9 +749,10 @@ const linkName = l => l.k === 'item' ? (IT(l.id)?.n || '(지운 항목)') + (l.t
 async function drawFiles() {
   await refreshFileMeta();
   const fs = [...FILE_META].sort((a, b) => a.added < b.added ? 1 : -1);
-  $('fileList').innerHTML = fs.length ? `<table class="tb"><tr><th>파일</th><th>올린 날</th><th>연결</th><th></th></tr>${fs.map(f => `<tr><td><a href="#" data-open="${f.id}">${esc(f.name)}</a> <span class="muted">${Math.ceil(f.size / 1024)}KB</span><div id="cand-${f.id}"></div></td><td>${esc(f.added)}</td>
-   <td>${(f.links || []).map(l => `<span class="bd n">${esc(linkName(l))}</span>`).join(' ') || '<span class="muted">없음</span>'}</td>
-   <td class="row"><button class="sm" data-link="${f.id}">연결</button><button class="sm" data-scan="${f.id}">날짜 후보 찾기</button><button class="sm warn" data-delf="${f.id}">삭제</button></td></tr>`).join('')}</table>` : '<p class="muted">올린 파일이 없습니다.</p>';
+  const unl = fs.filter(f => !(f.links || []).length).length;
+  $('fileList').innerHTML = (fs.length ? `<p class="muted">파일 ${fs.length}개 · 연결 안 된 파일 ${unl}개. <span class="bd a">자동 연결</span>은 파일 이름으로 짐작한 것이니 맞는지 확인하고, 틀리면 「연결」로 바꿔 주세요.</p>` : '') + (fs.length ? `<table class="tb"><tr><th>파일</th><th>올린 날</th><th>연결</th><th></th></tr>${fs.map(f => `<tr><td><a href="#" data-open="${f.id}">${esc(f.name)}</a> <span class="muted">${Math.ceil(f.size / 1024)}KB</span><div id="cand-${f.id}"></div></td><td>${esc(f.added)}</td>
+   <td>${(f.links || []).map(l => `<span class="bd ${l.auto ? 'a' : 'n'}">${l.auto ? '자동 연결: ' : ''}${esc(linkName(l))}</span>`).join(' ') || '<span class="muted">없음</span>'}</td>
+   <td class="row"><button class="sm" data-link="${f.id}">연결</button><button class="sm" data-scan="${f.id}">날짜 찾기</button><button class="sm warn" data-delf="${f.id}">삭제</button></td></tr>`).join('')}</table>` : '<p class="muted">올린 파일이 없습니다.</p>');
   const L = $('fileList');
   L.querySelectorAll('[data-open]').forEach(a => a.onclick = e => { e.preventDefault(); openFile(a.dataset.open); });
   L.querySelectorAll('[data-delf]').forEach(b => b.onclick = async () => { if (await modal('<p>이 파일을 지울까요? (이력에 연결된 기록에서도 빠집니다)</p>', [['취소'], ['삭제', 1, 'warn']])) { await FILES.del(b.dataset.delf); drawFiles(); } });
@@ -744,7 +766,7 @@ function linkOptions() {
 async function linkFile(fid) {
   const opts = linkOptions(); if (!opts.length) return modal('<p>먼저 항목을 「해당」으로 정하거나 계약을 추가해 주세요.</p>');
   const r = await modal(`<h3>파일 연결</h3><label class="f">연결할 항목·계약<select id="lkS">${opts.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('')}</select></label>`, [['취소'], ['연결', 1, 'pri']]);
-  if (!r) return; const [k, id, tid] = $('lkS').value.split('|'); const f = await FILES.get(fid); f.links = (f.links || []).concat([{ k, id, tid: tid || undefined }]); await FILES.put(f); drawFiles(); drawAll();
+  if (!r) return; const [k, id, tid] = $('lkS').value.split('|'); const f = await FILES.get(fid); f.links = (f.links || []).filter(l => !l.auto).concat([{ k, id, tid: tid || undefined }]); await FILES.put(f); drawFiles(); drawAll();
 }
 /* 파일 → 글자 (안전관리계획서 도우미와 같은 방식) */
 async function needXLSX() { if (!window.XLSX) await loadScript('https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js').catch(() => { throw new Error('파일 읽기 도구를 불러오지 못했습니다(인터넷 연결 확인)'); }); }
@@ -1124,7 +1146,7 @@ function nameDate(s) {
 async function scanItems(deep) {
   const hits = {}; let n = 0;
   for (const x of DIRF) {
-    const id = classify(x.path); if (!id || !IT(id)) continue;
+    const id = classify(x.path); if (!id || !IT(id) || isAware(IT(id))) continue;
     let nd = nameDate(x.path), src = '파일 이름';
     if ((!nd || !nd.exact) && deep && /\.(hwp|hwpx|pdf|docx|xlsx|xls)$/i.test(x.name)) {
       $('dirState').textContent = `파일 내용 읽는 중 ${++n} — ${x.name}`;
@@ -1142,14 +1164,18 @@ async function runScan(fresh) {
     const deep = $('dirDeep').checked;
     FOUND = await scanItems(deep);
     CFOUND = null;
-    drawFound();
+    dirSummary(); drawAll();
   } finally { delete $('dirState').dataset.busy; drawDir(); }
 }
+function dirSummary() {
+  const ctrN = DIRF.filter(x => isCtrFile(x.path)).length;
+  $('dirFound').innerHTML = FOUND ? `<div class="note b">점검·교육 기록으로 보이는 항목 ${FOUND.length}개를 찾았습니다. <button class="sm pri" data-gotab="items">점검·신고에서 확인·적용</button>${ctrN ? ` · 계약서로 보이는 파일 ${ctrN}개 <button class="sm" id="goCtrScan">계약·입찰에서 확인</button>` : ''}</div>` : '';
+  if ($('goCtrScan')) $('goCtrScan').onclick = () => { tab('ctr'); scanCtrs(); };
+}
 function drawFound() {
-  const box = $('dirFound'); if (!FOUND) { box.innerHTML = ''; return; }
+  const box = $('itemsFound'); if (!box) return; if (!FOUND) { box.innerHTML = S.dir ? '<p class="muted">「다시 훑기」를 누르면 새로 넣은 파일까지 찾아 보여 드립니다.</p>' : ''; return; }
   const rows = FOUND.map(h => { const it = IT(h.id), s = st(it.id), last = maxD(s.targets.flatMap(t => t.hist.map(x => x.d))), newer = !last || h.best.d > last;
     return { h, it, s, last, newer, def: newer && h.best.exact && s.ap !== 0 }; }).sort((a, b) => GROUPS.indexOf(a.it.g) - GROUPS.indexOf(b.it.g));
-  const ctrN = DIRF.filter(x => isCtrFile(x.path)).length;
   box.innerHTML = (rows.length ? `<div class="note b">점검 기록으로 보이는 파일을 항목별로 모았습니다. 날짜는 가장 최근 파일 기준입니다. <b>맞는 것만 체크</b>한 뒤 「체크한 것 반영」을 누르세요.</div>
    <div class="tbw"><table class="tb found"><tr><th></th><th>점검 항목</th><th>찾은 실시일</th><th>지금 기록</th><th>근거 파일</th></tr>${rows.map((r, i) => `<tr>
     <td><input type="checkbox" data-fi="${i}"${r.def ? ' checked' : ''}></td>
@@ -1159,9 +1185,8 @@ function drawFound() {
     <td><a href="#" data-fo="${i}">${esc(r.h.best.name)}</a><div class="path">${esc(r.h.best.path)} · ${esc(r.h.best.src)}${r.h.files.length > 1 ? ` · 같은 항목 파일 ${r.h.files.length}개` : ''}</div></td></tr>`).join('')}</table></div>
    <div class="row" style="margin-top:10px"><button class="pri" id="foundApply">체크한 것 반영</button><span class="muted">반영하면 「실시 기록」에 날짜와 파일 위치가 남고, 다음 기한이 다시 계산됩니다.</span></div>`
     : '<div class="note">점검 기록으로 알아볼 수 있는 파일을 찾지 못했습니다. 파일 이름에 점검 이름과 날짜(예: 2026.10.1 소방종합점검)가 있으면 잘 찾습니다. 「파일 내용까지 읽기」를 켜고 다시 훑어 보세요.</div>')
-    + (ctrN ? `<div class="note b">계약서로 보이는 파일이 ${ctrN}개 있습니다. <button class="sm pri" id="goCtrScan">계약·입찰에서 확인</button></div>` : '');
+    ;
   box.querySelectorAll('[data-fo]').forEach(a => a.onclick = async e => { e.preventDefault(); const r = rows[+a.dataset.fo]; const f = await getFile(r.h.best); const u = URL.createObjectURL(f); window.open(u, '_blank'); setTimeout(() => URL.revokeObjectURL(u), 60000); });
-  if ($('goCtrScan')) $('goCtrScan').onclick = () => { tab('ctr'); scanCtrs(); };
   if ($('foundApply')) $('foundApply').onclick = async () => {
     const pick = rows.map((r, i) => [r, i]).filter(([, i]) => box.querySelector(`[data-fi="${i}"]`).checked); if (!pick.length) return toast('체크한 것이 없습니다');
     const offs = pick.filter(([r]) => r.s.ap !== 1);
@@ -1171,7 +1196,7 @@ function drawFound() {
       const tsel = box.querySelector(`[data-ft="${i}"]`)?.value || '*'; const ts = tsel === '*' ? r.s.targets : r.s.targets.filter(t => t.tid === tsel);
       ts.forEach(t => { if (!t.hist.some(x => x.d === d)) t.hist.push({ d, memo: '폴더: ' + r.h.best.path, src: r.h.best.path, files: [] }); });
     }
-    save(); FOUND = null; drawFound(); drawAll(); toast(`${pick.length}개 항목에 실시일을 넣었습니다`);
+    save(); FOUND = null; dirSummary(); drawAll(); toast(`${pick.length}개 항목에 실시일을 넣었습니다`);
   };
 }
 $('dirPick').onclick = () => canPick ? runScan(true) : $('dirAlt').click();
@@ -1179,39 +1204,101 @@ $('dirRescan').onclick = () => runScan(false);
 $('dirAlt').onchange = async () => {
   const fs = [...$('dirAlt').files].filter(f => READABLE.test(f.name)); $('dirAlt').value = ''; if (!fs.length) return;
   DIRF = fs.map(f => ({ path: f.webkitRelativePath || f.name, name: f.name, file: f })); S.dir = { name: (fs[0].webkitRelativePath || '').split('/')[0] || '올린 폴더', at: new Date().toLocaleString('ko-KR'), n: DIRF.length }; save();
-  $('dirState').dataset.busy = '1'; try { FOUND = await scanItems($('dirDeep').checked); drawFound(); } finally { delete $('dirState').dataset.busy; drawDir(); }
+  $('dirState').dataset.busy = '1'; try { FOUND = await scanItems($('dirDeep').checked); dirSummary(); drawAll(); } finally { delete $('dirState').dataset.busy; drawDir(); }
 };
 
-/* ===== 계약서 폴더 → 계약 후보 ===== */
-const isCtrFile = p => /계약/.test(p) && /\.(hwp|hwpx|pdf|docx)$/i.test(p) && !/견적|공고|입찰서|제안서|낙찰|평가표|해지|해약/.test(p.split('/').pop());
-const CT_KW = [['MGR', /위탁관리|주택관리업/], ['S-SEC', /경비/], ['S-CLN', /청소(?!.*저수조)/], ['S-DIS', /소독/], ['S-ELV', /승강기|엘리베이터/], ['S-NET', /홈네트워크/], ['S-ELEC', /전기(안전|직무)/],
-  ['S-SEP', /정화조/], ['S-TANK', /저수조/], ['S-AUD', /회계감사/], ['E-INS', /보험/], ['G-SELL', /재활용|폐품/], ['E-INC', /광고|장터|잡수입|임대/], ['S-ETC', /용역|유지관리|점검/]];
-function ctrKey(name) { return name.replace(/\.[^.]+$/, '').replace(/\(?\d{2,4}[.\-_년]\s*\d{1,2}([.\-_월]\s*\d{1,2}일?)?\)?/g, '').replace(/\d{6,8}/g, '').replace(/계약서|계약|사본|최종|\(주\)|㈜|주식회사|[\[\]()_\-]/g, ' ').replace(/\s+/g, ' ').trim(); }
-async function scanCtrs() {
-  const box = $('ctrFound');
-  if (!DIRF.length) { if (!canPick) { box.innerHTML = '<div class="note">이 브라우저에서는 「나의 아파트 설정」 3단계의 「폴더 올리기」로 먼저 폴더를 올려 주세요.</div>'; return; } if (!await connectDir(!DIRH)) return; drawDir(); }
-  const files = DIRF.filter(x => isCtrFile(x.path)); if (!files.length) { box.innerHTML = '<div class="note">연결한 폴더에서 계약서(이름이나 폴더에 「계약」이 들어간 한글·PDF·워드 파일)를 찾지 못했습니다.</div>'; return; }
-  const groups = {}; files.forEach(x => { const k = ctrKey(x.name) || x.name; (groups[k] = groups[k] || []).push(x); });
-  const out = []; let n = 0; const keys = Object.keys(groups);
-  for (const k of keys) {
-    const g = groups[k].map(x => ({ ...x, nd: nameDate(x.path) })).sort((a, b) => (b.nd?.d || '') > (a.nd?.d || '') ? 1 : -1); const x = g[0];
-    box.innerHTML = `<div class="note b">계약서 읽는 중 ${++n}/${keys.length} — ${esc(x.name)}</div>`;
-    let t = ''; try { const f = await getFile(x); t = await blobText(f, x.name, f.type, 0); } catch { }
-    const { pairs } = findDates(t + '\n' + x.name); const pr = pairs.sort((a, b) => a[1] < b[1] ? 1 : -1)[0];
-    const vm = t.match(/(?:을|수급인|공급자|용역업체|사업자|상\s*호)\s*[:：]?\s*((?:주식회사|㈜|\(주\))\s*[가-힣A-Za-z0-9]{2,20}|[가-힣A-Za-z0-9]{2,20}\s*(?:주식회사|㈜|\(주\)))/) || t.match(/((?:주식회사|㈜|\(주\))\s*[가-힣A-Za-z0-9]{2,20})/);
-    const hay = (x.path + ' ' + t.slice(0, 600)).replace(/\s+/g, ''); const type = (CT_KW.find(([, r]) => r.test(hay)) || ['S-ETC'])[0];
-    const name = k || ctName(type); const dup = S.ctrs.find(c => (c.name && c.name.replace(/\s/g, '') === name.replace(/\s/g, '')) || (pr && c.end === pr[1] && c.type === type));
-    out.push({ x, name, type, vendor: vm ? vm[1].trim() : '', start: pr?.[0] || '', end: pr?.[1] || '', dup, more: g.length - 1, read: !!t.trim() });
+/* ===== 계약서 폴더 → 정기 계약 후보 =====
+   - 「계약서 폴더」를 따로 연결할 수 있다(그 안의 모든 하위 폴더를 훑음). 따로 없으면 자료 폴더에서 경로에 「계약」이 든 파일만.
+   - 하위 폴더 하나 = 계약 하나로 묶는다(폴더 이름이 연도·「계약서」뿐이면 파일 이름으로 묶음).
+   - 입찰·공고·견적·제안·낙찰·평가·해지 서류는 뺀다. 스캔본은 앞 2쪽을 글자 인식한다. */
+let CTRH = null, CTRF = [];
+(async () => { if (canPick) { try { CTRH = await HDB.get('ctr'); } catch { } } })();
+const NOTCTR = /입찰|공고|공개|견적|제안|낙찰|평가|해지|해약|적격|산출내역|사업자등록|통장|보증보험|이행보증|공제증권|청렴|서약|초안|수정본|공문|요청|시세|필요서류|선거|의견청취|투표|동의서|비교|샘플|표준계약서|양식|서식/;
+const ONEOFF = /공사|설치|교체|세관|준설|통수|보강|진단|감리|설계/; // 일회성 계약(정기 계약 아님)
+const CTRDIR = /계약서\s*철|정기\s*계약|계약서\s*모음/;
+const isCtrFile = (p, all) => /\.(hwp|hwpx|pdf|docx|jpe?g|png)$/i.test(p) && (all || /계약/.test(p)) && !NOTCTR.test(p.replace(/\s+/g, ''));
+const GENERIC = /^(\d{2,4}\s*년?\s*(도)?)?\s*(정기|용역|각종)?\s*(계약서?|계약\s*현황|원본|사본|스캔|기타|자료)?\s*(\d{2,4}\s*년?\s*(도)?)?$/;
+const CT_KW = [['E-INS', /보험/], ['MGR', /위탁관리|주택관리업/], ['S-SEC', /경비/], ['S-TANK', /저수조/], ['S-SEP', /정화조/], ['S-CLN', /청소/], ['S-DIS', /소독|방역/], ['S-ELV', /승강기|엘리베이터/], ['S-NET', /홈네트워크/], ['S-ELEC', /전기(안전|직무)|안전관리대행/],
+  ['S-AUD', /회계감사/], ['G-SELL', /재활용|폐품/], ['E-INC', /광고|장터|잡수입|임대|어린이집/], ['G-BUY', /임대차|렌탈|복합기/], ['S-ETC', /용역|유지관리|유지보수|점검|대행|관리/]];
+function cleanName(s) { return s.replace(/\.[^.]+$/, '').replace(/\(?\d{2,4}\s*[.\-_년]\s*\d{1,2}(\s*[.\-_월]\s*\d{1,2}\s*일?)?\.?\)?/g, '').replace(/\d{6,8}/g, '').replace(/\d{2,4}\s*년도?/g, '').replace(/(^|\s)20\d{2}(?=\s|$)/g, ' ').replace(/계약서|계약|사본|최종|원본|스캔|\(주\)|㈜|주식회사|[\[\]()_\-]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function ctrGroupKey(x, rootDepth) {
+  const seg = x.path.split('/'); const dirs = seg.slice(rootDepth, -1).reverse();
+  for (const dname of dirs) { const n = dname.replace(/^\d{1,3}\s*[.)_\-]\s*/, '').trim();
+    if (/^\d{2,4}\s*년?\s*도?$/.test(n) || /^\d+$/.test(n)) continue; if (GENERIC.test(n) || /^(정기)?\s*계약/.test(n)) break;
+    return { key: cleanName(n) || n, by: '폴더' }; }
+  return { key: cleanName(x.name) || x.name, by: '파일' };
+}
+/* 계약기간 찾기: ① 「계약기간」 근처의 A ~ B ② 끝 날짜에 연도가 없는 A ~ 12.31. ③ A부터 n개월(년) */
+function ctrPeriod(t) {
+  const T = t.replace(/[ \t]+/g, ' '), D = '(\\d{2,4})\\s*[.\\-/년]\\s*(\\d{1,2})\\s*[.\\-/월]\\s*(\\d{1,2})\\s*일?\\.?\\)?';
+  const norm = (y, m, dd) => { y = +y; if (y < 100) y += 2000; if (y < 1990 || y > 2100 || +m < 1 || +m > 12 || +dd < 1 || +dd > 31) return ''; return ymd(y, +m - 1, +dd); };
+  const cands = [];
+  let m; const r1 = new RegExp(D + '\\s*(?:~|∼|～|부터|-|–)\\s*' + D, 'g');
+  while ((m = r1.exec(T))) { const a = norm(m[1], m[2], m[3]), b = norm(m[4], m[5], m[6]); if (a && b && a < b) cands.push({ a, b, i: m.index }); }
+  const r2 = new RegExp(D + '\\s*(?:~|∼|～|부터|-|–)\\s*(\\d{1,2})\\s*[.\\-/월]\\s*(\\d{1,2})\\s*일?(?![.\\d]*\\d{2,})', 'g');
+  while ((m = r2.exec(T))) { const a = norm(m[1], m[2], m[3]); if (!a) continue; let y = +a.slice(0, 4); if (+m[4] < +m[2] || (+m[4] === +m[2] && +m[5] < +m[3])) y++; const b = norm(y, m[4], m[5]); if (b && a < b && !cands.some(c => c.a === a)) cands.push({ a, b, i: m.index }); }
+  const r3 = new RegExp(D + '[^\\n\\d]{0,30}?(\\d{1,3})\\s*(개월|년)', 'g');
+  while (!cands.length && (m = r3.exec(T))) { const a = norm(m[1], m[2], m[3]); if (!a) continue; const n = +m[4] * (m[5] === '년' ? 12 : 1); if (!n || n > 120) continue; const e = new Date(Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1 + n, +a.slice(8, 10) - 1)); const b = e.toISOString().slice(0, 10); if (!cands.some(c => c.a === a)) cands.push({ a, b, i: m.index, n }); }
+  const r4 = /(\d{2,4})\s*[.\-/년]\s*(\d{1,2})\s*월?\s*(?:부터|~|∼|～)\s*(\d{2,4})\s*[.\-/년]\s*(\d{1,2})\s*월?\s*(?:까지)?/g;
+  while (!cands.length && (m = r4.exec(T))) { let y1 = +m[1], y2 = +m[3]; if (y1 < 100) y1 += 2000; if (y2 < 100) y2 += 2000; if (+m[2] < 1 || +m[2] > 12 || +m[4] < 1 || +m[4] > 12) continue;
+    const a = ymd(y1, +m[2] - 1, 1), b = new Date(Date.UTC(y2, +m[4], 0)).toISOString().slice(0, 10); if (a < b) cands.push({ a, b, i: m.index, mon: 1 }); }
+  if (!cands.length) return null;
+  const kw = [...T.matchAll(/계약\s*기간|용역\s*기간|임대\s*기간|보험\s*기간|기\s*간/g)].map(k => k.index);
+  cands.forEach(c => { c.score = kw.some(k => c.i - k >= 0 && c.i - k < 80) ? 2 : 0; });
+  cands.sort((x, y) => y.score - x.score || (x.b < y.b ? 1 : -1));
+  return cands[0];
+}
+let CSTOP = false;
+async function scanCtrs(fresh) {
+  const box = $('ctrFound'); CSTOP = false;
+  let files, all, rootDepth = 0;
+  if (fresh || CTRH) {
+    try {
+      if (fresh || !CTRH) { CTRH = await showDirectoryPicker({ id: 'raeonCtr', mode: 'read' }); await HDB.set('ctr', CTRH); S.ctrDir = CTRH.name; save(); }
+      else if ((await CTRH.queryPermission({ mode: 'read' })) !== 'granted' && (await CTRH.requestPermission({ mode: 'read' })) !== 'granted') return toast('폴더 읽기를 허용해 주세요');
+    } catch (e) { if (e.name !== 'AbortError') toast('폴더를 열지 못했습니다: ' + e.message); return; }
+    box.innerHTML = `<div class="note b">「${esc(CTRH.name)}」 폴더와 하위 폴더를 훑는 중…</div>`;
+    CTRF = await walk(CTRH, '', 0, []); files = CTRF; all = true;
+  } else {
+    if (!DIRF.length) { if (!canPick) { box.innerHTML = '<div class="note">이 브라우저에서는 「나의 아파트 설정」의 「폴더 올리기」로 먼저 폴더를 올려 주세요.</div>'; return; } if (DIRH) { if (!await connectDir(false)) return; drawDir(); } else return scanCtrs(true); }
+    files = DIRF; all = false;
   }
-  CFOUND = out.sort((a, b) => (a.end || '9') < (b.end || '9') ? -1 : 1); drawCFound();
+  if (!all && files.some(x => CTRDIR.test(x.path))) files = files.filter(x => CTRDIR.test(x.path)); // 「계약서철」 폴더가 있으면 그 안만
+  files = files.filter(x => isCtrFile(x.path, all));
+  const oneoff = files.filter(x => ONEOFF.test(x.path.replace(/\s+/g, ''))); files = files.filter(x => !oneoff.includes(x));
+  if (!files.length) { box.innerHTML = '<div class="note">계약서로 보이는 파일(한글·PDF·워드·사진)을 찾지 못했습니다. 「계약서 폴더 고르기」로 계약서만 모아 둔 폴더를 골라 보세요.</div>'; return; }
+  const groups = {}; files.forEach(x => { const g = ctrGroupKey(x, rootDepth); (groups[g.key] = groups[g.key] || { by: g.by, files: [] }).files.push(x); });
+  const ocr = $('ctrOcr').checked, keys = Object.keys(groups), out = []; let n = 0;
+  for (const k of keys) {
+    if (CSTOP) break;
+    const g = groups[k]; const pri = x => (/계약서/.test(x.name) ? 2 : 0) + (/변경|부속|별첨|첨부|내역/.test(x.name) ? -1 : 0);
+    g.files.forEach(x => x.nd = nameDate(x.path)); g.files.sort((a, b) => pri(b) - pri(a) || ((b.nd?.d || '') > (a.nd?.d || '') ? 1 : -1));
+    n++; let per = null, used = null, txt = '', how = '';
+    const np = g.files.map(x => ({ x, p: ctrPeriod(x.name) })).filter(z => z.p).sort((a, b) => a.p.b < b.p.b ? 1 : -1)[0];
+    if (np) { per = np.p; used = np.x; how = '파일 이름'; try { const f = await getFile(used); txt = /\.(hwp|hwpx|docx|pdf)$/i.test(used.name) ? await blobText(f, used.name, f.type, 0) : ''; } catch { } }
+    for (const x of per ? [] : g.files.slice(0, 3)) {
+      box.innerHTML = `<div class="note b">계약서 읽는 중 ${n}/${keys.length} — ${esc(x.path)} <button class="sm" id="cStop">멈추기</button></div>`; $('cStop').onclick = () => { CSTOP = true; };
+      let t = ''; try { const f = await getFile(x); t = await blobText(f, x.name, f.type, 0); how = '본문';
+        if (t.replace(/\s/g, '').length < 40 && ocr && /\.(pdf|jpe?g|png)$/i.test(x.name)) { box.innerHTML = `<div class="note b">스캔본 글자 인식 중 ${n}/${keys.length} — ${esc(x.path)} (쪽당 10초 안팎) <button class="sm" id="cStop">멈추기</button></div>`; $('cStop').onclick = () => { CSTOP = true; }; t = /\.pdf$/i.test(x.name) ? await pdfText(new Uint8Array(await f.arrayBuffer()), 2) : await imgText(f); how = '글자 인식'; }
+      } catch { }
+      const p = ctrPeriod(t); if (!used) { used = x; txt = t; }
+      if (p) { per = p; used = x; txt = t; break; }
+    }
+    const t = txt;
+    const vm = t.match(/(?:을|수급인|공급자|용역업체|수탁자|사업자|상\s*호)\s*[:：)]?\s*((?:주식회사|㈜|\(주\))\s*[가-힣A-Za-z0-9]{2,20}|[가-힣A-Za-z0-9]{2,20}\s*(?:주식회사|㈜|\(주\)))/) || t.match(/((?:주식회사|㈜|\(주\))\s*[가-힣A-Za-z0-9]{2,20})/);
+    const hay = (used.path + ' ' + t.slice(0, 800)).replace(/\s+/g, ''); const type = (CT_KW.find(([, r]) => r.test(hay)) || ['S-ETC'])[0];
+    const name = k || ctName(type); const dup = S.ctrs.find(c => (c.name && c.name.replace(/\s/g, '') === name.replace(/\s/g, '')) || (per && c.end === per.b && c.type === type));
+    out.push({ x: used, name, by: g.by, type, vendor: vm ? vm[1].trim() : '', start: per?.a || '', end: per?.b || '', dup, more: g.files.length - 1, read: !!t.trim(), how: per ? how : '' });
+  }
+  CFOUND = out.sort((a, b) => (a.end || '9') < (b.end || '9') ? -1 : 1); CFOUND.oneoff = oneoff.length; drawCFound();
 }
 function drawCFound() {
   const box = $('ctrFound'); if (!CFOUND) { box.innerHTML = ''; return; }
   const lim = addD(today(), -60);
-  box.innerHTML = `<div class="card"><h3>폴더에서 찾은 계약서 ${CFOUND.length}건</h3><p class="muted" style="margin-top:0">계약기간은 계약서 본문에서 「시작일 ~ 만료일」 모양을 찾은 것입니다. <b>틀린 곳은 고치고, 맞는 것만 체크</b>해서 등록하세요. 스캔본이라 글자를 못 읽은 계약서는 날짜를 직접 넣어 주세요. 다음 선정 방법(입찰·재계약)은 등록 후 「고치기」에서 정합니다.</p>
+  box.innerHTML = `<div class="card"><h3>폴더에서 찾은 정기 계약 ${CFOUND.length}건</h3><p class="muted" style="margin-top:0">입찰·공고·견적 서류는 뺐습니다. 하위 폴더 하나를 계약 하나로 묶었고, 계약기간은 계약서 본문의 「계약기간」 근처에서 찾았습니다. 기간이 있는 것만 미리 체크했습니다.${CFOUND.oneoff ? ` 공사·설치·교체 같은 일회성 계약서 ${CFOUND.oneoff}개는 정기 계약이 아니어서 뺐습니다.` : ''} <b>틀린 곳은 고치고, 맞는 것만 체크</b>해서 등록하세요. 스캔본이라 글자를 못 읽은 계약서는 날짜를 직접 넣어 주세요. 다음 선정 방법(입찰·재계약)은 등록 후 「고치기」에서 정합니다.</p>
    <div class="tbw"><table class="tb found"><tr><th></th><th>계약명 · 파일</th><th>종류</th><th>업체</th><th>시작</th><th>만료</th></tr>${CFOUND.map((c, i) => `<tr>
-    <td><input type="checkbox" data-ci="${i}"${!c.dup && c.end && c.end >= lim ? ' checked' : ''}></td>
-    <td style="min-width:220px"><input data-cn="${i}" value="${esc(c.name)}" style="width:100%">${c.dup ? '<div class="bd n">이미 등록됨</div>' : ''}<div class="path"><a href="#" data-co="${i}">${esc(c.x.name)}</a>${c.more ? ` · 같은 계약 파일 ${c.more}개 더` : ''}${c.read ? '' : ' · <b>글자 못 읽음</b>'}</div></td>
+    <td><input type="checkbox" data-ci="${i}"${!c.dup && c.end && c.end >= lim && c.start && c.start < c.end ? ' checked' : ''}></td>
+    <td style="min-width:220px"><input data-cn="${i}" value="${esc(c.name)}" style="width:100%">${c.dup ? '<div class="bd n">이미 등록됨</div>' : ''}<div class="path"><a href="#" data-co="${i}">${esc(c.x.name)}</a>${c.by === '폴더' ? ' · 하위 폴더 단위' : ''}${c.more ? ` · 같은 폴더 파일 ${c.more}개 더` : ''}${c.read ? (c.how ? ' · 기간: ' + c.how + '에서 찾음' : ' · <b>기간 못 찾음</b>') : ' · <b>글자 못 읽음</b>'}</div></td>
     <td><select data-cty="${i}" style="max-width:150px">${CTYPES.map(([id, g, n]) => `<option value="${id}"${c.type === id ? ' selected' : ''}>${n}</option>`).join('')}</select></td>
     <td><input data-cv="${i}" value="${esc(c.vendor)}" size="10"></td>
     <td><input type="date" data-cs="${i}" value="${c.start}"></td><td><input type="date" data-ce="${i}" value="${c.end}">${c.end && c.end < today() ? '<div class="bd n">만료됨</div>' : ''}</td>
@@ -1226,9 +1313,11 @@ function drawCFound() {
     if (!n) return toast('체크한 것이 없습니다'); save(); CFOUND = null; drawCFound(); drawAll(); toast(`계약 ${n}건을 등록했습니다. 다음 선정 방법을 확인해 주세요`);
   };
 }
-$('btnCtrDir').onclick = async () => { if (canPick && DIRH && !DIRF.length) { if (!await connectDir(false)) return; drawDir(); } scanCtrs(); };
+$('btnCtrDir').onclick = () => canPick ? scanCtrs(true) : scanCtrs();
+$('btnCtrRe').onclick = () => scanCtrs();
+function drawCtrDir() { $('btnCtrDir').textContent = S.ctrDir ? '다른 계약서 폴더 고르기' : '계약서 폴더 고르기'; $('btnCtrRe').hidden = !(S.ctrDir || S.dir); $('btnCtrRe').textContent = S.ctrDir ? `「${S.ctrDir}」 다시 훑기` : '자료 폴더에서 계약서 찾기'; }
 
 /* ===== 시작 ===== */
-tab(!S.apt.name || FAC.some(q => S.fac[q.id] == null) ? 'cfg' : 'dash');
+tab('dash');
 refreshFileMeta().then(() => { drawAll(); notifyOnce(); }); loadHol();
 </script></body></html>
