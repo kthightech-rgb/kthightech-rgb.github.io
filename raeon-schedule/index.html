@@ -106,6 +106,7 @@ dialog::backdrop{background:rgba(10,20,40,.45)}
 @media print{header.top,nav.tabs,button{display:none!important}section.pane{display:block!important}}
 .fz{display:inline-flex;gap:4px;margin-right:10px}.fz button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:4px 10px;font-size:15px}
 td.acts{white-space:nowrap}td.acts>*{margin:0 4px 4px 0}
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.steps3>div{background:var(--gry2);border-radius:12px;padding:12px 14px}#siteList label{display:flex;gap:6px;align-items:center;font-weight:400;margin:4px 0}@media(max-width:820px){.steps3{grid-template-columns:1fr}}
 h3.sec{margin:34px 0 12px;padding-top:18px;border-top:2px solid var(--line);font-size:20px}
 </style>
 </head>
@@ -209,6 +210,17 @@ h3.sec{margin:34px 0 12px;padding-top:18px;border-top:2px solid var(--line);font
     <div id="dirFound" style="margin-top:10px"></div>
   </div>
 
+  <div class="card" id="asideCard">
+    <h3>Aside로 공공사이트에서 가져오기 <span class="muted" style="font-weight:400">— 승강기·FMS·놀이시설·K-apt</span></h3>
+    <p class="muted" style="margin-top:0">로그인이 필요한 사이트라 앱이 직접 읽을 수 없습니다. 브라우저의 Aside에게 확인을 맡기고, 답만 붙여 넣으세요.</p>
+    <div class="steps3">
+      <div><b>① 사이트 고르고 로그인</b><div id="siteList"></div></div>
+      <div><b>② 프롬프트 복사 → Aside에 붙여 넣기</b><div class="row" style="margin-top:8px"><button class="pri" id="siteCopy">프롬프트 복사</button><button class="sm" id="siteShow">내용 보기</button></div></div>
+      <div><b>③ Aside 답을 붙여 넣기</b><textarea id="siteIn" placeholder="Aside 답 전체를 그대로 붙여 넣으세요 (앞뒤 설명이 섞여도 됩니다)" style="margin-top:8px;min-height:70px"></textarea><div class="row" style="margin-top:6px"><button class="pri" id="siteGo">가져오기</button></div></div>
+    </div>
+    <textarea id="sitePrompt" readonly hidden style="margin-top:10px;min-height:240px;font-size:14px"></textarea>
+    <div id="siteFound" style="margin-top:10px"></div>
+  </div>
   <div id="itemsFound"></div>
   <div id="ctrFound"></div>
   <h3 class="sec">법정 점검·신고</h3>
@@ -467,6 +479,15 @@ const AWARE = new Set(['L_SELF', 'W_CHK', 'K_PLAY', 'A_FEE']); // 매월 하는 
 const isAware = it => AWARE.has(it.id);
 const cLeads = () => String(S.rule.clead || '60,30').split(',').map(x => +x).filter(x => x > 0).sort((a, b) => b - a);
 function ctrEvent(c) { const cl = cLeads(); return { kind: 'ctr', id: c.id, due: c.end, title: `${c.name || '계약'} — 계약 만료`, sub: '계약', why: `계약기간 ${KD(c.start)} ~ ${KD(c.end)}${c.vendor ? ' · ' + c.vendor : ''} · 만료 ${cl.join('일·')}일 전 알림`, lead: Math.max(...cl, 0), laws: [], dd: diffD(today(), c.end) }; }
+/* 한 항목에 대상(승강기 호기·동 등)이 여럿이면 「다가오는 일정」에서 한 줄로 묶는다: 가장 이른 기한 기준 */
+function groupEv(ev) {
+  const out = [], by = {};
+  ev.forEach(e => { if (e.kind !== 'item' || st(e.id).targets.length < 2) return out.push(e); (by[e.id] = by[e.id] || []).push(e); });
+  Object.values(by).forEach(g => { if (g.length === 1) return out.push(g[0]); const f = g[0], it = IT(f.id), last = g[g.length - 1];
+    const unit = (it.multi || '대상').replace(/\(.*\)/, '').trim();
+    out.push({ ...f, tid: '', grp: unit, title: `${it.n} — ${unit === '사람' ? g.length + '명' : g.length + '개 ' + unit} 묶음`, why: g.length > 1 && last.due !== f.due ? `가장 이른 기한 ${KD(f.due)} (${f.title.split(' — ')[1] || ''}) ~ 가장 늦은 기한 ${KD(last.due)}` : f.why, win: f.win }); });
+  return out.sort((a, b) => a.due < b.due ? -1 : 1);
+}
 function allEvents() {
   const ev = [], t0 = today();
   allItems().forEach(it => {
@@ -544,10 +565,11 @@ function drawDash() {
   const facN = FAC.filter(q => S.fac[q.id] == null).length;
   $('dashAsk').innerHTML = !S.apt.name ? `<div class="big"><div style="flex:1"><b>먼저 우리 단지를 정해 주세요</b><p>단지를 고르고 시설 질문에 답하면 점검·계약 일정이 정리됩니다.</p></div><button class="lg" data-gotab="cfg">설정으로</button></div>`
     : facN ? `<div class="big"><div style="flex:1"><b>시설 질문 ${facN}개가 남았습니다</b><p>답한 내용에 맞는 점검만 목록에 올라갑니다.</p></div><button class="lg" data-gotab="cfg">이어서 답하기</button></div>` : '';
-  const rows = ev.filter(e => e.dd <= e.lead), later = ev.filter(e => e.dd > e.lead && e.dd <= 366);
+  const ev2 = groupEv(ev);
+  const rows = ev2.filter(e => e.dd <= e.lead), later = ev2.filter(e => e.dd > e.lead && e.dd <= 366);
   const tr = (e, i, L) => `<tr><td style="white-space:nowrap"><a href="#" data-k="${e.kind}" data-id="${e.id}">${KD(e.due)}</a>${e.win ? `<div class="muted">기간 ${KD(e.win[0])}~${KD(e.win[1])}</div>` : ''}</td><td>${ddBadge(e.dd)}</td>
     <td><b>${esc(e.title)}</b>${e.laws.some(lawChanged) ? ' <span class="bd r">법령 변경</span>' : ''}<div class="muted">${esc(e.kind === 'ctr' ? '정기 계약' : e.sub)} · ${esc(e.why)}</div></td>
-    <td class="acts">${e.kind === 'item' ? `<button class="sm pri" data-dd="${L}|${i}">실시 완료</button>` : `<button class="sm pri" data-dc="${L}|${i}">새 기간 넣기</button>`}<button class="sm" data-gc="${L}|${i}">캘린더</button></td></tr>`;
+    <td class="acts">${e.grp ? `<button class="sm pri" data-go="${e.id}">${e.grp === '사람' ? '사람' : esc(e.grp)}별 기록</button>` : e.kind === 'item' ? `<button class="sm pri" data-dd="${L}|${i}">실시 완료</button>` : `<button class="sm pri" data-dc="${L}|${i}">새 기간 넣기</button>`}<button class="sm" data-gc="${L}|${i}">캘린더</button></td></tr>`;
   const head = '<tr><th>기한</th><th>남은 날</th><th>할 일</th><th></th></tr>';
   $('dashList').innerHTML = (rows.length ? `<table class="tb">${head}${rows.map((e, i) => tr(e, i, 'n')).join('')}</table>`
     : '<p class="muted">지금 알림 기간에 든 일정이 없습니다.' + (ev.length ? '' : ' 「일정 관리」에서 최근 실시일과 계약 만료일을 넣으면 여기에 나타납니다.') + '</p>')
@@ -555,6 +577,7 @@ function drawDash() {
   const pick = v => { const [L, i] = v.split('|'); return (L === 'n' ? rows : later)[+i]; };
   $('dashList').querySelectorAll('[data-gc]').forEach(b => b.onclick = () => calDlg([pick(b.dataset.gc)]));
   $('dashList').querySelectorAll('[data-dd]').forEach(b => b.onclick = () => { const e = pick(b.dataset.dd); recordDone(e.id, st(e.id).targets.find(t => t.tid === e.tid)); });
+  $('dashList').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { $('fltAp').value = ''; $('fltQ').value = ''; OPEN.add(b.dataset.go); tab('items'); setTimeout(() => document.getElementById('it-' + b.dataset.go)?.scrollIntoView({ block: 'center' }), 50); });
   $('dashList').querySelectorAll('[data-dc]').forEach(b => b.onclick = () => editCtr(S.ctrs.find(c => c.id === pick(b.dataset.dc).id)));
   $('dashList').querySelectorAll('a[data-id]').forEach(a => a.onclick = e => { e.preventDefault(); if (a.dataset.k === 'item') { $('fltAp').value = ''; $('fltQ').value = ''; OPEN.add(a.dataset.id); tab('items'); setTimeout(() => document.getElementById('it-' + a.dataset.id)?.scrollIntoView({ block: 'center' }), 50); } else { tab('items'); setTimeout(() => document.getElementById('ct-' + a.dataset.id)?.scrollIntoView({ block: 'center' }), 50); } });
   const dN = rows.length; $('cntDash').hidden = !dN; $('cntDash').textContent = dN;
@@ -573,7 +596,7 @@ function drawItems() {
     + (need.length ? `<div class="card"><h3>최근 실시일을 넣어 주세요 <span class="bd a">${need.length}건</span></h3>
       <p class="muted" style="margin-top:0">실시 기록이 없어 다음 기한을 계산하지 못한 항목입니다. 모르는 것은 비워 두고, 아는 것만 넣으셔도 됩니다.</p>
       <div class="tbw"><table class="tb">${need.map(it => st(it.id).targets.filter(t => !t.hist.length && !t.base).map(t => `<tr><td><b>${esc(it.n)}</b>${t.name ? ' — ' + esc(t.name) : ''}<div class="law">${lawLine(it.laws || [])}</div></td>
-        <td style="white-space:nowrap"><input type="date" data-qd="${it.id}|${t.tid}"> <button class="sm pri" data-qs="${it.id}|${t.tid}">넣기</button></td></tr>`).join('')).join('')}</table></div></div>` : '');
+        <td style="white-space:nowrap"><input type="date" data-qd="${it.id}|${t.tid}"> <button class="sm pri" data-qs="${it.id}|${t.tid}">넣기</button> <button class="sm warn" data-qx="${it.id}">삭제</button></td></tr>`).join('')).join('')}</table></div></div>` : '');
   let html = '';
   GROUPS.forEach(g => {
     const list = allItems().filter(it => (it.g || '직접 추가') === g && !isAware(it)).filter(it => { const s = st(it.id);
@@ -587,6 +610,7 @@ function drawItems() {
 ;
   bindItems();
   drawFound();
+  $('itemsTop').querySelectorAll('[data-qx]').forEach(b => b.onclick = () => $('itemList').querySelector(`[data-rm="${b.dataset.qx}"]`)?.click() || (st(b.dataset.qx).ap = 0, save(), drawAll()));
   $('itemsTop').querySelectorAll('[data-qs]').forEach(b => b.onclick = () => { const [id, tid] = b.dataset.qs.split('|'); const v = $('itemsTop').querySelector(`[data-qd="${b.dataset.qs}"]`).value; if (!v) return toast('날짜를 넣어 주세요');
     st(id).targets.find(t => t.tid === tid).hist.push({ d: v, memo: '직접 입력', files: [] }); save(); drawAll(); toast('넣었습니다'); });
 }
@@ -601,7 +625,7 @@ function itemCard(it) {
   let tg = '';
   if (on) tg = s.targets.map(t => targetRow(it, t)).join('') + (it.multi ? `<button class="sm" data-addt="${it.id}">＋ ${esc(it.multi)} 추가</button>` : '');
   return `<div class="it${s.ap === 0 ? ' off' : ''}${OPEN.has(it.id) ? ' open' : ''}" id="it-${it.id}">
-  <div class="hd" data-tog="${it.id}"><span><span class="nm">${esc(it.n)}</span> ${badges}</span>${due}${quick}<span class="chev">›</span></div>
+  <div class="hd" data-tog="${it.id}"><span><span class="nm">${esc(it.n)}</span> ${badges}</span>${due}${quick}<button class="sm warn" data-rm="${it.id}" title="목록에서 삭제">삭제</button><span class="chev">›</span></div>
   <div class="body">
   <div class="row" style="justify-content:space-between;margin:12px 0 6px"><span class="law">${lawLine(it.laws || [])}${it.who ? ` · 실시: ${esc(it.who)}` : ''}</span>${seg}</div>
   ${s.ap === null && it.ask ? `<div class="note b">판단 기준: ${esc(it.ask)}</div>` : ''}
@@ -643,6 +667,9 @@ function bindItems() {
   L.querySelectorAll('[data-ov]').forEach(i => i.onchange = () => { st(i.dataset.ov).ov = i.value.replace(/\D/g, ''); save(); drawAll(); });
   L.querySelectorAll('[data-note]').forEach(i => i.onchange = () => { st(i.dataset.note).note = i.value; save(); });
   L.querySelectorAll('[data-delitem]').forEach(b => b.onclick = async () => { if (await modal('<p>직접 추가한 항목을 지울까요?</p>', [['취소'], ['삭제', 1, 'warn']])) { S.custom = S.custom.filter(x => x.id !== b.dataset.delitem); delete S.items[b.dataset.delitem]; save(); drawAll(); } });
+  L.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { const it = IT(b.dataset.rm);
+    if (it.custom) { if (await modal(`<p>「${esc(it.n)}」 항목과 실시 기록을 지울까요?</p>`, [['취소'], ['삭제', 1, 'warn']])) { S.custom = S.custom.filter(x => x.id !== it.id); delete S.items[it.id]; save(); drawAll(); toast('삭제했습니다'); } return; }
+    if (await modal(`<p>「${esc(it.n)}」을(를) 목록에서 뺄까요?</p><p class="muted">법령에 정해진 항목이라 완전히 지우지 않고 「해당 없음」으로 바꿔 숨깁니다. 실시 기록은 남아 있고, 「보기: 전체」에서 「해당」을 누르면 되살아납니다.</p>`, [['취소'], ['목록에서 빼기', 1, 'warn']])) { st(it.id).ap = 0; save(); drawAll(); toast('목록에서 뺐습니다'); } });
   L.querySelectorAll('[data-done]').forEach(b => b.onclick = () => { const [id, t] = tgt(b.dataset.done); recordDone(id, t); });
   L.querySelectorAll('[data-hist]').forEach(b => b.onclick = () => { const [id, t] = tgt(b.dataset.hist); showHist(id, t); });
 }
@@ -686,9 +713,10 @@ function drawCtr() {
   $('ctrList').innerHTML = list.length ? `<div class="tbw card" style="padding:8px 12px"><table class="tb"><tr><th>정기 계약</th><th>업체</th><th>계약기간</th><th>만료까지</th><th></th></tr>${list.map(c => { const s = ctrState(c), files = fileCountFor('ctr', c.id);
     return `<tr id="ct-${c.id}"><td><b>${esc(c.name || '계약')}</b>${c.memo ? `<div class="muted">${esc(c.memo)}</div>` : ''}</td><td>${esc(c.vendor || '')}</td><td style="white-space:nowrap">${KD(c.start)} ~<br>${KD(c.end)}</td>
      <td>${s.dd != null && s.dd >= 0 ? ddBadge(s.dd) : ''} ${s.txt ? `<div class="bd ${s.cls}" style="white-space:normal">${esc(s.txt)}</div>` : ''}</td>
-     <td class="acts"><button class="sm" data-cedit="${c.id}">고치기</button>${c.end ? `<button class="sm" data-ccal="${c.id}">캘린더</button>` : ''}<label class="btn sm">파일${files ? ' ' + files : ''}<input type="file" multiple hidden data-cfile="${c.id}"></label></td></tr>`; }).join('')}</table></div>`
+     <td class="acts"><button class="sm" data-cedit="${c.id}">고치기</button>${c.end ? `<button class="sm" data-ccal="${c.id}">캘린더</button>` : ''}<label class="btn sm">파일${files ? ' ' + files : ''}<input type="file" multiple hidden data-cfile="${c.id}"></label><button class="sm warn" data-cdel="${c.id}">삭제</button></td></tr>`; }).join('')}</table></div>`
     : '<p class="muted">등록된 정기 계약이 없습니다. 「정기 계약 목록에서 고르기」나 「계약서 폴더 고르기」로 넣어 주세요.</p>';
   $('ctrList').querySelectorAll('[data-ccal]').forEach(b => b.onclick = () => { const e = allEvents().find(x => x.kind === 'ctr' && x.id === b.dataset.ccal) || ctrEvent(S.ctrs.find(c => c.id === b.dataset.ccal)); calDlg([e]); });
+  $('ctrList').querySelectorAll('[data-cdel]').forEach(b => b.onclick = async () => { const c = S.ctrs.find(x => x.id === b.dataset.cdel); if (await modal(`<p>「${esc(c.name || '계약')}」 계약을 목록에서 지울까요?</p>`, [['취소'], ['삭제', 1, 'warn']])) { S.ctrs = S.ctrs.filter(x => x !== c); save(); drawAll(); toast('삭제했습니다'); } });
   $('ctrList').querySelectorAll('[data-cedit]').forEach(b => b.onclick = () => editCtr(S.ctrs.find(c => c.id === b.dataset.cedit)));
   $('ctrList').querySelectorAll('[data-cfile]').forEach(i => i.onchange = async () => { for (const f of i.files) await addFile(f, { k: 'ctr', id: i.dataset.cfile }); toast('자료함에 올렸습니다'); drawAll(); });
 }
@@ -707,12 +735,16 @@ async function editCtr(c) {
 }
 $('btnAddCtr').onclick = () => editCtr(null);
 $('btnRegCtr').onclick = async () => {
-  const have = new Set(S.ctrs.map(c => (c.name || '').replace(/\s/g, '')));
-  const r = await modal(`<h3>정기 계약 목록에서 고르기</h3><p class="muted">우리 단지에 있는 정기 계약에 체크하세요. 만료일은 추가한 뒤 「고치기」나 계약서 폴더로 넣습니다.</p>
-   <div class="grid">${REG_CTRS.map((n, i) => `<label class="row" style="gap:8px;font-weight:400"><input type="checkbox" data-rg="${i}"${have.has(n.replace(/\s/g, '')) ? ' disabled checked' : ''}> ${esc(n)}</label>`).join('')}</div>`, [['취소'], ['추가', 1, 'pri']]);
-  if (!r) return; let n = 0;
-  $('dlgBody').querySelectorAll('[data-rg]:checked:not(:disabled)').forEach(x => { S.ctrs.push({ id: uid(), type: 'S-ETC', name: REG_CTRS[+x.dataset.rg], vendor: '', start: '', end: '', memo: '' }); n++; });
-  save(); drawAll(); if (n) toast(`${n}건을 추가했습니다. 만료일을 넣어 주세요`);
+  const norm = x => (x || '').replace(/\s/g, ''), have = n => S.ctrs.find(c => norm(c.name) === norm(n));
+  const r = await modal(`<h3>정기 계약 목록에서 고르기</h3><p class="muted">우리 단지에 있는 정기 계약에 체크하세요. <b>체크를 풀면 그 계약이 목록에서 지워집니다.</b> 만료일은 추가한 뒤 「고치기」나 폴더·Aside로 넣습니다.</p>
+   <div class="grid">${REG_CTRS.map((n, i) => `<label class="row" style="gap:8px;font-weight:400"><input type="checkbox" data-rg="${i}"${have(n) ? ' checked data-had="1"' : ''}> ${esc(n)}</label>`).join('')}</div>`, [['취소'], ['적용', 1, 'pri']]);
+  if (!r) return; let add = 0; const del = [];
+  $('dlgBody').querySelectorAll('[data-rg]').forEach(x => { const n = REG_CTRS[+x.dataset.rg];
+    if (x.checked && !x.dataset.had) { S.ctrs.push({ id: uid(), type: 'S-ETC', name: n, vendor: '', start: '', end: '', memo: '' }); add++; }
+    if (!x.checked && x.dataset.had) del.push(have(n)); });
+  if (del.length && !await modal(`<p>체크를 푼 ${del.map(c => '「' + esc(c.name) + '」').join(', ')} 계약을 지울까요?</p>`, [['지우지 않음'], ['지우기', 1, 'warn']])) del.length = 0;
+  S.ctrs = S.ctrs.filter(c => !del.includes(c));
+  save(); drawAll(); if (add || del.length) toast(`${add ? add + '건 추가' : ''}${add && del.length ? ', ' : ''}${del.length ? del.length + '건 삭제' : ''}했습니다`);
 };
 
 /* ===== 자료함 (IndexedDB) ===== */
@@ -952,9 +984,9 @@ async function calDlg(evs) {
   setTimeout(() => $('dlgBody').querySelectorAll('[data-tk]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(talkText(rows[+b.dataset.tk])); toast('복사했습니다. 톡캘린더 「일정 추가」에 붙여 넣으세요'); } catch (_) { toast('복사하지 못했습니다'); } }), 0);
   await p;
 }
-$('btnGcalAll').onclick = () => calDlg(allEvents().filter(e => e.dd >= 0 && e.dd <= Math.max(e.lead, 120)));
+$('btnGcalAll').onclick = () => calDlg(groupEv(allEvents()).filter(e => e.dd >= 0 && e.dd <= Math.max(e.lead, 120)));
 $('btnIcs').onclick = () => {
-  const ev = allEvents().filter(e => e.dd >= -30), z = s => s.replace(/-/g, ''), q = s => s.replace(/\\/g, '\\\\').replace(/[,;]/g, m => '\\' + m).replace(/\n/g, '\\n');
+  const ev = groupEv(allEvents()).filter(e => e.dd >= -30), z = s => s.replace(/-/g, ''), q = s => s.replace(/\\/g, '\\\\').replace(/[,;]/g, m => '\\' + m).replace(/\n/g, '\\n');
   const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//raeon//sched//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:래온 점검일·계약일', 'X-WR-TIMEZONE:Asia/Seoul'];
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   ev.forEach(e => calRows(e).forEach(r => { L.push('BEGIN:VEVENT', `UID:raeon-${r.key}@raeon`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${z(r.date)}`, `DTEND;VALUE=DATE:${z(addD(r.date, 1))}`,
@@ -966,7 +998,7 @@ $('btnNotif').onclick = async () => { if (!('Notification' in window)) return to
 $('btnPrint').onclick = () => print();
 function notifyOnce() {
   if (!('Notification' in window) || Notification.permission !== 'granted' || S.notified === today()) return;
-  const ev = allEvents(), over = ev.filter(e => e.dd < 0).length, soon = ev.filter(e => e.dd >= 0 && e.dd <= 7);
+  const ev = groupEv(allEvents()), over = ev.filter(e => e.dd < 0).length, soon = ev.filter(e => e.dd >= 0 && e.dd <= 7);
   if (!over && !soon.length) return;
   new Notification('점검일·계약일 알리미', { body: `${over ? `기한 지난 일정 ${over}건. ` : ''}${soon.length ? `7일 안: ${soon.slice(0, 3).map(e => e.title).join(', ')}${soon.length > 3 ? ' 외' : ''}` : ''}`, icon: 'icon-192.png' });
   S.notified = today(); save();
@@ -976,7 +1008,7 @@ function notifyOnce() {
 function tab(t) { document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); document.querySelectorAll('section.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + t)); drawAll(); scrollTo(0, 0); }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => tab(b.dataset.t));
 $('fltAp').onchange = drawItems; $('fltQ').oninput = drawItems;
-function drawAll() { const on = document.querySelector('section.pane.on')?.id; drawDash(); if (on === 'p-items') { drawItems(); drawCtr(); drawDir(); } if (on === 'p-files') drawFiles(); if (on === 'p-laws') drawLaws(); if (on === 'p-cfg') drawCfg(); }
+function drawAll() { const on = document.querySelector('section.pane.on')?.id; drawDash(); if (on === 'p-items') { drawItems(); drawCtr(); drawDir(); drawSites(); } if (on === 'p-files') drawFiles(); if (on === 'p-laws') drawLaws(); if (on === 'p-cfg') drawCfg(); }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 document.addEventListener('click', e => { const g = e.target.closest('[data-gotab]'); if (g) tab(g.dataset.gotab); });
 
@@ -1328,6 +1360,103 @@ function drawCFound() {
 $('btnCtrDir').onclick = () => canPick ? scanCtrs(true) : scanCtrs();
 $('btnCtrRe').onclick = () => scanCtrs();
 function drawCtrDir() { }
+
+/* ===== Aside로 공공사이트에서 가져오기 (프롬프트 복사 → Aside 실행 → 답 붙여넣기) ===== */
+const SITES = [
+  { id: 'elv', n: '승강기안전종합정보망', url: 'https://www.elevator.go.kr', items: { L_REG: '정기검사', L_PRE: '정밀안전검사' },
+    find: '우리 단지 승강기 호기별(동·호기, 승강기 고유번호) 최근 정기검사일·정밀안전검사일과 결과(합격·조건부합격·불합격)', how: '「승강기 정보 조회」에서 단지 주소나 건물명으로 찾고, 호기마다 검사 이력을 연다' },
+  { id: 'fms', n: 'FMS 시설물통합정보관리시스템', url: 'https://www.fms.or.kr', items: { B_FMS: '정기안전점검' },
+    find: '등록된 시설물(동)별 최근 정기안전점검 실시(완료)일과 안전등급', how: '로그인 후 관리 중인 시설물 목록 → 안전점검 실적(이력)' },
+  { id: 'cpf', n: '어린이놀이시설 안전관리시스템', url: 'https://www.cpf.go.kr', items: { K_PLAYR: '정기시설검사' },
+    find: '어린이놀이시설(시설명)별 최근 정기시설검사일과 결과', how: '로그인 후 우리 시설 → 검사 이력' },
+  { id: 'kapt', n: 'K-apt 공동주택관리정보시스템', url: 'https://www.k-apt.go.kr', items: { A_AUD: '외부 회계감사' },
+    find: '최근 외부 회계감사 감사보고서 일자, 그리고 계약정보(사업자 선정 결과·계약)에 공개된 용역·보험 등 정기 계약의 계약명·업체명·계약기간', how: '우리 단지 → 관리비·회계감사 결과 / 입찰·계약 정보' },
+];
+const siteSel = () => S.siteSel || (S.siteSel = SITES.map(x => x.id));
+const selSites = () => SITES.filter(x => siteSel().includes(x.id));
+function sitePrompt() {
+  const a = S.apt, c = cfg(), ss = selSites();
+  const ex = ss.flatMap(x => Object.entries(x.items).map(([id, t]) => `${x.id} | ${id} | 대상(동·호기·시설명) | 최근 ${t}일 YYYY-MM-DD | 결과`));
+  if (ss.some(x => x.id === 'kapt')) ex.push('kapt | 계약 | 계약명 | 시작일 YYYY-MM-DD ~ 종료일 YYYY-MM-DD | 업체명');
+  return `내가 로그인해 둔 브라우저에서 아래 공공사이트를 차례로 열어 우리 단지 자료를 확인해 줘.
+
+[우리 단지]
+- 단지명: ${a.name || c.kaptName || '(직접 확인)'}${c.kaptAddr ? '\n- 주소: ' + c.kaptAddr : ''}${c.kapt ? '\n- K-apt 단지코드: ' + c.kapt : ''}
+
+[확인할 곳]
+${ss.map((x, i) => `${i + 1}. ${x.n} ${x.url}\n   - 찾을 것: ${x.find}\n   - 찾는 길(참고): ${x.how}`).join('\n')}
+
+[지킬 것]
+- 화면에서 직접 본 값만 적어. 안 보이거나 확실하지 않으면 그 줄은 빼고, 추측하지 마.
+- 로그인이 안 되어 있거나 메뉴를 못 찾으면 그 사이트는 건너뛰고 맨 끝 「건너뜀」 줄에 이유를 적어.
+- 이름·전화번호 같은 개인정보는 적지 마.
+- 날짜는 YYYY-MM-DD.
+
+[답 형식] 설명 없이 아래처럼 한 줄에 하나씩, 칸은 | 로 나눠서 답해. 첫 줄은 꼭 RAEON 이라고 적어.
+RAEON
+${ex.join('\n')}
+건너뜀 | 사이트 이름 | 이유`;
+}
+function drawSites() {
+  $('siteList').innerHTML = SITES.map(x => `<label><input type="checkbox" data-ss="${x.id}"${siteSel().includes(x.id) ? ' checked' : ''}> <a href="${x.url}" target="_blank" rel="noopener">${esc(x.n)} ↗</a></label>`).join('');
+  $('siteList').querySelectorAll('[data-ss]').forEach(i => i.onchange = () => { S.siteSel = [...$('siteList').querySelectorAll('[data-ss]:checked')].map(x => x.dataset.ss); save(); $('sitePrompt').value = sitePrompt(); });
+  $('sitePrompt').value = sitePrompt();
+}
+$('siteCopy').onclick = async () => { if (!selSites().length) return toast('확인할 사이트를 하나 이상 고르세요'); const t = sitePrompt(); try { await navigator.clipboard.writeText(t); toast('복사했습니다. Aside 입력창에 붙여 넣고 실행하세요'); } catch { $('sitePrompt').hidden = false; $('sitePrompt').select(); toast('자동 복사가 막혔습니다. 보이는 글을 복사해 주세요'); } };
+$('siteShow').onclick = () => { $('sitePrompt').hidden = !$('sitePrompt').hidden; };
+/* 답 읽기: 표(|) 형식이 기본, 예전 JSON 형식도 받음. 날짜는 2026.3.5 / 2026년 3월 5일 등도 맞춰 줌 */
+function normD(v) { const m = String(v || '').match(/(\d{4})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/); return m ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : ''; }
+const siteOf = v => { v = String(v || '').toLowerCase(); return SITES.find(x => x.id === v || x.n.toLowerCase().includes(v) || (v && v.includes(x.id))) || SITES.find(x => v.includes(x.n.slice(0, 3).toLowerCase())); };
+function parseSite(raw) {
+  const rows = [], skipped = []; raw = raw.replace(/```[a-z]*\n?/gi, '').replace(/[“”]/g, '"');
+  const jm = raw.match(/\{[\s\S]*\}/);
+  if (jm && /"rows"/.test(jm[0])) { try { const j = JSON.parse(jm[0].replace(/,\s*([\]}])/g, '$1'));
+    (j.rows || []).forEach(r => r.contract ? rows.push({ site: 'kapt', ctr: { name: r.contract.name, vendor: r.contract.vendor || '', start: normD(r.contract.start), end: normD(r.contract.end) }, src: r.src || '' }) : rows.push({ site: r.site, item: r.item, target: r.target || '', date: normD(r.date), result: r.result || '', src: r.src || '' }));
+    (j.skipped || []).forEach(x => skipped.push(`${x.site || ''}${x.why ? '(' + x.why + ')' : ''}`)); return { rows, skipped }; } catch { } }
+  raw.split(/\r?\n/).forEach(line => {
+    const c = line.replace(/^\s*[-*•]\s*/, '').split('|').map(x => x.trim()); if (c.length < 3) return;
+    if (/건너/.test(c[0])) { skipped.push(`${c[1]}${c[2] ? '(' + c[2] + ')' : ''}`); return; }
+    const site = siteOf(c[0]);
+    if (/계약/.test(c[1])) { const ds = (c[3] || '').split(/~|부터|-\s(?=\d)/); return rows.push({ site: 'kapt', ctr: { name: c[2], vendor: c[4] || '', start: normD(ds[0]), end: normD(ds[1] || '') }, src: '' }); }
+    const id = c[1].toUpperCase(); if (!IT(id)) return;
+    rows.push({ site: site?.id || c[0], item: id, target: /^대상/.test(c[2]) ? '' : c[2], date: normD(c[3]), result: c[4] || '', src: '' });
+  });
+  return { rows, skipped };
+}
+let SFOUND = null;
+$('siteGo').onclick = () => {
+  const raw = $('siteIn').value.trim(); if (!raw) return toast('Aside 답을 붙여 넣어 주세요');
+  const { rows, skipped } = parseSite(raw);
+  SFOUND = rows.filter(r => r.ctr ? r.ctr.name && r.ctr.end : r.date && r.date <= today());
+  SFOUND.skipped = skipped; SFOUND.bad = rows.length - SFOUND.length;
+  if (!rows.length) { SFOUND = null; return toast('읽을 수 있는 줄이 없습니다. Aside 답 전체를 그대로 붙여 넣어 주세요'); }
+  drawSFound();
+};
+const sName = id => (SITES.find(x => x.id === id) || {}).n || id || '';
+function ctrMatch(name) { const n = (name || '').replace(/\s|\(.*?\)/g, ''); return S.ctrs.find(c => { const m = (c.name || '').replace(/\s|\(.*?\)/g, ''); return m && n && (m === n || n.includes(m) || m.includes(n) || (m.slice(0, 4) === n.slice(0, 4) && m.length >= 4)); }); }
+function drawSFound() {
+  const box = $('siteFound'); if (!SFOUND) { box.innerHTML = ''; return; }
+  const note = (SFOUND.skipped.length ? `<div class="note">건너뛴 사이트: ${esc(SFOUND.skipped.join(', '))}</div>` : '') + (SFOUND.bad ? `<div class="note">날짜가 없거나 형식이 맞지 않은 ${SFOUND.bad}줄은 뺐습니다.</div>` : '');
+  if (!SFOUND.length) { box.innerHTML = note + '<div class="note">반영할 값이 없습니다.</div>'; return; }
+  box.innerHTML = note + `<div class="note b">AI 답에는 틀린 값이 섞일 수 있습니다. 사이트 화면과 한 번 대조하고, <b>맞는 것만 체크</b>한 뒤 반영하세요. 날짜는 고칠 수 있습니다.</div>
+   <div class="tbw"><table class="tb found"><tr><th></th><th>항목</th><th>대상·반영 위치</th><th>날짜</th><th>결과·출처</th></tr>${SFOUND.map((r, i) => r.ctr ? (() => { const m = ctrMatch(r.ctr.name); return `<tr><td><input type="checkbox" data-si="${i}" checked></td><td><b>[계약] ${esc(r.ctr.name)}</b><div class="muted">${esc(r.ctr.vendor)}</div></td>
+      <td><select data-sc="${i}"><option value="">새 계약으로 추가</option>${S.ctrs.map(c => `<option value="${c.id}"${m === c ? ' selected' : ''}>「${esc(c.name)}」 기간 바꾸기</option>`).join('')}</select></td>
+      <td style="white-space:nowrap"><input type="date" data-sd0="${i}" value="${r.ctr.start}"> ~<br><input type="date" data-sd="${i}" value="${r.ctr.end}"></td><td class="path">${esc(sName(r.site))}</td></tr>`; })()
+    : `<tr><td><input type="checkbox" data-si="${i}" checked></td><td><b>${esc(IT(r.item).n)}</b></td><td>${esc(r.target || '—')}</td><td><input type="date" data-sd="${i}" value="${r.date}"></td><td class="path">${esc(r.result)} · ${esc(sName(r.site))}</td></tr>`).join('')}</table></div>
+   <div class="row" style="margin-top:8px"><button class="pri" id="siteApply">체크한 것 반영</button><button id="siteClose">닫기</button></div>`;
+  $('siteClose').onclick = () => { SFOUND = null; drawSFound(); };
+  $('siteApply').onclick = () => { let n = 0;
+    SFOUND.forEach((r, i) => { if (!box.querySelector(`[data-si="${i}"]`).checked) return; const d = box.querySelector(`[data-sd="${i}"]`).value; if (!d) return; n++;
+      if (r.ctr) { const to = box.querySelector(`[data-sc="${i}"]`).value, d0 = box.querySelector(`[data-sd0="${i}"]`).value, c = S.ctrs.find(x => x.id === to);
+        if (c) Object.assign(c, { start: d0 || c.start, end: d, vendor: r.ctr.vendor || c.vendor }); else S.ctrs.push({ id: uid(), type: 'S-ETC', name: r.ctr.name, vendor: r.ctr.vendor, start: d0, end: d, memo: 'K-apt에서 확인' }); return; }
+      const s = st(r.item); s.ap = 1; const nm = String(r.target || '').trim(), k = x => x.replace(/\s/g, '');
+      let t = nm ? s.targets.find(x => x.name && (k(x.name) === k(nm) || k(nm).includes(k(x.name)) || k(x.name).includes(k(nm)))) : null;
+      if (!t && (!nm || !IT(r.item).multi || (s.targets.length === 1 && !s.targets[0].name))) { t = s.targets[0]; if (IT(r.item).multi && nm && !t.name) t.name = nm; }
+      if (!t) { t = { tid: uid(), name: nm, base: '', hist: [] }; s.targets.push(t); }
+      if (!t.hist.some(h => h.d === d)) t.hist.push({ d, memo: `${sName(r.site)} 확인${r.result ? ' · ' + r.result : ''}`, files: [] });
+    });
+    save(); SFOUND = null; $('siteIn').value = ''; drawSFound(); drawAll(); toast(`${n}건을 반영했습니다`); };
+}
 
 /* ===== 글자 크기 ===== */
 const FZ = [0.9, 1, 1.1, 1.2, 1.35]; let fzi = +(localStorage.getItem('raeon_sched_fz') ?? 1); if (!(fzi >= 0 && fzi < FZ.length)) fzi = 1;
