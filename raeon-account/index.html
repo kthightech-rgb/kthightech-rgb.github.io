@@ -207,6 +207,7 @@ h2{font-size:clamp(26px,3.4vw,40px);letter-spacing:-.025em}
 .eyebrow::before{background:var(--ink);border-radius:0;width:8px;height:8px}
 .nav{border:1px solid var(--line);box-shadow:none;border-radius:50px}
 .tabs button{border-radius:50px}
+.tabs a.hbtn{font:700 15px/1 var(--font);color:var(--ink);padding:0 16px;min-height:44px;border-radius:50px;display:inline-flex;align-items:center;text-decoration:none}
 .tabs button[aria-selected=true]{background:#000;color:#fff}
 .tabs .setupbtn{border:1px solid var(--line)}
 .subtabs button{border:1px solid var(--line);border-radius:50px;font-weight:400}
@@ -286,6 +287,7 @@ footer p{color:#fff}
     <div class="brand">지출계정 판별기<small id="brandSub"></small></div>
     <div class="tabs">
       <button type="button" id="helpBtn" class="hbtn">사용 안내</button>
+      <a id="guideLink" class="hbtn" href="guide.html" target="_blank" rel="noopener">사용 가이드</a>
       <button type="button" id="instBtn" class="hbtn" hidden>PC에 설치</button>
       <button data-view="judge" aria-selected="true">판별하기</button>
       <button data-view="setup" aria-selected="false" class="setupbtn">단지 설정·근거</button>
