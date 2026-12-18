@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>래온 업무 자동화</title>
+<title>Rae-ON 업무 자동화 Apps</title>
 <meta name="description" content="공동주택 관리사무소 실무 앱 7종 — 장기수선계획·위험성평가·입찰공고·관리규약 개정·점검일·계약일 알리미·설비계통 3D·지출계정과목 판별">
 <meta name="theme-color" content="#14305c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta property="og:title" content="래온 업무 자동화 — 관리소장 실무 앱 7종">
+<meta property="og:title" content="Rae-ON 업무 자동화 Apps — 관리소장 실무 앱 7종">
 <meta property="og:description" content="링크를 열고 [PC에 설치]를 누르면 바탕화면에 앱이 생깁니다. 항상 최신 버전.">
 <meta property="og:image" content="https://kthightech-rgb.github.io/icon-512.png">
 <meta property="og:url" content="https://kthightech-rgb.github.io/">
@@ -81,7 +81,7 @@ body{margin:0;min-height:100%;color:var(--label);
 .row p{margin:5px 0 0;font-size:15px;line-height:1.6;min-height:3.2em;color:var(--card-sub)}
 .row .sub{position:relative;z-index:1;display:inline-block;margin-top:8px;font-size:14.5px;font-weight:700;color:var(--action);text-underline-offset:3px}
 .tile{position:relative;width:var(--icon);height:var(--icon);border-radius:calc(var(--icon)*.2237);display:grid;place-items:center;
-  background:var(--c1);background:linear-gradient(160deg,var(--c1),var(--c2));
+  background:var(--c1);background:var(--tile-bg,linear-gradient(160deg,var(--c1),var(--c2)));border:var(--tile-line,0);
   box-shadow:0 8px 18px -6px rgba(4,14,36,.45),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .18s cubic-bezier(.3,1.4,.5,1),filter .18s}
 .tile img{width:70%;height:70%;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.18))}
 .row:hover .tile{transform:scale(1.05)}
@@ -106,6 +106,7 @@ body{margin:0;min-height:100%;color:var(--label);
   display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:start;padding:14px 16px;border-radius:22px;
   background:rgba(250,251,253,.9);color:#13203a;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
   box-shadow:0 16px 40px -12px rgba(0,0,0,.45);font-size:15px;line-height:1.5;transition:transform .45s cubic-bezier(.2,1.2,.4,1)}
+#guide:not(.on){visibility:hidden;transition:transform .45s,visibility 0s .45s}
 #guide.on{transform:translate(-50%,0)}
 #guide img{width:38px;height:38px;border-radius:9px}
 #guide b{color:#0d3d91}
@@ -138,6 +139,33 @@ body{margin:0;min-height:100%;color:var(--label);
 
 @media (min-width:700px){:root{--icon:80px}.dock{--icon:76px}}
 @media (max-width:380px){:root{--icon:54px}.row{gap:12px;padding:14px}.app .name{font-size:12.5px}.screen{padding-left:16px;padding-right:16px}}
+
+/* ── 톤 시안 ───────────────────────── */
+body.t-a{--sky-top:#07122a;--sky-mid:#0c1d3d;--sky-low:#122a52;--horizon:#183563;--tower:#0a172f;--tower-far:#0e2040;--window:#a9c3ee;
+  --glass:rgba(255,255,255,.05);--glass-line:rgba(255,255,255,.10);
+  --card:rgba(255,255,255,.055);--card-ink:#eef3fb;--card-sub:#a3b2c9;--title:#fff;--action:#94b8ff;
+  --tile-bg:linear-gradient(160deg,#243d70,#111f3e);--tile-line:1px solid rgba(255,255,255,.12)}
+body.t-a .row{border:1px solid rgba(255,255,255,.09);box-shadow:none}
+body.t-a .wall{opacity:.55}
+body.t-a .row .sub{text-decoration:none}
+
+body.t-b{--sky-top:#f4f6fa;--sky-mid:#eef2f7;--sky-low:#e6ecf4;--horizon:#dde5f0;--tower:#d6dfeb;--tower-far:#e2e8f1;--window:#f7f9fc;
+  --label:#13294b;--glass:#fff;--glass-line:#e1e7f0;
+  --card:#fff;--card-ink:#13294b;--card-sub:#5a6780;--title:#13294b;--action:#2456c9;
+  --tile-bg:linear-gradient(160deg,#ffffff,#e7edf6);--tile-line:1px solid #dde4ee}
+body.t-b .row{border:1px solid #e3e8f0;box-shadow:0 1px 2px rgba(19,41,75,.05),0 8px 24px -16px rgba(19,41,75,.25)}
+body.t-b .widget{box-shadow:0 8px 24px -18px rgba(19,41,75,.3)}
+body.t-b .app .name{text-shadow:none}
+body.t-b .dock{background:rgba(255,255,255,.7)}
+body.t-b .row .sub{text-decoration:none}
+
+body.t-c{--sky-top:#0b2350;--sky-mid:#123370;--sky-low:#1d4890;--horizon:#2d5ca8;--tower:#0d2858;--tower-far:#143468;--window:#ffffff;
+  --glass:rgba(255,255,255,.08);--glass-line:rgba(255,255,255,.16);
+  --card:#fff;--card-ink:#0f2547;--card-sub:#566179;--title:#0b2350;--action:#1f5fd0;
+  --tile-bg:linear-gradient(160deg,#f5f8fd,#dfe7f4);--tile-line:1px solid #d9e1ee}
+body.t-c .wall{opacity:.35}
+body.t-c .row{box-shadow:0 14px 30px -18px rgba(3,12,34,.7)}
+body.t-c .row .sub{text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <!-- 래온 이용 통계: GoatCounter (쿠키 없음, 입력한 업무 데이터는 수집하지 않음) -->
@@ -162,7 +190,7 @@ window.goatcounter={path:function(){return location.pathname}};
 
   <section class="widget" aria-labelledby="ttl">
     <p class="date" id="today"></p>
-    <h1 id="ttl">래온 업무 자동화</h1>
+    <h1 id="ttl">Rae-ON 업무 자동화 Apps</h1>
     <p>주택관리사에게 필수적인 App을 한 곳에서 엽니다. 아이콘을 누르면 앱이 열리고, 한 번 설치하면 바탕화면 아이콘으로 늘 최신 버전이 열립니다.</p>
   </section>
 
