@@ -32,12 +32,16 @@
   --sheet-sub:#55617a;
   --sheet-line:#dfe4ee;
   --action:#1f63d6;
-  --icon:76px;
+  --card:rgba(255,255,255,.86);
+  --card-ink:#13203a;
+  --card-sub:#4c5870;
+  --title:#4b1e8c;     /* 앱 제목 진보라 */
+  --icon:64px;
   --gap-x:clamp(18px,4vw,40px);
 }
 @media (prefers-color-scheme:dark){:root{
   --sky-top:#050c1d;--sky-mid:#0d2148;--sky-low:#244a80;--horizon:#4b6d9c;--tower:#060f22;--tower-far:#10264a;
-  --sheet:#1b2232;--sheet-ink:#e8edf6;--sheet-sub:#a3aec4;--sheet-line:#2c3549;--action:#6ea2ff
+  --card:rgba(22,30,48,.78);--card-ink:#e8edf6;--card-sub:#a9b4c9;--title:#cdb6f7;--sheet:#1b2232;--sheet-ink:#e8edf6;--sheet-sub:#a3aec4;--sheet-line:#2c3549;--action:#6ea2ff
 }}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;height:100%}
@@ -51,7 +55,7 @@ body{margin:0;min-height:100%;color:var(--label);
 .wall svg{width:100%;height:100%;display:block}
 
 .screen{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
-  max-width:760px;margin:0 auto;padding:env(safe-area-inset-top) max(22px,env(safe-area-inset-right)) 0 max(22px,env(safe-area-inset-left))}
+  max-width:1080px;margin:0 auto;padding:env(safe-area-inset-top) max(22px,env(safe-area-inset-right)) 0 max(22px,env(safe-area-inset-left))}
 
 /* 상태 막대 */
 .status{display:flex;justify-content:space-between;align-items:center;height:44px;font-size:15px;font-weight:700;letter-spacing:-.01em}
@@ -64,26 +68,36 @@ body{margin:0;min-height:100%;color:var(--label);
 .widget h1{margin:2px 0 0;font-size:clamp(28px,5.4vw,40px);font-weight:800;letter-spacing:-.035em;line-height:1.15}
 .widget p{margin:8px 0 0;font-size:15px;line-height:1.55;opacity:.9;max-width:36em}
 
-/* 앱 격자 */
-.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px var(--gap-x);justify-items:center}
-.app{display:flex;flex-direction:column;align-items:center;gap:7px;width:100%;max-width:112px;color:var(--label);text-decoration:none;
-  -webkit-touch-callout:none;user-select:none;-webkit-user-select:none;border-radius:20px;outline:none}
+/* 앱 목록: 아이콘 + 이름 + 2줄 설명 + 사용 가이드 */
+.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:14px}
+.row{position:relative;display:grid;grid-template-columns:var(--icon) minmax(0,1fr);gap:16px;align-items:start;padding:16px 18px;border-radius:24px;
+  background:var(--card);color:var(--card-ink);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
+  box-shadow:0 10px 28px -14px rgba(4,14,36,.6);transition:transform .18s}
+.row:hover{transform:translateY(-2px)}
+.row:has(h3 a:focus-visible){outline:3px solid #fff;outline-offset:3px}
+.row h3{margin:2px 0 0;font-size:19px;font-weight:800;line-height:1.35;letter-spacing:-.02em;color:var(--title)}
+.row h3 a{color:inherit;text-decoration:none;outline:none}
+.row h3 a::after{content:"";position:absolute;inset:0;border-radius:24px}
+.row p{margin:5px 0 0;font-size:15px;line-height:1.6;min-height:3.2em;color:var(--card-sub)}
+.row .sub{position:relative;z-index:1;display:inline-block;margin-top:8px;font-size:14.5px;font-weight:700;color:var(--action);text-underline-offset:3px}
 .tile{position:relative;width:var(--icon);height:var(--icon);border-radius:calc(var(--icon)*.2237);display:grid;place-items:center;
   background:var(--c1);background:linear-gradient(160deg,var(--c1),var(--c2));
-  box-shadow:0 8px 18px -6px rgba(4,14,36,.55),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .18s cubic-bezier(.3,1.4,.5,1),filter .18s}
+  box-shadow:0 8px 18px -6px rgba(4,14,36,.45),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .18s cubic-bezier(.3,1.4,.5,1),filter .18s}
 .tile img{width:70%;height:70%;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.18))}
+.row:hover .tile{transform:scale(1.05)}
+.row:active .tile{transform:scale(.92);filter:brightness(.88)}
+.app{display:flex;flex-direction:column;align-items:center;gap:7px;width:100%;max-width:112px;color:var(--label);text-decoration:none;
+  -webkit-touch-callout:none;user-select:none;-webkit-user-select:none;border-radius:20px;outline:none}
 .app .name{font-size:13.5px;font-weight:600;line-height:1.25;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.55)}
-.app:hover .tile{transform:translateY(-3px) scale(1.04)}
 .app:active .tile{transform:scale(.9);filter:brightness(.85)}
 .app:focus-visible .tile{outline:3px solid #fff;outline-offset:4px}
-
-.hint{display:table;margin:30px auto 0;padding:6px 14px;border-radius:999px;font-size:13.5px;text-align:center;background:rgba(8,20,48,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 
 /* 독 */
 .dock-wrap{margin-top:auto;padding:36px 0 max(14px,env(safe-area-inset-bottom))}
 .dock{display:flex;justify-content:center;gap:var(--gap-x);padding:14px 22px 12px;border-radius:34px;width:max-content;max-width:100%;margin:0 auto;
   background:rgba(255,255,255,.2);border:1px solid var(--glass-line);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%)}
 .dock .app{width:var(--icon)}
+.dock{--icon:68px}
 .dock button.app{font:inherit;background:none;border:0;padding:0;cursor:pointer}
 .dock .app[hidden]{display:none}
 
@@ -98,23 +112,10 @@ body{margin:0;min-height:100%;color:var(--label);
 #guide .x{border:0;background:none;font:inherit;font-size:22px;line-height:1;color:#55617a;cursor:pointer;padding:0 2px}
 @media (prefers-color-scheme:dark){#guide{background:rgba(32,40,58,.92);color:#e8edf6}#guide b{color:#9cc0ff}#guide .x{color:#a3aec4}}
 
-/* 길게 누르기 메뉴 */
+/* 도움말·가이드 시트 배경 */
 .veil{position:fixed;inset:0;z-index:20;background:rgba(6,14,32,.38);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
   display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s}
 .veil.on{opacity:1;pointer-events:auto}
-.menu{width:min(360px,100%);display:flex;flex-direction:column;align-items:center;gap:16px;transform:scale(.92);transition:transform .28s cubic-bezier(.2,1.3,.4,1)}
-.veil.on .menu{transform:none}
-.menu .tile{--icon:96px}
-.card{width:100%;border-radius:18px;overflow:hidden;background:var(--sheet);color:var(--sheet-ink);box-shadow:0 20px 50px -16px rgba(0,0,0,.5)}
-.card .about{padding:16px 18px 14px;border-bottom:1px solid var(--sheet-line)}
-.card h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em}
-.card .about p{margin:6px 0 0;font-size:14.5px;line-height:1.6;color:var(--sheet-sub)}
-.card a,.card button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 18px;border:0;background:none;
-  font:inherit;font-size:16px;font-weight:600;color:var(--sheet-ink);text-decoration:none;cursor:pointer;text-align:left}
-.card a+a,.card a+button{border-top:1px solid var(--sheet-line)}
-.card a:hover,.card button:hover,.card a:focus-visible,.card button:focus-visible{background:rgba(31,99,214,.08);outline:none}
-.card .primary{color:var(--action)}
-.card svg{flex:none;opacity:.75}
 
 /* 도움말·가이드 시트 */
 .sheet{width:min(560px,100%);max-height:86vh;overflow:auto;border-radius:22px;background:var(--sheet);color:var(--sheet-ink);padding:22px 22px 18px;
@@ -135,8 +136,8 @@ body{margin:0;min-height:100%;color:var(--label);
 /* 앱 여는 확대 효과 */
 .zoom{position:fixed;z-index:40;pointer-events:none;border-radius:18px;transition:all .32s cubic-bezier(.3,.9,.3,1)}
 
-@media (min-width:700px){:root{--icon:88px}.app .name{font-size:15px}.grid{gap:34px var(--gap-x)}}
-@media (max-width:380px){:root{--icon:64px}.app .name{font-size:12.5px}.screen{padding-left:16px;padding-right:16px}}
+@media (min-width:700px){:root{--icon:80px}.dock{--icon:76px}}
+@media (max-width:380px){:root{--icon:54px}.row{gap:12px;padding:14px}.app .name{font-size:12.5px}.screen{padding-left:16px;padding-right:16px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <!-- 래온 이용 통계: GoatCounter (쿠키 없음, 입력한 업무 데이터는 수집하지 않음) -->
@@ -162,12 +163,11 @@ window.goatcounter={path:function(){return location.pathname}};
   <section class="widget" aria-labelledby="ttl">
     <p class="date" id="today"></p>
     <h1 id="ttl">래온 업무 자동화</h1>
-    <p>주택관리사에게 필요한 실무 앱을 한 화면에 모았습니다. 아이콘을 누르면 앱이 열리고, 한 번 설치하면 늘 최신 버전으로 열립니다.</p>
+    <p>주택관리사에게 필수적인 App을 한 곳에서 엽니다. 아이콘을 누르면 앱이 열리고, 한 번 설치하면 바탕화면 아이콘으로 늘 최신 버전이 열립니다.</p>
   </section>
 
   <main>
     <ul class="grid" id="grid"></ul>
-    <p class="hint">아이콘을 길게 누르거나 마우스 오른쪽 버튼을 누르면 설명과 사용 가이드가 나옵니다.</p>
   </main>
 
   <div class="dock-wrap">
@@ -220,7 +220,8 @@ window.goatcounter={path:function(){return location.pathname}};
   const tile = a => `<span class="tile" style="--c1:${a.c1};--c2:${a.c2}"><img src="home-icons/${a.id}.png" alt=""></span>`;
 
   $('#grid').innerHTML = APPS.map((a,i) =>
-    `<li><a class="app" href="${a.href}" data-i="${i}" title="${esc(a.full)}">${tile(a)}<span class="name">${esc(a.name)}</span></a></li>`).join('');
+    `<li class="row" data-i="${i}">${tile(a)}<div><h3><a href="${a.href}">${i+1}. ${esc(a.full)}</a></h3><p>${esc(a.desc)}</p>`+
+    `<a class="sub" href="${a.href}guide.html">사용 가이드 보기</a></div></li>`).join('');
 
   /* 시계·날짜 */
   const tick = () => { const d = new Date();
@@ -237,31 +238,13 @@ window.goatcounter={path:function(){return location.pathname}};
   veil.addEventListener('click', e => { if (e.target === veil || e.target.closest('[data-close]')) closeLayer(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && veil.classList.contains('on')) closeLayer(); });
 
-  const chev = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
-  const showMenu = a => openLayer(
-    `<div class="menu" role="dialog" aria-modal="true" aria-label="${esc(a.full)}">${tile(a)}
-      <div class="card"><div class="about"><h2>${esc(a.full)}</h2><p>${esc(a.desc)}</p></div>
-      <a class="primary" href="${a.href}">앱 열기${chev}<path d="M7 17L17 7M9 7h8v8"/></svg></a>
-      <a href="${a.href}guide.html">사용 가이드 보기${chev}<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></svg></a>
-      <button type="button" data-close>닫기${chev}<path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>`);
-
-  /* 길게 누르기(터치)·오른쪽 클릭(마우스)·메뉴 키 → 설명 메뉴 */
-  let timer = null, longFired = false;
-  const grid = $('#grid');
-  grid.addEventListener('contextmenu', e => { const el = e.target.closest('.app'); if (!el) return; e.preventDefault(); showMenu(APPS[el.dataset.i]); });
-  grid.addEventListener('pointerdown', e => { const el = e.target.closest('.app'); if (!el || e.pointerType === 'mouse') return;
-    longFired = false; timer = setTimeout(() => { longFired = true; navigator.vibrate && navigator.vibrate(10); showMenu(APPS[el.dataset.i]); }, 480); });
-  ['pointerup','pointercancel','pointerleave','pointermove'].forEach(t => grid.addEventListener(t, e => {
-    if (t === 'pointermove' && Math.abs(e.movementX) + Math.abs(e.movementY) < 6) return; clearTimeout(timer); }));
-
   /* 누르면 아이콘이 화면 가득 커지며 앱으로 진입 */
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  grid.addEventListener('click', e => {
-    const el = e.target.closest('.app'); if (!el) return;
-    if (longFired) { e.preventDefault(); longFired = false; return; }
+  $('#grid').addEventListener('click', e => {
+    const link = e.target.closest('h3 a'); if (!link) return;
     if (reduce || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    const a = APPS[el.dataset.i], r = el.querySelector('.tile').getBoundingClientRect(), z = document.createElement('div');
+    const row = link.closest('.row'), a = APPS[row.dataset.i], r = row.querySelector('.tile').getBoundingClientRect(), z = document.createElement('div');
     z.className = 'zoom'; Object.assign(z.style, {left:r.left+'px', top:r.top+'px', width:r.width+'px', height:r.height+'px', background:`linear-gradient(160deg,${a.c1},${a.c2})`});
     document.body.appendChild(z); z.getBoundingClientRect();
     Object.assign(z.style, {left:0, top:0, width:'100vw', height:'100vh', borderRadius:'0'});
