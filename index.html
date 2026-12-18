@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rae-ON 업무 자동화 Apps</title>
 <meta name="description" content="공동주택 관리사무소 실무 앱 7종 — 장기수선계획·위험성평가·입찰공고·관리규약 개정·점검일·계약일 알리미·설비계통 3D·지출계정과목 판별">
-<meta name="theme-color" content="#e6e4e0">
+<meta name="theme-color" content="#0a3c40">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -141,15 +141,15 @@ body{margin:0;min-height:100%;color:var(--label);
 @media (min-width:700px){:root{--icon:80px}.dock{--icon:76px}}
 @media (max-width:380px){:root{--icon:54px}.row{gap:12px;padding:14px}.app .name{font-size:12.5px}.screen{padding-left:16px;padding-right:16px}}
 
-/* ── 톤: 스톤 그레이 + 은은한 빛 번짐 (2026-12-18 사용자 선택) ── */
-body.t-f{--sky-top:#ecebe8;--sky-mid:#e6e4e0;--sky-low:#dedbd6;--horizon:#d4d0ca;--tower:#cfcac3;--tower-far:#dad6d0;--window:#efede9;
-  --label:#2a2724;--glass:#fbfaf8;--glass-line:#dedad4;
-  --card:#fbfaf8;--card-ink:#2a2724;--card-sub:#6b655e;--title:#1f2a44;--action:#2f55b0;--sheet:#fbfaf8;--sheet-ink:#2a2724;--sheet-sub:#6b655e;--sheet-line:#e2ded8;
-  --tile-bg:linear-gradient(160deg,#ffffff,#ebe8e3);--tile-line:1px solid #e0dcd6}
-body.t-f .row{border:1px solid #e2ded8;box-shadow:0 8px 24px -18px rgba(40,35,30,.35)}
-body.t-f .app .name{text-shadow:none}
-body.t-f .dock{background:rgba(255,255,255,.6)}
-body.t-f .row .sub{text-decoration:none}
+/* ── 톤: 딥 틸 + 은은한 빛 번짐 (2026-12-18 사용자 선택 E3) ── */
+body.t-e{--sky-top:#062b2e;--sky-mid:#0a3c40;--sky-low:#105055;--horizon:#17656a;--tower:#052226;--tower-far:#08343a;--window:#ffffff;
+  --label:#fff;--glass:rgba(255,255,255,.08);--glass-line:rgba(255,255,255,.16);
+  --card:#fff;--card-ink:#0d2a2c;--card-sub:#52676a;--title:#083a3e;--action:#0b7a80;
+  --sheet:#fbfdfd;--sheet-ink:#0d2a2c;--sheet-sub:#52676a;--sheet-line:#dbe7e6;
+  --tile-bg:linear-gradient(160deg,#f4faf9,#dcebea);--tile-line:1px solid #d3e4e3}
+body.t-e .row{box-shadow:0 14px 30px -18px rgba(0,20,22,.7)}
+body.t-e .row .sub{text-decoration:none}
+body.t-e .row:has(h3 a:focus-visible){outline-color:#fff}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0}
 body.w-3 .wall{display:none}
 body.w-3::before{background:radial-gradient(60vw 50vh at 85% 8%,rgba(120,170,255,.35),transparent 70%),radial-gradient(50vw 45vh at 8% 92%,rgba(90,220,210,.25),transparent 70%),radial-gradient(40vw 40vh at 50% 55%,rgba(255,255,255,.08),transparent 70%)}
@@ -167,7 +167,7 @@ window.goatcounter={path:function(){return location.pathname}};
 </script>
 <script data-goatcounter="https://raeon.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
-<body class="t-f w-3">
+<body class="t-e w-3">
 <div class="wall" aria-hidden="true"><svg id="town" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice"></svg></div>
 
 <div class="screen">
