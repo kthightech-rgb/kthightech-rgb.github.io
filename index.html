@@ -51,7 +51,7 @@ body{margin:0;min-height:100%;color:var(--label);
   background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 42%,var(--sky-low) 74%,var(--horizon) 100%) fixed}
 
 /* ── 배경화면: 저녁 아파트 단지 ───────────── */
-.wall{position:fixed;inset:auto 0 0 0;height:min(40vh,380px);pointer-events:none;z-index:0}
+.wall{position:fixed;z-index:0;inset:auto 0 0 0;height:min(40vh,380px);pointer-events:none;z-index:0}
 .wall svg{width:100%;height:100%;display:block}
 
 .screen{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
@@ -166,6 +166,45 @@ body.t-c{--sky-top:#0b2350;--sky-mid:#123370;--sky-low:#1d4890;--horizon:#2d5ca8
 body.t-c .wall{opacity:.35}
 body.t-c .row{box-shadow:0 14px 30px -18px rgba(3,12,34,.7)}
 body.t-c .row .sub{text-decoration:none}
+
+body.t-d{--sky-top:#15171b;--sky-mid:#1c1f25;--sky-low:#252a32;--horizon:#2e343e;--tower:#121418;--tower-far:#1a1d23;--window:#d9dde4;
+  --glass:rgba(255,255,255,.05);--glass-line:rgba(255,255,255,.10);
+  --card:rgba(255,255,255,.06);--card-ink:#f1f3f6;--card-sub:#a9afba;--title:#fff;--action:#9ec1ff;
+  --tile-bg:linear-gradient(160deg,#3a3f48,#1f2329);--tile-line:1px solid rgba(255,255,255,.12)}
+body.t-d .row{border:1px solid rgba(255,255,255,.08);box-shadow:none}body.t-d .wall{opacity:.4}body.t-d .row .sub{text-decoration:none}
+
+body.t-e{--sky-top:#062b2e;--sky-mid:#0a3c40;--sky-low:#105055;--horizon:#17656a;--tower:#052226;--tower-far:#08343a;--window:#ffffff;
+  --glass:rgba(255,255,255,.08);--glass-line:rgba(255,255,255,.16);
+  --card:#fff;--card-ink:#0d2a2c;--card-sub:#52676a;--title:#083a3e;--action:#0b7a80;
+  --tile-bg:linear-gradient(160deg,#f4faf9,#dcebea);--tile-line:1px solid #d3e4e3}
+body.t-e .wall{opacity:.3}body.t-e .row{box-shadow:0 14px 30px -18px rgba(0,20,22,.7)}body.t-e .row .sub{text-decoration:none}
+
+body.t-f{--sky-top:#ecebe8;--sky-mid:#e6e4e0;--sky-low:#dedbd6;--horizon:#d4d0ca;--tower:#cfcac3;--tower-far:#dad6d0;--window:#efede9;
+  --label:#2a2724;--glass:#fbfaf8;--glass-line:#dedad4;
+  --card:#fbfaf8;--card-ink:#2a2724;--card-sub:#6b655e;--title:#1f2a44;--action:#2f55b0;
+  --tile-bg:linear-gradient(160deg,#ffffff,#ebe8e3);--tile-line:1px solid #e0dcd6}
+body.t-f .row{border:1px solid #e2ded8;box-shadow:0 8px 24px -18px rgba(40,35,30,.35)}body.t-f .app .name{text-shadow:none}
+body.t-f .dock{background:rgba(255,255,255,.6)}body.t-f .row .sub{text-decoration:none}
+
+body.t-g{--sky-top:#17143d;--sky-mid:#221d5a;--sky-low:#2f2a78;--horizon:#3d3792;--tower:#141136;--tower-far:#1d1950;--window:#ffffff;
+  --glass:rgba(255,255,255,.08);--glass-line:rgba(255,255,255,.16);
+  --card:#fff;--card-ink:#1b1840;--card-sub:#5c5a78;--title:#2b1f73;--action:#4b3fd1;
+  --tile-bg:linear-gradient(160deg,#f7f6fd,#e4e1f5);--tile-line:1px solid #dcd8f0}
+body.t-g .wall{opacity:.3}body.t-g .row{box-shadow:0 14px 30px -18px rgba(8,4,30,.7)}body.t-g .row .sub{text-decoration:none}
+
+/* ── 배경 이미지 시안 ───────────────── */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0}
+body.w-2 .wall{display:none}
+body.w-3 .wall{display:none}
+body.w-3::before{background:radial-gradient(60vw 50vh at 85% 8%,rgba(120,170,255,.35),transparent 70%),radial-gradient(50vw 45vh at 8% 92%,rgba(90,220,210,.25),transparent 70%),radial-gradient(40vw 40vh at 50% 55%,rgba(255,255,255,.08),transparent 70%)}
+body.w-4 .wall{display:none}
+body.w-4::before{background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:120px 120px,120px 120px,24px 24px,24px 24px}
+body.t-b.w-4::before,body.t-f.w-4::before{filter:invert(1);opacity:.6}
+body.w-5 .wn{display:none}
+body.w-5 .tw{fill:none!important;stroke:rgba(255,255,255,.22);stroke-width:1.4}
+body.t-b.w-5 .tw,body.t-f.w-5 .tw{stroke:rgba(19,41,75,.18)}
+body.w-5 .wall{opacity:1!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <!-- 래온 이용 통계: GoatCounter (쿠키 없음, 입력한 업무 데이터는 수집하지 않음) -->
@@ -237,11 +276,11 @@ window.goatcounter={path:function(){return location.pathname}};
                [-30,250,100,'n'],[110,200,140,'n'],[370,170,150,'n'],[630,220,140,'n'],[870,190,150,'n'],[1090,240,140,'n']];
     let out = '';
     for (const [x,y,w,k] of T) {
-      out += `<rect x="${x}" y="${y}" width="${w}" height="${420-y}" style="fill:var(${k==='f'?'--tower-far':'--tower'})"/>`;
+      out += `<rect class="tw" x="${x}" y="${y}" width="${w}" height="${420-y}" style="fill:var(${k==='f'?'--tower-far':'--tower'})"/>`;
       for (let yy = y + 16; yy < 400; yy += 24) for (let xx = x + 12; xx < x + w - 14; xx += 20)
-        if (rnd() < (k==='f' ? .18 : .3)) out += `<rect x="${xx}" y="${yy}" width="8" height="10" rx="1.5" style="fill:var(--window)" opacity="${k==='f'?.45:.9}"/>`;
+        if (rnd() < (k==='f' ? .18 : .3)) out += `<rect class="wn" x="${xx}" y="${yy}" width="8" height="10" rx="1.5" style="fill:var(--window)" opacity="${k==='f'?.45:.9}"/>`;
     }
-    document.getElementById('town').innerHTML = out + '<rect x="0" y="404" width="1200" height="16" style="fill:var(--tower)"/>';
+    document.getElementById('town').innerHTML = out + '<rect class="tw" x="0" y="404" width="1200" height="16" style="fill:var(--tower)"/>';
   }
 
   const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
