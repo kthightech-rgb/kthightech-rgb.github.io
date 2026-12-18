@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rae-ON 업무 자동화 Apps</title>
 <meta name="description" content="공동주택 관리사무소 실무 앱 7종 — 장기수선계획·위험성평가·입찰공고·관리규약 개정·점검일·계약일 알리미·설비계통 3D·지출계정과목 판별">
-<meta name="theme-color" content="#14305c">
+<meta name="theme-color" content="#e6e4e0">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -74,7 +74,7 @@ body{margin:0;min-height:100%;color:var(--label);
   background:var(--card);color:var(--card-ink);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
   box-shadow:0 10px 28px -14px rgba(4,14,36,.6);transition:transform .18s}
 .row:hover{transform:translateY(-2px)}
-.row:has(h3 a:focus-visible){outline:3px solid #fff;outline-offset:3px}
+.row:has(h3 a:focus-visible){outline:3px solid var(--action);outline-offset:3px}
 .row h3{margin:2px 0 0;font-size:19px;font-weight:800;line-height:1.35;letter-spacing:-.02em;color:var(--title)}
 .row h3 a{color:inherit;text-decoration:none;outline:none}
 .row h3 a::after{content:"";position:absolute;inset:0;border-radius:24px}
@@ -90,7 +90,7 @@ body{margin:0;min-height:100%;color:var(--label);
   -webkit-touch-callout:none;user-select:none;-webkit-user-select:none;border-radius:20px;outline:none}
 .app .name{font-size:13.5px;font-weight:600;line-height:1.25;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.55)}
 .app:active .tile{transform:scale(.9);filter:brightness(.85)}
-.app:focus-visible .tile{outline:3px solid #fff;outline-offset:4px}
+.app:focus-visible .tile{outline:3px solid var(--action);outline-offset:4px}
 
 /* 독 */
 .dock-wrap{margin-top:auto;padding:36px 0 max(14px,env(safe-area-inset-bottom))}
@@ -98,6 +98,7 @@ body{margin:0;min-height:100%;color:var(--label);
   background:rgba(255,255,255,.2);border:1px solid var(--glass-line);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%)}
 .dock .app{width:var(--icon)}
 .dock{--icon:68px}
+.dock .name{white-space:nowrap}
 .dock button.app{font:inherit;background:none;border:0;padding:0;cursor:pointer}
 .dock .app[hidden]{display:none}
 
@@ -140,71 +141,18 @@ body{margin:0;min-height:100%;color:var(--label);
 @media (min-width:700px){:root{--icon:80px}.dock{--icon:76px}}
 @media (max-width:380px){:root{--icon:54px}.row{gap:12px;padding:14px}.app .name{font-size:12.5px}.screen{padding-left:16px;padding-right:16px}}
 
-/* ── 톤 시안 ───────────────────────── */
-body.t-a{--sky-top:#07122a;--sky-mid:#0c1d3d;--sky-low:#122a52;--horizon:#183563;--tower:#0a172f;--tower-far:#0e2040;--window:#a9c3ee;
-  --glass:rgba(255,255,255,.05);--glass-line:rgba(255,255,255,.10);
-  --card:rgba(255,255,255,.055);--card-ink:#eef3fb;--card-sub:#a3b2c9;--title:#fff;--action:#94b8ff;
-  --tile-bg:linear-gradient(160deg,#243d70,#111f3e);--tile-line:1px solid rgba(255,255,255,.12)}
-body.t-a .row{border:1px solid rgba(255,255,255,.09);box-shadow:none}
-body.t-a .wall{opacity:.55}
-body.t-a .row .sub{text-decoration:none}
-
-body.t-b{--sky-top:#f4f6fa;--sky-mid:#eef2f7;--sky-low:#e6ecf4;--horizon:#dde5f0;--tower:#d6dfeb;--tower-far:#e2e8f1;--window:#f7f9fc;
-  --label:#13294b;--glass:#fff;--glass-line:#e1e7f0;
-  --card:#fff;--card-ink:#13294b;--card-sub:#5a6780;--title:#13294b;--action:#2456c9;
-  --tile-bg:linear-gradient(160deg,#ffffff,#e7edf6);--tile-line:1px solid #dde4ee}
-body.t-b .row{border:1px solid #e3e8f0;box-shadow:0 1px 2px rgba(19,41,75,.05),0 8px 24px -16px rgba(19,41,75,.25)}
-body.t-b .widget{box-shadow:0 8px 24px -18px rgba(19,41,75,.3)}
-body.t-b .app .name{text-shadow:none}
-body.t-b .dock{background:rgba(255,255,255,.7)}
-body.t-b .row .sub{text-decoration:none}
-
-body.t-c{--sky-top:#0b2350;--sky-mid:#123370;--sky-low:#1d4890;--horizon:#2d5ca8;--tower:#0d2858;--tower-far:#143468;--window:#ffffff;
-  --glass:rgba(255,255,255,.08);--glass-line:rgba(255,255,255,.16);
-  --card:#fff;--card-ink:#0f2547;--card-sub:#566179;--title:#0b2350;--action:#1f5fd0;
-  --tile-bg:linear-gradient(160deg,#f5f8fd,#dfe7f4);--tile-line:1px solid #d9e1ee}
-body.t-c .wall{opacity:.35}
-body.t-c .row{box-shadow:0 14px 30px -18px rgba(3,12,34,.7)}
-body.t-c .row .sub{text-decoration:none}
-
-body.t-d{--sky-top:#15171b;--sky-mid:#1c1f25;--sky-low:#252a32;--horizon:#2e343e;--tower:#121418;--tower-far:#1a1d23;--window:#d9dde4;
-  --glass:rgba(255,255,255,.05);--glass-line:rgba(255,255,255,.10);
-  --card:rgba(255,255,255,.06);--card-ink:#f1f3f6;--card-sub:#a9afba;--title:#fff;--action:#9ec1ff;
-  --tile-bg:linear-gradient(160deg,#3a3f48,#1f2329);--tile-line:1px solid rgba(255,255,255,.12)}
-body.t-d .row{border:1px solid rgba(255,255,255,.08);box-shadow:none}body.t-d .wall{opacity:.4}body.t-d .row .sub{text-decoration:none}
-
-body.t-e{--sky-top:#062b2e;--sky-mid:#0a3c40;--sky-low:#105055;--horizon:#17656a;--tower:#052226;--tower-far:#08343a;--window:#ffffff;
-  --glass:rgba(255,255,255,.08);--glass-line:rgba(255,255,255,.16);
-  --card:#fff;--card-ink:#0d2a2c;--card-sub:#52676a;--title:#083a3e;--action:#0b7a80;
-  --tile-bg:linear-gradient(160deg,#f4faf9,#dcebea);--tile-line:1px solid #d3e4e3}
-body.t-e .wall{opacity:.3}body.t-e .row{box-shadow:0 14px 30px -18px rgba(0,20,22,.7)}body.t-e .row .sub{text-decoration:none}
-
+/* ── 톤: 스톤 그레이 + 은은한 빛 번짐 (2026-12-18 사용자 선택) ── */
 body.t-f{--sky-top:#ecebe8;--sky-mid:#e6e4e0;--sky-low:#dedbd6;--horizon:#d4d0ca;--tower:#cfcac3;--tower-far:#dad6d0;--window:#efede9;
   --label:#2a2724;--glass:#fbfaf8;--glass-line:#dedad4;
-  --card:#fbfaf8;--card-ink:#2a2724;--card-sub:#6b655e;--title:#1f2a44;--action:#2f55b0;
+  --card:#fbfaf8;--card-ink:#2a2724;--card-sub:#6b655e;--title:#1f2a44;--action:#2f55b0;--sheet:#fbfaf8;--sheet-ink:#2a2724;--sheet-sub:#6b655e;--sheet-line:#e2ded8;
   --tile-bg:linear-gradient(160deg,#ffffff,#ebe8e3);--tile-line:1px solid #e0dcd6}
-body.t-f .row{border:1px solid #e2ded8;box-shadow:0 8px 24px -18px rgba(40,35,30,.35)}body.t-f .app .name{text-shadow:none}
-body.t-f .dock{background:rgba(255,255,255,.6)}body.t-f .row .sub{text-decoration:none}
-
-body.t-g{--sky-top:#17143d;--sky-mid:#221d5a;--sky-low:#2f2a78;--horizon:#3d3792;--tower:#141136;--tower-far:#1d1950;--window:#ffffff;
-  --glass:rgba(255,255,255,.08);--glass-line:rgba(255,255,255,.16);
-  --card:#fff;--card-ink:#1b1840;--card-sub:#5c5a78;--title:#2b1f73;--action:#4b3fd1;
-  --tile-bg:linear-gradient(160deg,#f7f6fd,#e4e1f5);--tile-line:1px solid #dcd8f0}
-body.t-g .wall{opacity:.3}body.t-g .row{box-shadow:0 14px 30px -18px rgba(8,4,30,.7)}body.t-g .row .sub{text-decoration:none}
-
-/* ── 배경 이미지 시안 ───────────────── */
+body.t-f .row{border:1px solid #e2ded8;box-shadow:0 8px 24px -18px rgba(40,35,30,.35)}
+body.t-f .app .name{text-shadow:none}
+body.t-f .dock{background:rgba(255,255,255,.6)}
+body.t-f .row .sub{text-decoration:none}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0}
-body.w-2 .wall{display:none}
 body.w-3 .wall{display:none}
 body.w-3::before{background:radial-gradient(60vw 50vh at 85% 8%,rgba(120,170,255,.35),transparent 70%),radial-gradient(50vw 45vh at 8% 92%,rgba(90,220,210,.25),transparent 70%),radial-gradient(40vw 40vh at 50% 55%,rgba(255,255,255,.08),transparent 70%)}
-body.w-4 .wall{display:none}
-body.w-4::before{background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
-  background-size:120px 120px,120px 120px,24px 24px,24px 24px}
-body.t-b.w-4::before,body.t-f.w-4::before{filter:invert(1);opacity:.6}
-body.w-5 .wn{display:none}
-body.w-5 .tw{fill:none!important;stroke:rgba(255,255,255,.22);stroke-width:1.4}
-body.t-b.w-5 .tw,body.t-f.w-5 .tw{stroke:rgba(19,41,75,.18)}
-body.w-5 .wall{opacity:1!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <!-- 래온 이용 통계: GoatCounter (쿠키 없음, 입력한 업무 데이터는 수집하지 않음) -->
@@ -219,7 +167,7 @@ window.goatcounter={path:function(){return location.pathname}};
 </script>
 <script data-goatcounter="https://raeon.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
-<body>
+<body class="t-f w-3">
 <div class="wall" aria-hidden="true"><svg id="town" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice"></svg></div>
 
 <div class="screen">
