@@ -796,17 +796,34 @@ function aptSearch(q) {
   const hay = r => { const g = APT.regions[r[2]]; return (r[1] + g[0] + g[1] + r[3]).replace(/\s+/g, '').toLowerCase(); };
   return APT.rows.filter(r => { const h = hay(r); return toks.every(t => h.includes(t)); }).slice(0, 40);
 }
+/* K-apt 「국토교통부_공동주택 기본 정보제공 서비스」: 공공데이터포털은 2026.12 현재 V6만 신청 가능.
+   V6를 먼저 부르고, 인증키가 예전 V5에만 승인된 경우(코드 30·31·20)에는 V5로 다시 부른다. */
+var KAPT_VER = null;
+async function kaptRaw(kind, c) { // kind: 'Bass'(기본) | 'Dtl'(상세) → {status, text}
+  var vers = KAPT_VER === 'V5' ? ['V5', 'V6'] : ['V6', 'V5'], first = null;
+  for (var i = 0; i < vers.length; i++) {
+    var v = vers[i];
+    var r = await fetch('https://apis.data.go.kr/1613000/AptBasisInfoService' + v + '/getAphus' + kind + 'Info' + v + '?serviceKey=' + encodeURIComponent(c.key) + '&kaptCode=' + encodeURIComponent(c.kapt) + '&_type=json');
+    var res = { status: r.status, text: await r.text() };
+    var m = /"returnReasonCode"\s*:\s*"(\d+)"|<returnReasonCode>(\d+)</.exec(res.text), code = m ? (m[1] || m[2]) : '';
+    if (!code) { KAPT_VER = v; return res; }
+    if (!first) first = res;
+    if (['30', '31', '20'].indexOf(code) < 0) return res;
+  }
+  return first;
+}
+function kaptItem(j) { return (j && ((j.response && j.response.body && j.response.body.item) || (j.body && j.body.item))) || null; }
 async function kaptFetch(c) {
-  const base = 'https://apis.data.go.kr/1613000/AptBasisInfoServiceV5/', out = {};
-  for (const [k, op] of [['bass', 'getAphusBassInfoV5'], ['dtl', 'getAphusDtlInfoV5']]) {
+  const out = {};
+  for (const [k, op] of [['bass', 'Bass'], ['dtl', 'Dtl']]) {
     let it = null, t = '', j = null, st = 0;
     for (let n = 0; n < 3 && !it; n++) {
       if (n) await new Promise(ok => setTimeout(ok, 1200));
-      try { const r = await fetch(base + op + '?serviceKey=' + encodeURIComponent(c.key) + '&kaptCode=' + encodeURIComponent(c.kapt) + '&_type=json'); st = r.status; t = await r.text(); } catch { t = ''; }
-      try { j = JSON.parse(t); } catch { j = null; } it = j?.response?.body?.item || null;
+      try { const r = await kaptRaw(op, c); st = r.status; t = r.text; } catch { t = ''; }
+      try { j = JSON.parse(t); } catch { j = null; } it = kaptItem(j);
       const code = j?.OpenAPI_ServiceResponse?.cmmMsgHeader?.returnReasonCode || ''; if (code && code !== '04' && code !== '23') break;
     }
-    if (!it) throw new Error((/SERVICE_KEY/.test(t) ? '인증키 오류' : '응답 오류 ' + (st || '연결 실패')) + ' — 인증키(Decoding)·단지코드·「공동주택 기본 정보제공 서비스」 활용신청을 확인하십시오');
+    if (!it) throw new Error((/SERVICE_KEY/.test(t) ? '인증키 오류' : '응답 오류 ' + (st || '연결 실패')) + ' — 인증키(Decoding)·단지코드·「국토교통부_공동주택 기본 정보제공 서비스」(현재 V6) 활용신청·승인을 확인하십시오');
     out[k] = it;
   }
   out.at = new Date().toLocaleString('ko-KR'); return out;
