@@ -1115,7 +1115,7 @@ async function showDoc(id){const d=doc(id),u=await url((d.enh?'e:':'o:')+id)||d.
 const NAV=['도면 올리기','유형 고르기','그림으로 보기'];
 function draw(){const y=scrollY;if(S.ty==='wall'&&S.step===3&&nonRes())S.step=2;$('nav').innerHTML=NAV.map((n,i)=>`<button data-go="${i+1}" class="${S.step===i+1?'on':''}"${S.step===i+1?' aria-current="step"':''}>${i+1}. ${n}</button>`).join('');$('app').innerHTML=S.step===1?(C?corners():E?editor():step1()):S.step===2?step2():plBar()+tyBar()+(S.ty==='leak'?(S.lk.cv?stepC():step3()):S.ty==='wall'?stepW():stepR());scrollTo(0,y)}
 async function view(){const st=S.lk;if(tabOf()==='ov'){const u=unit(st.unit),D=udocs(u);if(D.length){if(!D.some(d=>d.id===st.ov))st.ov=ovPick(D);ovU=await url('w:'+st.ov)}}save();draw()}
-const tyBar=()=>`<div class="tyb" role="group" aria-label="유형 바꾸기">${[1,2,3].map(g=>`<span class="tg">${GRP[g]}</span>`+TYPES.filter(t=>t[4]===g&&!(nonRes()&&t[0]==='wall')).map(t=>`<button data-ty="${t[0]}" class="${S.ty===t[0]?'on':''}" style="--cc:${t[3]}">${t[1]}</button>`).join('')).join('')}</div>`;
+const tyBar=()=>`<div class="tyb" role="group" aria-label="유형 바꾸기">${[1,2,3].map(g=>`<span class="tg">${g===1&&nonRes()?'건물 내부':GRP[g]}</span>`+TYPES.filter(t=>t[4]===g&&!(nonRes()&&t[0]==='wall')).map(t=>`<button data-ty="${t[0]}" class="${S.ty===t[0]?'on':''}" style="--cc:${t[3]}">${t[1]}</button>`).join('')).join('')}</div>`;
 const tabOf=()=>S.ty==='leak'?S.lk.tab:S.ty==='wall'?WS().tab:RG().tab;
 const cyc=(r,k)=>{const h=r.h;if(h[k]==='b')h[k]='o';else if(h[k]==='o')delete h[k];else h[k]='b';r.sel=null};
 function go(n){S.step=n;C=E=null;save();n===3?view():draw();scrollTo(0,0)}
