@@ -1023,7 +1023,7 @@ function aptEnd(){const ok=placeOk();if(!ok&&!S.dm)setPl('',1);else syncPl();sav
    ① PDF에 든 글자(도면 이름, 목차, 층수표)는 이 기기에서 바로 읽는다. ② 그림 속에만 있는 값은 배치도부터 AI로 읽고, 다 채워지면 멈춘다.
    도면마다 읽은 값을 d.f(글자)와 d.g(AI)에 두고 rdM()이 합친다. 읽지 못한 값은 비워 둔다 */
 const DW=/평면도|단면도|입면도|정면도|측면도|계통도|배관도|상세도|배선도|단위세대|기준층/,uq=a=>[...new Set(a)];
-/* '302·305동', '101~105동' → 번호 */
+/* '102·105동', '101~105동' → 번호 */
 const rdD=s=>{const o=[];for(const m of String(s).matchAll(/(?<![\d.\-A-Za-z])(\d{1,4}(?:\s*동?\s*[·ㆍ・,/~∼～\-]\s*\d{1,4})*)\s*동(?=$|[^가-힣]|기준|지하|주단|평면|단위|입면|정면|지붕|전체|옥탑|코어)/g))for(const q of m[1].replace(/[\s동]/g,'').split(/[·ㆍ・,/]/)){const [a,b]=q.split(/[~∼～\-]/).map(Number);if(b===undefined)o.push(a);else if(b>=a&&b-a<60)for(let i=a;i<=b;i++)o.push(i)}return uq(o).filter(Boolean)};
 const rdP=s=>{const o=[];for(const m of String(s).matchAll(/(?<![\d,.])((?:\d{2,3}\s*[A-Da-d]?\s*[·ㆍ,]\s*)*)(\d{2,3})(?:\.\d+)?\s*([A-Da-d])?\s*(평|㎡|m²|형|타입)/g))for(const v of [...m[1].split(/[·ㆍ,]/).map(t=>t.replace(/\s/g,'').toUpperCase()).filter(Boolean),m[2]+(m[3]||'').toUpperCase()])o.push(v+(m[4]==='평'?'평':'형'));return uq(o)};
 function rdTxt(L,site,nm){const o={b:{}},g=n=>o.b[n]||=({p:[]}),sh=/(\d{1,4})\s*동?\s*[~∼～\-]\s*(\d{1,4})\s*동.{0,14}?(\d{1,4})\s*동?\s*[~∼～\-]\s*(\d{1,4})\s*동/;
