@@ -90,11 +90,12 @@ dialog#yfull{width:calc(98vw/var(--z));height:calc(97vh/var(--z));max-width:none
 @media(max-width:860px){.ask form{flex-direction:column}body.wide .r3{grid-template-columns:minmax(0,1fr)}body.wide .r3 #v svg{height:auto;max-height:calc(66vh/var(--z))}.r3 .tabs{flex-wrap:nowrap;overflow-x:auto}.r3 .tabs button{white-space:nowrap}.lk3{grid-template-areas:"g" "f" "o"!important}.ares{scroll-margin-top:66px}.stepnav p:empty{display:none}}
 .yth{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.yth button{display:flex;flex-direction:column;gap:5px;padding:6px;font-size:13.5px;font-weight:600;line-height:1.35;text-align:left;white-space:normal;min-width:0;background:#fff;color:var(--ink,#1d2b3a)}.yth button.on{outline:3px solid var(--teal);background:var(--pale)}.yth img{width:100%;height:84px;object-fit:cover;object-position:center;border:1px solid var(--line);border-radius:6px}.yth span{overflow-wrap:anywhere}#ycap{margin:0 0 8px;font-size:17px}#ycap b{color:var(--teal);margin-right:4px}.exh{margin:26px 0 8px;padding-top:18px;border-top:1px solid var(--line)}.exh small{font-weight:400;font-size:14px;margin-left:6px}.exh~#v svg{height:auto!important;max-height:calc(46vh/var(--z))!important}#ysel{max-width:100%}@media(max-width:860px){.yth{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:132px;overflow-x:auto}}
 .yall{max-height:460px;overflow:auto;grid-auto-flow:row!important;grid-template-columns:repeat(auto-fill,minmax(120px,1fr))!important;padding:4px}
+@media(max-width:860px){body.wide .r3:has(#ycap){grid-template-areas:"g" "f" "o"}}
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4e89'/%3E%3Cpath d='M7 7h18v18H7zM7 16h9V7M16 16v9' fill='none' stroke='%238FD3DB' stroke-width='2.4'/%3E%3C/svg%3E">
 </head>
 <body>
-<header><div><h1><span class="nm">설계도면 활용 도우미 래온</span><small>v1.0.3 · 2026.12.31. 업데이트</small><a class="hp" href="guide.html" target="_blank" rel="noopener" title="사용 가이드">사용법</a><button class="hp" data-a="ex">예시로 보기</button></h1><p>우리 단지 도면으로 누수·정전 같은 고장의 원인과 확인 순서를 찾습니다 · 입력한 내용은 이 브라우저 안에만 저장됩니다</p></div><div id="fsCtl" role="group" aria-label="글자 크기">글자 <button data-z="0.9">작게</button><button data-z="1">보통</button><button data-z="1.15">크게</button><button data-z="1.3">아주 크게</button></div></header>
+<header><div><h1><span class="nm">설계도면 활용 도우미 래온</span><small>v1.0.4 · 2026.12.31. 업데이트</small><a class="hp" href="guide.html" target="_blank" rel="noopener" title="사용 가이드">사용법</a><button class="hp" data-a="ex">예시로 보기</button></h1><p>우리 단지 도면으로 누수·정전 같은 고장의 원인과 확인 순서를 찾습니다 · 입력한 내용은 이 브라우저 안에만 저장됩니다</p></div><div id="fsCtl" role="group" aria-label="글자 크기">글자 <button data-z="0.9">작게</button><button data-z="1">보통</button><button data-z="1.15">크게</button><button data-z="1.3">아주 크게</button></div></header>
 <nav id="nav" aria-label="단계"></nav>
 <main id="app"></main>
 <footer id="ft"><div class="in"><b>ⓘ 이용 안내</b><ul><li>그림은 원인을 좁히는 참고 자료입니다. 실제 배관 위치는 현장에서 확인해야 하며, 최종 판단과 책임은 사용하는 관리주체에게 있습니다.</li><li>올린 도면과 입력한 내용, 인증키는 이 브라우저에만 저장되며 제작자에게 전송되지 않습니다. 도면을 AI나 다른 곳으로 보내는 기능은 없습니다.</li><li>이 앱은 래온(來On)이 만든 무료 도구이며, 국토교통부·K-apt의 공식 서비스가 아닙니다.</li></ul><details><summary>출처 · 오픈소스 · 이용 허락 보기</summary><ul><li>단지 목록: 공공데이터포털 「국토교통부_공동주택 단지 목록제공 서비스」</li><li>단지 기본정보: 공공데이터포털 「국토교통부_공동주택 기본 정보제공 서비스」(사용자 본인 인증키로 직접 조회)</li><li>오픈소스: PDF.js(Apache-2.0). PDF를 올릴 때 외부(CDN)에서 불러오므로 접속 기록이 남을 수 있습니다.</li><li>누구나 무료로 사용하고 링크를 공유할 수 있으며, 앱으로 만든 결과물은 사용자의 것입니다. 소스코드·화면 구성을 허락 없이 수정·재배포하거나 영리 목적으로 쓰는 것은 허용되지 않습니다.</li></ul></details><p class="s" style="margin-top:8px">© 2026 래온(來On) · 설계도면 활용 도우미 래온</p></div></footer>
@@ -1340,12 +1341,12 @@ const TP=[[/CCTV|씨씨|카메라|폐쇄회로/i,[[/CCTV/i,9],[/약전/,4]]],[/�
 [/맨홀|빗물|우수|침수|오수관|도로/,[[/우수/,9],[/배수구조|맨홀/,6],[/오수/,/오수|하수/]]],
 [/가스/,[[/가스/,9]]],[/승강기|엘리베이터|엘베/,[[/승강기|엘리베이터/,9],[/코어/,6],[/전력 ?간선|동력/,4]]],
 [/차단기|정전|누전|콘센트|전등|조명|분전반|변압기|수변전|전기|복도등|센서등|계단등/,[[/전등|전력 ?간선|전열|전기설비/,9],[/분전반|결선도|수변전/,/분전반|차단기|정전|변압기|용량/],[/분전반|결선도|수변전|MCC/,4]]],
-[/균열|갈라|철근|구조벽|내력벽|벽.*(철거|헐|없애|터도|뚫|두께)|확장|슬래브|슬라브/,[[/구조평면도/,9],[/부재중심선|옹벽|배근|일람표/,5],[/단위세대 ?평면도/,6]]],
+[/균열|갈라|철근|구조벽|내력벽|벽.*(철거|헐|없애|터도|뚫|두께)|확장|슬래브|슬라브/,[[/구조평면도/,9],[/부재중심선|옹벽|배근|일람표/,5],[/(^|[^가-힣])(단위)?세대 ?평면도/,6]]],
 [/주차장|집수정/,[[/주차장/,9],[/집수정/,/집수정|펌프/]]],[/놀이터|조경|정문|배치|주차 ?계획|주차면|주차 ?대수/,[[/^.{0,9}(배치도|주차계획|조경|어린이)/,11],[/배치도/,6]]],
 [/지붕|옥상.*(새|누수|방수|물|비)|방수|최상층/,[[/지붕|옥상|옥탑/,8],[/단면 ?상세|주단면/,5]]],[/외벽|창틀|창호|창문|코킹/,[[/외벽|창호/,9],[/입면|단면/,5]]],
-[/크기|면적|넓이|치수|평면|구조가|방이|높이|층고/,[[/단위세대 ?평면도/,/크기|면적|넓이|치수|평면|방이/],[/단면도/,/높이|층고/],[/평면도/,2]]],
+[/크기|면적|넓이|치수|평면|구조가|방이|높이|층고/,[[/(^|[^가-힣])(단위)?세대 ?평면도/,/크기|면적|넓이|치수|평면|방이/],[/단면도/,/높이|층고/],[/평면도/,2]]],
 [/수도|급수|급탕|온수|단수|수압|메인 ?밸브|저수조|녹물/,[[/위생배관|급수|급탕/,9],[/저수조/,/저수조/],[/저수조|기계실/,4]]],
-[/배수|오수|하수|막혀|막혔|역류|악취|변기|욕실|화장실|누수|새는|새요|샌다|떨어|젖|물방울|곰팡이|물/,[[/위생배관|배수|오수|급수/,9],[/단위세대 ?평면도/,3],[/난방/,/거실|침실|안방|바닥/]]]];
+[/배수|오수|하수|막혀|막혔|역류|악취|변기|욕실|화장실|누수|새는|새요|샌다|떨어|젖|물방울|곰팡이|물/,[[/위생배관|배수|오수|급수/,9],[/(^|[^가-힣])(단위)?세대 ?평면도/,3],[/난방/,/거실|침실|안방|바닥/]]]];
 /* 이름에 든 건물이 질문과 다르면 뒤로 보낸다 */
 const TF=['전기통신','통신전기','통신전기','소방전기','소방설비','설비','토목','설비','건축전기','전기','구조건축','건축구조','건축토목','건축','건축','건축','설비','설비'],FD7=['건축','구조','설비','소방','전기','통신','토목'];
 /* 이름을 못 읽은 도면의 분야: 파일 이름에 있으면 그대로, 없으면 파일마다 한 번만 묻는다 */
@@ -1357,7 +1358,7 @@ const BL=[/관리동|관리실|관리사무소|노인정|경로당/,/상가/,/�
 /* 질문에서 분야·동·층·평형을 읽어 도면 이름과 견준다. 동 정보나 AI가 없어도 된다 */
 function aDocs(q){const K=aK(q),W=aW(q),ti=tpI(q),tp=TP[ti],gk=tgK(q),D=/^(6|7|12)$/.test(ti)?[]:aD(q),bq=BL.some(b=>b.test(q)),h=/(\d{1,2})(0[1-9])\s*호/.exec(q),f1=/(\d{1,2})\s*층/.exec(q),fl=/지하|피트/.test(q)?0:h?+h[1]:f1?+f1[1]:null,rg=/\d+\s*층?\s*(부터|에서|~|-)\s*\d+\s*층|여러|동 ?전체|라인|간선|계통|순서/.test(q),rf=/옥상|지붕|옥탑/.test(q),r=D[0]&&S.apt?regN(D[0]):null,ph=r&&h&&(r.l||[])[h[2]-1],PP=ph?PY(ph.replace(/형?$/,'평').replace('평평','평')):r?(r.p||[]).flatMap(x=>PY(/평/.test(x)?x:x+'평')):[];
  const pn=PP.length?PP:D.length?[...new Set(S.docs.flatMap(d=>aD2(d.n).some(n=>D.includes(n))?PY(d.n):[]))]:[],Q=PY(q).length?PY(q):pn;
- return S.docs.map(d=>{const n=d.n,nd=aD2(n),it=(d.it||[]).filter(x=>W.some(w=>(x.n+' '+x.v).includes(w))),i=K.indexOf(d.kind);if((d.tg||[]).includes(gk))return{d,c:60,t:9,it};if(noN(d)&&!it.length)return{d,c:0,it};let t=0;if(tp)for(const[x,w]of tp[1])if(x.test(n))t=Math.max(t,typeof w==='number'?w:w.test(q)?10:0);
+ return S.docs.map(d=>{const n=d.n+kN(d),nd=aD2(n),it=(d.it||[]).filter(x=>W.some(w=>(x.n+' '+x.v).includes(w))),i=K.indexOf(d.kind);if((d.tg||[]).includes(gk))return{d,c:60,t:9,it};if(noN(d)&&!it.length)return{d,c:0,it};let t=0;if(tp)for(const[x,w]of tp[1])if(x.test(n))t=Math.max(t,typeof w==='number'?w:w.test(q)?10:0);
   const wd=W.filter(w=>n.includes(w)).length;let c=t+Math.min(2,wd)*2+(i<0?0:2-i*.3)+it.length*6;if(!t&&!wd&&!it.length&&i<0)return{d,c:0,it};
   if(tp&&!t&&!it.length)return{d,c:0,it};if(bq&&nd.length&&!BL.some(b=>b.test(q)&&b.test(n)))c-=8;if(D.length&&nd.length)c+=nd.some(x=>D.includes(x))?6:-14;const py=PY(n);if(Q.length&&py.length)c+=py.some(x=>Q.some(y=>Math.abs(x-y)<2))?3:-9;
   for(const b of BL){const a=b.test(q),z=b.test(n);if(z)c+=a?8:nd.length?0:-6}
@@ -1366,7 +1367,10 @@ function aDocs(q){const K=aK(q),W=aW(q),ti=tpI(q),tp=TP[ti],gk=tgK(q),D=/^(6|7|1
   if(/계통도/.test(n))c+=rg||/감지기|CCTV|인터폰|TV|전화|통신|정전/i.test(q)?4:1;if(h&&fl>0&&/단위세대/.test(n))c+=3;
   if(/목차|목록|범례|일반사항/.test(n))c-=6;if(/재촬영|2차|일부만|절반만|흐름도/.test(n))c-=1;return{d,c,t,it}}).filter(x=>x.c>(x.t||x.it.length?3:2)).sort((a,b)=>b.c-a.c).slice(0,8)}
 /* 이름 없는 도면: 파일 이름과 쪽 번호뿐이거나 카메라 이름 그대로인 것 */
-const noN=d=>!d.un&&(/\s\d+쪽$/.test(d.n)||/^(IMG|DSC|KakaoTalk|image|photo|scan|사진|기본 폴더|스크린샷|\d)[\s_\-\d.()]*[\w\s\-().]*$/i.test(d.n)&&!/[가-힣]{3}도/.test(d.n));
+const KT={0:'단위세대 평면도',1:'위생배관 급수 배수',2:'난방배관',4:'주단면도 입면도 외벽',6:'지붕층 옥상',7:'소화배관 자탐',8:'전등 전력간선 분전반 전화 TV',10:'구조평면도',11:'배치도'};
+/* 종류를 직접 고른 도면은 이름이 없어도 그 종류로 찾는다 */
+const kN=d=>KT[d.kind]&&d.kind!==guess(d.n)?' '+KT[d.kind]:'';
+const noN=d=>!d.un&&!kN(d)&&(/\s\d+쪽$/.test(d.n)||/^(IMG|DSC|KakaoTalk|image|photo|scan|사진|기본 폴더|스크린샷|\d)[\s_\-\d.()]*[\w\s\-().]*$/i.test(d.n)&&!/[가-힣]{3}도/.test(d.n));
 let AQ={sel:'',z:1,note:'',ur:''};
 const aBox=b=>b?`<i class="hb" style="left:${b[0]/10-.6}%;top:${b[1]/10-.5}%;width:${Math.max(1.5,(b[2]-b[0])/10+1.2)}%;height:${Math.max(1.5,(b[3]-b[1])/10+1)}%"></i>`:'';
 const askCard=()=>{const D=S.apt?S.apt.b.map(b=>b.n):[];return`<section class="card ask"><form id="aqf"><textarea id="aq" rows="2" maxlength="400" aria-label="궁금한 곳과 증상" placeholder="예: 101동 702호 욕실 천장에서 물이 떨어져요">${esc(S.q||'')}</textarea><button class="pri big">찾기</button></form>${AQ.ask===2?`<div class="note" style="margin-top:10px"><b>${esc(AQ.ap)}은 맨 위층이 몇 층입니까?</b><div class="row" style="margin-top:8px"><input type="number" id="yN" min="1" max="99" inputmode="numeric" style="width:110px" aria-label="맨 위층"><b>층</b><button type="button" class="pri" data-yn="1">저장</button></div><p class="s">적으시면 아래 설명 그림도 우리 동 높이로 바뀝니다. 안 적으셔도 됩니다.</p></div>`:AQ.ask?`<div class="note" style="margin-top:10px"><b>어느 동입니까?</b><div class="pls" style="margin-top:8px">${D.slice(0,24).map(n=>`<button type="button" data-yd="${esc(n)}">${esc(n)}</button>`).join('')}<button type="button" data-yd="">공용이거나 모름</button></div></div>`:''}
